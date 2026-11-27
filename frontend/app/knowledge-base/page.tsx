@@ -3,7 +3,6 @@
 import { useState, useEffect, useRef, KeyboardEvent } from 'react'
 import { motion } from 'framer-motion'
 import { Search, ArrowUpRight } from 'lucide-react'
-import TopNav from '@/components/TopNav'
 import ConstellationCanvas from '@/components/ConstellationCanvas'
 import { chat as sendChat } from '@/lib/api'
 import type { ChatResponse, EvaluationScores, EvidenceSufficiency, EvidenceSnippet } from '@/lib/types'
@@ -458,7 +457,6 @@ export default function KnowledgeBasePage() {
       className="flex flex-col h-screen bg-[var(--bg)] overflow-hidden transition-[margin] duration-300"
       style={{ marginRight: panelOpen ? 320 : 0 }}
     >
-      <TopNav subtitle="Ask About Chase" hasRightPanel={panelOpen} />
 
       {/* One relative stage. Hero, thread, suggestions and composer are all
           absolutely positioned inside it, so the browser tweens between the
@@ -469,7 +467,7 @@ export default function KnowledgeBasePage() {
             move, then unmounts so nothing keeps animating behind the chat. */}
         {introCanvas && (
           <div className="ask-canvas" aria-hidden="true">
-            <ConstellationCanvas enhanced quietZoneSelector="[data-quiet-zone]" />
+            <ConstellationCanvas />
           </div>
         )}
 

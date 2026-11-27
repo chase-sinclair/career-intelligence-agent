@@ -1,6 +1,7 @@
 'use client'
 import { useRef } from 'react'
 import { useInView, motion } from 'framer-motion'
+import { Instrument_Serif } from 'next/font/google'
 import {
   ArrowDown,
   ArrowRight,
@@ -17,6 +18,10 @@ import { northstar } from '@/lib/deallens-data'
 import { CopyBlock, Label, primaryButton, sectionClass } from './Primitives'
 import { Reveal } from './StoryParts'
 import { useSceneMotion } from './useSceneMotion'
+
+// Instrument Serif left the global stack in the Warm Paper redesign. DealLens
+// is signed off as is, so its one serif accent loads the face locally.
+const instrumentSerif = Instrument_Serif({ subsets: ['latin'], style: 'italic', weight: '400' })
 
 export default function DealLensHero() {
   const ref = useRef<HTMLDivElement>(null)
@@ -40,7 +45,7 @@ export default function DealLensHero() {
           <h2 className="mb-7 mt-6 max-w-xl text-4xl leading-[1.06] tracking-[-.045em] sm:text-5xl">
             One PDF in.
             <br />
-            <span className="font-serif text-[1.12em] italic text-primary">
+            <span className={`${instrumentSerif.className} text-[1.12em] italic text-primary`}>
               A first-pass deal review out.
             </span>
           </h2>

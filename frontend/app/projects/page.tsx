@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import TopNav from '@/components/TopNav'
 import ProjectCard, { type ProjectCardProps } from '@/components/ProjectCard'
 import ProjectDeepDive from '@/components/ProjectDeepDive'
 import FeaturedProject from '@/components/FeaturedProject'
@@ -273,7 +272,7 @@ function SectionLabel({ label, accent = false }: { label: string; accent?: boole
     <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
       <span
         style={{
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: 'var(--font-mono)',
           fontSize: 10,
           letterSpacing: '0.18em',
           textTransform: 'uppercase',
@@ -359,11 +358,10 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <TopNav subtitle="Technical Projects" />
 
       {/* Background content — dims and scales when overlay opens */}
       <main
-        className="pl-5 h-screen overflow-y-auto custom-scrollbar"
+        className="h-screen overflow-y-auto custom-scrollbar"
         style={{
           transform: isAnimatingIn ? 'scale(0.97)' : 'scale(1)',
           opacity: isAnimatingIn ? 0.4 : 1,

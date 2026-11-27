@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import TopNav from '@/components/TopNav'
 import { useInView } from '@/hooks/useInView'
 import { Eyebrow, Heading2, Divider } from '@/components/shared/typography'
 import PipelineSection from '@/components/how-it-works/PipelineSection'
@@ -204,9 +203,8 @@ export default function HowItWorksPage() {
 
   return (
     <>
-      <TopNav subtitle="How It Works" />
 
-      <main className="pl-5">
+      <main>
         <div className="px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]">
 
           {/* ── §1 Under the hood ───────────────────────────────────────── */}

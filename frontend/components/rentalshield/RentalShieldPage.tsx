@@ -47,7 +47,7 @@ const EXTRA_CSS = `
   margin-bottom: 5px;
 }
 .rentalshield .sig .snm {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -55,7 +55,7 @@ const EXTRA_CSS = `
   color: rgba(var(--ink-rgb), 0.78);
 }
 .rentalshield .sig .sfrom {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.4;
   letter-spacing: 0.1em;
@@ -82,7 +82,7 @@ const EXTRA_CSS = `
   margin-top: 14px;
   padding-top: 12px;
   border-top: 0.5px solid rgba(var(--ink-rgb), 0.09);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1.6;
   letter-spacing: 0.08em;
@@ -115,7 +115,7 @@ export default function RentalShieldPage() {
   useTimeline(sigGo, SIGNALS.map((_, i) => ({ at: 220 + i * 150, run: () => setSigShown(i + 1) })))
 
   return (
-    <CaseStudyShell subtitle="RentalShield NYC" pageClass="rentalshield" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="rentalshield" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Full-Stack AI</Eyebrow>

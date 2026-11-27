@@ -48,7 +48,7 @@ const EXTRA_CSS = `
 }
 .venture .sc b {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 400;
   line-height: 1.4;
@@ -70,7 +70,7 @@ const EXTRA_CSS = `
   margin-top: 14px;
   padding-top: 12px;
   border-top: 0.5px solid rgba(var(--ink-rgb), 0.09);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1.6;
   letter-spacing: 0.1em;
@@ -101,7 +101,7 @@ export default function VentureArchitectPage() {
   const { ref: parRef, fired: parGo } = useOnceInView<HTMLDivElement>(0.3)
 
   return (
-    <CaseStudyShell subtitle="AI Venture Architect" pageClass="venture" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="venture" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Multi-Agent</Eyebrow>

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import TopNav from '@/components/TopNav'
 
 /**
  * Shared chrome for the standalone project case studies.
@@ -328,28 +327,25 @@ export function CloseStrip({
 // ── Page shell ───────────────────────────────────────────────────────────────
 
 /**
- * The outer shell: TopNav, the measured content column every case study uses,
- * the back link, and the shared stylesheet.
+ * The outer shell: the measured content column every case study uses, the
+ * back link, and the shared stylesheet. Navigation is the global TopPillNav
+ * rendered by the root layout.
  *
  * `pageClass` is the page's own root class, used only to scope whatever it
  * passes through `extraCss`.
  */
 export function CaseStudyShell({
-  subtitle,
   pageClass,
   extraCss = '',
   children,
 }: {
-  subtitle: string
   pageClass: string
   extraCss?: string
   children: ReactNode
 }) {
   return (
     <div className={`case-study ${pageClass} min-h-screen`}>
-      <TopNav subtitle={subtitle} />
-
-      <main className="pl-5">
+      <main>
         <div className="px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]">
           <Link href="/projects" className="backlink">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -392,7 +388,7 @@ const CASE_STUDY_CSS = `
 .case-study .backlink:hover { color: var(--accent); }
 
 .case-study .lab {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.15em;
@@ -409,7 +405,7 @@ const CASE_STUDY_CSS = `
 }
 .case-study p.body em { font-style: normal; color: var(--accent); }
 .case-study .tt {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
   color: rgba(var(--ink-rgb), 0.68);
 }
@@ -434,7 +430,7 @@ const CASE_STUDY_CSS = `
 .case-study .hero .lede em { font-style: normal; color: var(--accent); }
 .case-study .credit { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
 .case-study .chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.35;
   white-space: nowrap;
@@ -473,7 +469,7 @@ const CASE_STUDY_CSS = `
   border: 1px dashed rgba(var(--ink-rgb), 0.2);
 }
 .case-study .ph .pht {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1;
   letter-spacing: 0.14em;
@@ -481,7 +477,7 @@ const CASE_STUDY_CSS = `
   color: rgba(var(--ink-rgb), 0.5);
 }
 .case-study .ph .phn {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -492,7 +488,7 @@ const CASE_STUDY_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1.6;
   letter-spacing: 0.1em;
@@ -570,7 +566,7 @@ const CASE_STUDY_CSS = `
   align-items: center;
   gap: 7px;
   margin-top: 13px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.06em;
@@ -609,7 +605,7 @@ const CASE_STUDY_CSS = `
   margin-bottom: 17px;
 }
 .case-study .fig .flab b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.15em;
@@ -618,7 +614,7 @@ const CASE_STUDY_CSS = `
   font-weight: 400;
 }
 .case-study .fig .flab span {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -648,7 +644,7 @@ const CASE_STUDY_CSS = `
   border-color: rgba(var(--accent-rgb), 0.3);
 }
 .case-study .nd .k {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.14em;
@@ -659,7 +655,7 @@ const CASE_STUDY_CSS = `
 .case-study .nd.pri .k { color: var(--accent); }
 .case-study .nd .v { font-size: 12px; line-height: 1.5; color: rgba(var(--ink-rgb), 0.78); }
 .case-study .nd .f {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.5;
   color: rgba(var(--ink-rgb), 0.5);
@@ -688,7 +684,7 @@ const CASE_STUDY_CSS = `
 }
 .case-study .leg .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
 .case-study .leg .hd b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -699,7 +695,7 @@ const CASE_STUDY_CSS = `
 .case-study .leg .hd em {
   font-style: normal;
   margin-left: auto;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.12em;
@@ -714,7 +710,7 @@ const CASE_STUDY_CSS = `
   margin-top: 11px;
   padding: 7px 10px;
   border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.05em;
@@ -763,7 +759,7 @@ const CASE_STUDY_CSS = `
   margin-top: 11px;
   padding: 7px 10px;
   border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.05em;
@@ -791,7 +787,7 @@ const CASE_STUDY_CSS = `
 }
 .case-study .prow:first-of-type { border-top: 0; }
 .case-study .prow b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   line-height: 1.6;
@@ -821,14 +817,14 @@ const CASE_STUDY_CSS = `
 }
 .case-study .mrow.shown { opacity: 1; transform: none; }
 .case-study .mrow b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1.4;
   font-weight: 400;
   color: rgba(var(--ink-rgb), 0.45);
 }
 .case-study .mrow span {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.4;
@@ -844,7 +840,7 @@ const CASE_STUDY_CSS = `
   border-radius: 7px;
   background: rgba(var(--accent-rgb), 0.09);
   border: 0.5px solid rgba(var(--accent-rgb), 0.3);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -862,7 +858,7 @@ const CASE_STUDY_CSS = `
 .case-study .tokz .lab { margin-bottom: 10px; }
 .case-study .tokrow { display: flex; flex-wrap: wrap; gap: 7px; }
 .case-study .tok {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1.4;
   letter-spacing: 0.06em;
@@ -891,7 +887,7 @@ const CASE_STUDY_CSS = `
 }
 .case-study .fc .seg .t { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
 .case-study .fc .seg .t b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.15em;
@@ -925,7 +921,7 @@ const CASE_STUDY_CSS = `
 /* capability picker */
 .case-study .caps { display: flex; flex-wrap: wrap; gap: 7px; }
 .case-study .cap-chip {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   line-height: 1.2;
@@ -966,7 +962,7 @@ const CASE_STUDY_CSS = `
   border: 0.5px solid rgba(var(--accent-rgb), 0.26);
 }
 .case-study .capx .ct {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -987,7 +983,7 @@ const CASE_STUDY_CSS = `
   margin-top: 12px;
   padding: 7px 10px;
   border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.05em;
@@ -1022,7 +1018,7 @@ const CASE_STUDY_CSS = `
   color: rgba(var(--ink-rgb), 0.58);
 }
 .case-study .close a.go {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -1044,7 +1040,7 @@ const CASE_STUDY_CSS = `
 }
 .case-study .rel {
   margin-top: 15px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.6;
   letter-spacing: 0.1em;

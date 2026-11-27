@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 export const INK = (a: number) => `rgba(var(--ink-rgb),${a})`
 export const ACCENT = (a: number) => `rgba(var(--accent-rgb),${a})`
 export const PANEL = 'var(--panel-2)'
-export const MONO = "'JetBrains Mono', monospace"
+export const MONO = 'var(--font-mono)'
 
 /** Calm ease-out used across the page (spec §2 global motion system). */
 export const EASE = [0.22, 1, 0.36, 1] as const

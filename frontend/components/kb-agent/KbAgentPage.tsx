@@ -62,7 +62,7 @@ const EXTRA_CSS = `
 .kb-agent .leaf .ln:nth-child(5n) { width: 86%; }
 .kb-agent .leaf .pn {
   margin-top: 11px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 500;
   line-height: 1;
@@ -96,7 +96,7 @@ export default function KbAgentPage() {
   const { ref: mergeRef, fired: mergeGo } = useOnceInView<HTMLDivElement>(0.3)
 
   return (
-    <CaseStudyShell subtitle="KB Agent · Proposal Intelligence" pageClass="kb-agent" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="kb-agent" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Agentic RAG</Eyebrow>

@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
-import TopNav from '@/components/TopNav'
 import type { EvaluationScores, EvidenceSufficiency, EvidenceSnippet } from '@/lib/types'
 
 interface SessionQualityEntry {
@@ -116,9 +115,8 @@ export default function AnswerQualityCheckPage() {
 
   return (
     <>
-      <TopNav subtitle="Answer Quality Check" />
 
-      <main className="pl-5 h-screen overflow-y-auto custom-scrollbar">
+      <main className="h-screen overflow-y-auto custom-scrollbar">
         <div className="px-10 pb-10 pt-24 space-y-10 max-w-6xl">
           <header>
             <h2 className="text-4xl font-extrabold tracking-tight text-on-surface mb-2">

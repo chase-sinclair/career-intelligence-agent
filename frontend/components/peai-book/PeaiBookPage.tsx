@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import TopNav from '@/components/TopNav'
 import { useInView } from '@/hooks/useInView'
 import { Eyebrow, Heading2, Divider } from '@/components/shared/typography'
 import AbilityGrid, { WorkedExamplePills, useAbilityGrid, type GridMode } from '@/components/peai-book/AbilityGrid'
@@ -140,9 +139,8 @@ export default function PeaiBookPage() {
 
   return (
     <div className="peai-book min-h-screen">
-      <TopNav subtitle="PEAI Book · ML Model Matrix" />
 
-      <main className="pl-5">
+      <main>
         <div className="px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]">
           <Link href="/projects" className="backlink">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -525,7 +523,7 @@ export default function PeaiBookPage() {
           color: var(--accent);
         }
         .peai-book .tt {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 0.9em;
           color: rgba(var(--ink-rgb), 0.68);
         }
@@ -567,7 +565,7 @@ export default function PeaiBookPage() {
           align-items: flex-start;
         }
         .peai-book .coverwrap .meta {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           line-height: 1.6;
           letter-spacing: 0.1em;
@@ -581,7 +579,7 @@ export default function PeaiBookPage() {
           margin-top: 26px;
         }
         .peai-book .chip {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1.35;
           white-space: nowrap;
@@ -646,7 +644,7 @@ export default function PeaiBookPage() {
           padding-top: 2px;
         }
         .peai-book .sp .lab {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.15em;
@@ -674,7 +672,7 @@ export default function PeaiBookPage() {
           align-items: center;
           gap: 8px;
           flex-wrap: wrap;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1.5;
           letter-spacing: 0.15em;
@@ -694,7 +692,7 @@ export default function PeaiBookPage() {
         }
         .peai-book .bay {
           justify-self: start;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           font-weight: 500;
           line-height: 1;
@@ -753,7 +751,7 @@ export default function PeaiBookPage() {
           background: rgba(var(--accent-rgb), 0.4);
         }
         .peai-book .rw b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10.5px;
           font-weight: 500;
           line-height: 1;
@@ -780,7 +778,7 @@ export default function PeaiBookPage() {
           align-items: center;
           gap: 9px;
           margin-top: 20px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           line-height: 1.5;
           letter-spacing: 0.1em;
@@ -812,7 +810,7 @@ export default function PeaiBookPage() {
           border-color: rgba(var(--accent-rgb), 0.2);
         }
         .peai-book .swap .lab {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.16em;
@@ -935,7 +933,7 @@ export default function PeaiBookPage() {
         }
         .peai-book .fam b {
           display: block;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           font-weight: 500;
           line-height: 1;
@@ -978,7 +976,7 @@ export default function PeaiBookPage() {
         }
         .peai-book .cell .nm {
           display: block;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           font-weight: 500;
           line-height: 1.25;
@@ -996,7 +994,7 @@ export default function PeaiBookPage() {
           position: absolute;
           top: 8px;
           right: 9px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           color: rgba(var(--ink-rgb), 0.3);
@@ -1039,7 +1037,7 @@ export default function PeaiBookPage() {
           display: none;
           align-items: center;
           justify-content: center;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9px;
           font-weight: 500;
           line-height: 1;
@@ -1060,7 +1058,7 @@ export default function PeaiBookPage() {
           border-top: 0.5px solid rgba(var(--ink-rgb), 0.09);
         }
         .peai-book .gridhint span {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           line-height: 1.5;
           letter-spacing: 0.08em;
@@ -1097,7 +1095,7 @@ export default function PeaiBookPage() {
           margin-bottom: 13px;
         }
         .peai-book .dhead b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 13px;
           font-weight: 500;
           line-height: 1;
@@ -1120,7 +1118,7 @@ export default function PeaiBookPage() {
           border-top: 0;
         }
         .peai-book .drow dt {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1.5;
           letter-spacing: 0.13em;
@@ -1139,7 +1137,7 @@ export default function PeaiBookPage() {
           margin: 0 5px 4px 0;
           padding: 3px 7px;
           border-radius: 5px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           line-height: 1.35;
           background: var(--panel-2);
@@ -1152,7 +1150,7 @@ export default function PeaiBookPage() {
           margin-top: 14px;
         }
         .peai-book .reveal > button {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1;
           letter-spacing: 0.12em;
@@ -1205,7 +1203,7 @@ export default function PeaiBookPage() {
           border: 0.5px solid rgba(var(--ink-rgb), 0.12);
         }
         .peai-book .pages figcaption {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9px;
           line-height: 1.5;
           letter-spacing: 0.1em;
@@ -1216,7 +1214,7 @@ export default function PeaiBookPage() {
 
         /* worked examples */
         .peai-book .flowlab {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.16em;
@@ -1232,7 +1230,7 @@ export default function PeaiBookPage() {
           margin-top: 10px;
         }
         .peai-book .flow button {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10.5px;
           font-weight: 500;
           line-height: 1;
@@ -1258,7 +1256,7 @@ export default function PeaiBookPage() {
           transform: none;
         }
         .peai-book .pathline {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           line-height: 1.7;
           color: rgba(var(--ink-rgb), 0.55);
@@ -1305,7 +1303,7 @@ export default function PeaiBookPage() {
           color: rgba(var(--ink-rgb), 0.58);
         }
         .peai-book .close a.go {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10.5px;
           line-height: 1;
           letter-spacing: 0.1em;

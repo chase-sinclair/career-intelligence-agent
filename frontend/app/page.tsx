@@ -8,6 +8,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import ConstellationCanvas from '@/components/ConstellationCanvas'
+import MaterialSymbols from '@/components/MaterialSymbols'
 
 // ── Card definitions ──────────────────────────────────────────────────────────
 
@@ -97,9 +98,10 @@ function Card({ card }: { card: CardDef }) {
 export default function HomePage() {
   return (
     <main className="h-screen overflow-hidden relative flex flex-col bg-[var(--bg)]">
+      <MaterialSymbols />
 
       {/* Constellation spans the full main area — behind hero AND cards */}
-      <ConstellationCanvas enhanced quietZoneSelector="[data-quiet-zone]" />
+      <ConstellationCanvas />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <section className="relative flex-1 overflow-hidden min-h-0">

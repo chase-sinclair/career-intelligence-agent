@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import TopNav from '@/components/TopNav'
 import ConstellationCanvas from '@/components/ConstellationCanvas'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -324,7 +323,7 @@ function IdentitySection() {
         </div>
         <div style={{ width: 22, height: 22, borderRadius: 9999, border: '0.5px solid rgba(var(--accent-rgb),0.25)',
           background: 'var(--panel-solid)', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          color: 'rgba(var(--accent-rgb),0.6)', fontFamily: "'JetBrains Mono', monospace", fontSize: 13,
+          color: 'rgba(var(--accent-rgb),0.6)', fontFamily: 'var(--font-mono)', fontSize: 13,
           lineHeight: 1, margin: '-2px 0', zIndex: 1 }}>+</div>
         <div style={{ width: '90%', padding: '12px 18px', background: 'var(--panel-2)',
           border: '0.5px solid rgba(var(--accent-rgb),0.24)', borderRadius: 12, opacity: 0.95 }}>
@@ -473,7 +472,7 @@ function TrajectorySection() {
       lbl.setAttribute('y', String(isBah ? -18 : isNext ? 30 : 28))
       lbl.setAttribute('text-anchor', 'middle')
       lbl.setAttribute('fill', isNext ? GOLD : isBah ? PURPLE : isIntern ? GREEN : 'rgba(var(--ink-rgb),0.65)')
-      lbl.setAttribute('font-family', 'JetBrains Mono, monospace')
+      lbl.setAttribute('font-family', 'var(--font-mono)')
       lbl.setAttribute('font-size', '10')
       lbl.textContent = m.label
       g.appendChild(lbl)
@@ -556,7 +555,7 @@ function TrajectorySection() {
       </div>
 
       {/* Legend */}
-      <div style={{ position: 'relative', display: 'flex', gap: 18, flexWrap: 'wrap', padding: '4px 4px 12px', fontFamily: "'JetBrains Mono', monospace" }}>
+      <div style={{ position: 'relative', display: 'flex', gap: 18, flexWrap: 'wrap', padding: '4px 4px 12px', fontFamily: 'var(--font-mono)' }}>
         {([['internships', GREEN], ['bah', PURPLE]] as const).map(([key, color]) => (
           <div key={key}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'default', padding: '4px 6px', borderRadius: 6 }}
@@ -877,7 +876,7 @@ function ConstellationSection() {
                 <circle r={s.size / 2} fill={SKILL_COLORS[s.cat]} fillOpacity={0.25}
                   stroke={SKILL_COLORS[s.cat]} strokeWidth={1} strokeOpacity={0.85} />
                 <text x={0} y={s.size / 2 + 13} textAnchor="middle"
-                  fill="rgba(var(--ink-rgb),0.60)" fontFamily="JetBrains Mono, monospace" fontSize={11}>
+                  fill="rgba(var(--ink-rgb),0.60)" fontFamily='var(--font-mono)' fontSize={11}>
                   {s.name}
                 </text>
               </g>
@@ -887,7 +886,7 @@ function ConstellationSection() {
       </div>
 
       {/* Category filter tabs */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, fontFamily: "'JetBrains Mono', monospace", fontSize: 9 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, fontFamily: 'var(--font-mono)', fontSize: 9 }}>
         {Object.keys(CAT_LABELS).map(cat => {
           const active = focusCat === cat
           const hot = hoverCat === cat && !active
@@ -899,7 +898,7 @@ function ConstellationSection() {
               style={{
                 display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer',
                 padding: '5px 10px 5px 8px', borderRadius: 9999,
-                fontFamily: "'JetBrains Mono', monospace", fontSize: 9,
+                fontFamily: 'var(--font-mono)', fontSize: 9,
                 background: active ? SKILL_COLORS[cat] : hot ? 'rgba(var(--ink-rgb),0.03)' : 'transparent',
                 border: '0.5px solid ' + (active ? SKILL_COLORS[cat] : hot ? 'rgba(var(--ink-rgb),0.22)' : 'rgba(var(--ink-rgb),0.10)'),
                 color: active ? CAT_ON[cat] : hot ? 'var(--ink)' : 'rgba(var(--ink-rgb),0.60)',
@@ -915,7 +914,7 @@ function ConstellationSection() {
           style={{
             display: focusCat ? 'flex' : 'none', alignItems: 'center', gap: 5, cursor: 'pointer',
             padding: '5px 10px', borderRadius: 9999,
-            fontFamily: "'JetBrains Mono', monospace", fontSize: 9,
+            fontFamily: 'var(--font-mono)', fontSize: 9,
             border: '0.5px solid rgba(var(--accent-rgb),0.30)',
             background: 'rgba(var(--accent-rgb),0.06)',
             color: 'var(--accent)',
@@ -996,14 +995,8 @@ function CertificationsSection() {
 export default function AboutPage() {
   return (
     <>
-      <ConstellationCanvas
-        className="fixed inset-0 w-full h-full"
-        enhanced
-        maskSelector="[data-constellation-mask]"
-        densityScale={2.3}
-      />
-      <TopNav subtitle="Architect Profile" />
-      <main className="pl-5 h-screen overflow-y-auto custom-scrollbar relative z-10">
+      <ConstellationCanvas />
+      <main className="h-screen overflow-y-auto custom-scrollbar relative z-10">
         <div style={{ padding: '88px 28px 40px', maxWidth: 1320, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
           <RevealSection><IdentitySection /></RevealSection>
           <RevealSection delay={70}><TrajectorySection /></RevealSection>
@@ -1057,23 +1050,23 @@ export default function AboutPage() {
         .traj-tip.pos-bottom::after { left: 50%; top: -6px;    transform: translateX(-50%) rotate(225deg); }
         .traj-tip.pos-left::after   { right: -6px; top: 50%;   transform: translateY(-50%) rotate(-45deg); }
         .traj-tip.pos-right::after  { left: -6px;  top: 50%;   transform: translateY(-50%) rotate(135deg); }
-        .tt-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(var(--accent-rgb),0.6); margin: 0 0 6px; }
+        .tt-eyebrow { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(var(--accent-rgb),0.6); margin: 0 0 6px; }
         .traj-tip.traj-tip-purple .tt-eyebrow { color: rgba(var(--viz-bah-rgb),0.85); }
         .traj-tip.traj-tip-green  .tt-eyebrow { color: rgba(var(--viz-intern-rgb),0.90); }
         .tt-title  { font-size: 13px; font-weight: 500; color: var(--ink); margin: 0; line-height: 1.25; }
         .tt-sub    { font-size: 11px; color: rgba(var(--ink-rgb),0.60); margin: 4px 0 0; line-height: 1.4; }
-        .tt-period { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: rgba(var(--accent-rgb),0.7); margin-top: 6px; }
+        .tt-period { font-family: var(--font-mono); font-size: 9px; color: rgba(var(--accent-rgb),0.7); margin-top: 6px; }
         .traj-tip.traj-tip-purple .tt-period { color: rgba(var(--viz-bah-rgb),0.85); }
         .traj-tip.traj-tip-green  .tt-period { color: rgba(var(--viz-intern-rgb),0.90); }
         .tt-list { padding-left: 0; list-style: none; margin: 8px 0 0; }
         .tt-list li { font-size: 11px; line-height: 1.5; color: rgba(var(--ink-rgb),0.60); padding: 3px 0 3px 14px; position: relative; }
-        .tt-list li::before { content: '→'; position: absolute; left: 0; color: rgba(var(--accent-rgb),0.55); font-family: 'JetBrains Mono', monospace; font-size: 9px; }
+        .tt-list li::before { content: '→'; position: absolute; left: 0; color: rgba(var(--accent-rgb),0.55); font-family: var(--font-mono); font-size: 9px; }
 
         /* Legend tooltip */
         .legend-tip { pointer-events: none; background: var(--panel-solid); border: 0.5px solid rgba(var(--accent-rgb),0.35); border-radius: 8px; padding: 10px 12px; min-width: 200px; max-width: 280px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(var(--ink-rgb),0.16); z-index: 6; }
         .legend-tip-green  { border-color: rgba(var(--viz-intern-rgb),0.5); }
         .legend-tip-purple { border-color: rgba(var(--viz-bah-rgb),0.5); }
-        .lt-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 6px; color: rgba(var(--accent-rgb),0.6); }
+        .lt-eyebrow { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; margin: 0 0 6px; color: rgba(var(--accent-rgb),0.6); }
         .legend-tip-green  .lt-eyebrow { color: rgba(var(--viz-intern-rgb),0.90); }
         .legend-tip-purple .lt-eyebrow { color: rgba(var(--viz-bah-rgb),0.85); }
         .lt-title { font-size: 12px; font-weight: 500; color: var(--ink); margin: 0 0 4px; }
