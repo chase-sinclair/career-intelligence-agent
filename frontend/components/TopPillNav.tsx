@@ -21,8 +21,9 @@ export const ASK_ID = 'ask'
 export const DECK_GOTO_EVENT = 'deck:goto'
 export type DeckTarget = 'overview' | 'ask'
 
-/** Where "Ask About Chase" goes from any page other than `/`. */
-const ASK_HREF = '/knowledge-base'
+/** Where "Ask About Chase" goes from any page: the Ask panel of the home deck.
+ *  /knowledge-base still renders the same component for direct links. */
+const ASK_HREF = `/#${ASK_ID}`
 
 type Key = 'overview' | 'ask' | 'about' | 'projects' | 'how'
 
@@ -100,9 +101,6 @@ export default function TopPillNav() {
   const goAsk = goDeck('ask')
 
   const current = (key: Key) => (active === key ? ('page' as const) : undefined)
-  // On `/` both deck pills point at `/`; give them distinct hrefs so a
-  // modified click (new tab) still lands on the right panel.
-  const askHref = pathname === '/' ? `/#${ASK_ID}` : ASK_HREF
 
   return (
     <header className={`st-header${entered ? ' st-entered' : ''}`}>
@@ -110,7 +108,7 @@ export default function TopPillNav() {
         <Link href="/" className="st-pill st-hr" style={delay(40)} aria-current={current('overview')} onClick={goDeck('overview')}>
           Chase Sinclair
         </Link>
-        <Link href={askHref} className="st-pill st-hr" style={delay(90)} aria-current={current('ask')} onClick={goAsk}>
+        <Link href={ASK_HREF} className="st-pill st-hr" style={delay(90)} aria-current={current('ask')} onClick={goAsk}>
           Ask About Chase
         </Link>
         <Link href="/about" className="st-pill st-hr" style={delay(140)} aria-current={current('about')}>
@@ -126,7 +124,7 @@ export default function TopPillNav() {
 
       <div className="st-side">
         <Link
-          href={askHref}
+          href={ASK_HREF}
           className="st-pill st-work st-hr"
           style={delay(290)}
           title="Ask about roles Chase is targeting"
