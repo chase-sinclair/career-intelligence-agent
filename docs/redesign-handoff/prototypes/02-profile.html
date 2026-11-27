@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype — Profile (/about) · Open Editorial Dossier</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: #f4f4f2;
+      color: #121211;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .proto-root {
+      --p-paper: #f4f4f2;
+      --p-paper-rgb: 244, 244, 242;
+      --p-stage: rgba(255, 255, 255, 0.64);
+      --p-surface-solid: #ffffff;
+      --p-ink: #121211;
+      --p-ink-rgb: 18, 18, 17;
+      --p-muted: #6d6c66;
+      --p-lede: #8a8983;
+      --p-rule: #d6d5cf;
+      --p-rule-soft: #e2e1dc;
+      --p-pill: rgba(228, 228, 224, 0.62);
+      --p-pill-hover: rgba(214, 214, 209, 0.80);
+      --p-pill-active: rgba(18, 18, 17, 0.90);
+      --p-green: #3f8a52;
+      --p-green-ring: rgba(63, 138, 82, 0.18);
+      --p-gutter: clamp(20px, 2.8vw, 40px);
+      --p-font-sans: "General Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --p-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Warm-editorial data-viz palette */
+      --viz-intern: #2f5d8c;
+      --viz-bah: #5a4b8a;
+      --viz-next: #3f8a52;
+
+      /* Skills categories */
+      --sk-ai: #2c6e49;
+      --sk-data: #a85527;
+      --sk-viz: #2f5d8c;
+      --sk-lead: #6d6c66;
+      --sk-platform: #5a4b8a;
+      --sk-auto: #9a3f63;
+
+      position: relative;
+      min-height: 100vh;
+      font-family: var(--p-font-sans);
+      color: var(--p-ink);
+      background: var(--p-paper);
+      letter-spacing: -0.01em;
+    }
+
+    /* ── Masthead-only Constellation Backdrop (fades smoothly into paper) ──── */
+    .masthead-canvas-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 520px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    }
+    #constellation {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ── Fixed Top Pill Navigation (Unified with Page 01) ──────────────────── */
+    .st-header {
+      position: fixed;
+      top: 16px;
+      left: var(--p-gutter);
+      right: var(--p-gutter);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .st-header::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      background: linear-gradient(var(--p-paper) 30%, rgba(244, 244, 242, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .st-nav, .st-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 99px;
+      border: none;
+      background: var(--p-pill);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 220ms cubic-bezier(.23, 1, .32, 1),
+        color 220ms cubic-bezier(.23, 1, .32, 1),
+        padding 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .st-pill:hover {
+      background: var(--p-pill-hover);
+      padding: 0 21px;
+    }
+    .st-pill[aria-current="page"] {
+      background: var(--p-pill-active);
+      color: var(--p-paper);
+    }
+    .st-pill[aria-current="page"]:hover {
+      background: var(--p-ink);
+    }
+    .st-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--p-green);
+      box-shadow: 0 0 0 3px var(--p-green-ring);
+      flex-shrink: 0;
+      animation: statusPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(63, 138, 82, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(63, 138, 82, 0.06); }
+    }
+    @media (max-width: 900px) {
+      .st-work { display: none; }
+      .st-pill { height: 36px; padding: 0 13px; font-size: 13px; }
+      .st-pill:hover { padding: 0 15px; }
+    }
+
+    /* ── Main Editorial Column (Directly on #f4f4f2 Paper) ─────────────────── */
+    .ed-main {
+      position: relative;
+      z-index: 2;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 126px var(--p-gutter) 88px;
+    }
+
+    .ed-section {
+      padding: 52px 0;
+      border-top: 1px solid var(--p-rule);
+    }
+    .ed-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .ed-sec-num {
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0;
+    }
+    .ed-sec-num b {
+      color: var(--p-ink);
+      font-weight: 600;
+      margin-right: 8px;
+    }
+    .ed-sec-title {
+      margin: 8px 0 0;
+      font-size: clamp(26px, 2.8vw, 38px);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      color: var(--p-ink);
+    }
+    .ed-sec-title .muted {
+      color: var(--p-lede);
+      font-weight: 400;
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 620ms cubic-bezier(.16, 1, .3, 1), transform 620ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── Masthead / Identity (Open on Paper + Loading Choreography) ────────── */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 56px;
+      align-items: end;
+      padding-bottom: 44px;
+    }
+    @media (max-width: 960px) {
+      .masthead { grid-template-columns: 1fr; gap: 36px; align-items: start; }
+    }
+    .mh-eyebrow {
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0 0 12px;
+    }
+    .mh-name {
+      margin: 0;
+      font-size: clamp(46px, 5.4vw, 76px);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 0.96;
+      color: var(--p-ink);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.22em;
+    }
+    .mh-name .muted {
+      color: var(--p-lede);
+      font-weight: 400;
+    }
+    /* Word-by-word clip-path rise (matches Overview hero) */
+    .mh-ws {
+      display: inline-block;
+      clip-path: inset(-0.14em -0.25em 0);
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .mh-wi {
+      display: inline-block;
+      transform: translateY(108%);
+      transition: transform 780ms cubic-bezier(.19, 1, .22, 1);
+    }
+    .proto-root.entered .mh-wi {
+      transform: translateY(0%);
+    }
+
+    .mh-lede {
+      margin: 22px 0 0;
+      font-size: clamp(18px, 1.85vw, 24px);
+      font-weight: 400;
+      line-height: 1.38;
+      letter-spacing: -0.025em;
+      color: var(--p-lede);
+      max-width: 44ch;
+    }
+    .mh-lede em {
+      font-style: normal;
+      color: var(--p-ink);
+    }
+    .mh-w {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(0.12em);
+      transition:
+        opacity 680ms cubic-bezier(.19, 1, .22, 1),
+        filter 680ms cubic-bezier(.19, 1, .22, 1),
+        transform 680ms cubic-bezier(.19, 1, .22, 1);
+    }
+    .proto-root.entered .mh-w {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    /* Soft stagger for masthead utility elements */
+    .mh-fade {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 560ms cubic-bezier(.16, 1, .3, 1), transform 560ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .proto-root.entered .mh-fade {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Decluttered two-row CTA + contact stack */
+    .mh-cta-row {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .cta-dark-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 99px;
+      border: 1px solid var(--p-ink);
+      background: var(--p-ink);
+      color: var(--p-paper);
+      font-family: var(--p-font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 180ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .cta-dark-pill:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+    /* Understated secondary pill for Resume PDF — doesn't compete with dark CTA */
+    .cta-ghost-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 180ms ease, background 180ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .cta-ghost-pill svg {
+      color: var(--p-muted);
+      transition: color 180ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .cta-ghost-pill:hover {
+      border-color: var(--p-ink);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+    .cta-ghost-pill:hover svg {
+      color: var(--p-ink);
+      transform: translateY(1.5px);
+    }
+
+    .mh-contact-strip {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+    }
+    .mh-sep {
+      color: var(--p-rule);
+      font-size: 12px;
+      user-select: none;
+    }
+    .ed-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--p-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+    .ed-link-text {
+      position: relative;
+    }
+    .ed-link-text::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .ed-link:hover { color: var(--p-ink); }
+    .ed-link:hover .ed-link-text::after { transform: scaleX(1); }
+
+    /* At-a-Glance Hairline Table (3 clean rows, animated hairline draw) */
+    .glance-block {
+      width: 100%;
+    }
+    .glance-head {
+      position: relative;
+      display: block;
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      padding-bottom: 10px;
+      opacity: 0;
+      transition: opacity 480ms cubic-bezier(.16, 1, .3, 1) 140ms;
+    }
+    .glance-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--p-rule);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 700ms cubic-bezier(.19, 1, .22, 1) 160ms;
+    }
+    .proto-root.entered .glance-head {
+      opacity: 1;
+    }
+    .proto-root.entered .glance-head::after {
+      transform: scaleX(1);
+    }
+    .glance-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 108px 1fr;
+      gap: 14px;
+      padding: 13px 0;
+      align-items: baseline;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 520ms cubic-bezier(.16, 1, .3, 1), transform 520ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .glance-row::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--p-rule-soft);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 680ms cubic-bezier(.19, 1, .22, 1);
+      transition-delay: var(--d, 220ms);
+    }
+    .proto-root.entered .glance-row {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .proto-root.entered .glance-row::after {
+      transform: scaleX(1);
+    }
+    .glance-k {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+    }
+    .glance-v {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--p-ink);
+      line-height: 1.4;
+    }
+    .glance-sub {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--p-muted);
+      margin-top: 2px;
+    }
+
+    /* Quiet Section Jump Bar (01-04) */
+    .jump-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding: 14px 0;
+      border-top: 1px solid var(--p-rule-soft);
+    }
+    .jump-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 26px;
+    }
+    .jump-link {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 3px 0;
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+    .jump-link b {
+      color: var(--p-lede);
+      font-weight: 500;
+      transition: color 180ms ease;
+    }
+    .jump-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .jump-link:hover {
+      color: var(--p-ink);
+    }
+    .jump-link:hover b {
+      color: var(--p-ink);
+    }
+    .jump-link:hover::after {
+      transform: scaleX(1);
+    }
+    .ed-section {
+      scroll-margin-top: 84px;
+    }
+
+    /* Tiny prototype-only Replay Intro pill */
+    .replay-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid rgba(18, 18, 17, 0.16);
+      background: rgba(18, 18, 17, 0.88);
+      color: #f4f4f2;
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(18, 18, 17, 0.18);
+      transition: transform 160ms ease, background 160ms ease;
+    }
+    .replay-fab:hover {
+      background: #121211;
+      transform: translateY(-1px);
+    }
+
+    /* ── Visual Stage (used ONLY for the two interactive data visuals) ─────── */
+    .viz-stage {
+      background: var(--p-stage);
+      border: 1px solid var(--p-rule-soft);
+      border-radius: 14px;
+      padding: 20px 24px 16px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ── §01 Trajectory Legend + Always-Visible Readout ────────────────────── */
+    .traj-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .traj-leg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule-soft);
+      background: rgba(255, 255, 255, 0.5);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      color: var(--p-muted);
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+    .traj-leg-btn:hover, .traj-leg-btn.active {
+      border-color: var(--p-ink);
+      color: var(--p-ink);
+      background: #ffffff;
+    }
+
+    .traj-canvas-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .traj-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      max-height: 300px;
+      display: block;
+      overflow: visible;
+    }
+    .traj-node-inner {
+      opacity: 0;
+      transform: scale(0.65);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 420ms cubic-bezier(.16, 1, .3, 1), transform 460ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .traj-stage.drawn .traj-node-inner {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .traj-area {
+      opacity: 0;
+      transition: opacity 750ms ease 260ms;
+    }
+    .traj-stage.drawn .traj-area {
+      opacity: 1;
+    }
+    .traj-proj-line {
+      opacity: 0;
+      transition: opacity 480ms ease 780ms;
+    }
+    .traj-stage.drawn .traj-proj-line {
+      opacity: 1;
+    }
+
+    .traj-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule-soft);
+      background: transparent;
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+    }
+    .traj-mini-btn:hover {
+      border-color: var(--p-ink);
+      color: var(--p-ink);
+      background: #ffffff;
+    }
+
+    .milestone-readout-bar {
+      margin-top: 14px;
+      padding-top: 18px;
+      border-top: 1px solid var(--p-rule-soft);
+    }
+    .mr-top-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .mr-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mr-counter {
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      color: var(--p-muted);
+      margin-right: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .mr-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--p-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+    }
+    .mr-step-btn:hover:not(:disabled) {
+      background: var(--p-ink);
+      border-color: var(--p-ink);
+      color: var(--p-paper);
+    }
+    .mr-step-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .milestone-readout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 32px;
+      align-items: start;
+      min-height: 112px;
+      transition: opacity 180ms cubic-bezier(.16, 1, .3, 1), transform 180ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .milestone-readout.swapping {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    @media (max-width: 820px) {
+      .milestone-readout { grid-template-columns: 1fr; gap: 14px; }
+    }
+    .mr-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 20px;
+    }
+    @media (max-width: 640px) {
+      .mr-list { grid-template-columns: 1fr; }
+    }
+    .mr-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--p-ink);
+    }
+    .mr-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+    }
+
+    /* ── §02 Open 2-Column Experience Dossier (Zero Boxes) ─────────────────── */
+    .exp-split {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .exp-split { grid-template-columns: 1fr; gap: 28px; }
+    }
+    .exp-index {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--p-rule-soft);
+    }
+    .exp-idx-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      padding: 15px 10px 15px 16px;
+      border: none;
+      border-bottom: 1px solid var(--p-rule-soft);
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--p-font-sans);
+      transition: background 180ms ease;
+    }
+    .exp-idx-btn::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: var(--p-ink);
+      transform: scaleY(0);
+      transition: transform 220ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .exp-idx-btn:hover {
+      background: rgba(18, 18, 17, 0.025);
+    }
+    .exp-idx-btn.active::before {
+      transform: scaleY(1);
+    }
+    .exp-idx-btn.active {
+      background: rgba(18, 18, 17, 0.03);
+    }
+
+    .exp-detail {
+      border-left: 1px solid var(--p-rule-soft);
+      padding-left: 40px;
+      min-height: 360px;
+    }
+    @media (max-width: 920px) {
+      .exp-detail { border-left: none; padding-left: 0; }
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 99px;
+      background: var(--p-pill);
+      margin-bottom: 22px;
+    }
+    .seg-btn {
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 15px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--p-muted);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .seg-btn:hover:not(.active) { color: var(--p-ink); }
+    .seg-btn.active { background: var(--p-ink); color: var(--p-paper); }
+
+    /* Quiet underlined hairline sub-tabs for Booz Allen's 3 client engagements */
+    .client-subtabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 24px;
+      border-bottom: 1px solid var(--p-rule-soft);
+      margin-bottom: 20px;
+    }
+    .client-subtab {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 6px 0 11px;
+      border: none;
+      background: transparent;
+      font-family: var(--p-font-sans);
+      font-size: 13.5px;
+      font-weight: 450;
+      color: var(--p-muted);
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+    .client-subtab b {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--p-lede);
+      transition: color 160ms ease;
+    }
+    .client-subtab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .client-subtab:hover {
+      color: var(--p-ink);
+    }
+    .client-subtab.active {
+      color: var(--p-ink);
+      font-weight: 550;
+    }
+    .client-subtab.active b {
+      color: var(--p-ink);
+    }
+    .client-subtab.active::after {
+      transform: scaleX(1);
+    }
+
+    /* Cross-fade stage & staggered bullets */
+    .exp-body-stage {
+      transition: opacity 150ms cubic-bezier(.16, 1, .3, 1), transform 150ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .exp-body-stage.swapping {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    .exp-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 0 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--p-rule-soft);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+    }
+    .exp-meta-dot {
+      color: var(--p-rule);
+    }
+    .exp-bullets li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 14.5px;
+      line-height: 1.62;
+      color: rgba(18, 18, 17, 0.84);
+      opacity: 0;
+      transform: translateY(6px);
+      animation: expBulletIn 340ms cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    @keyframes expBulletIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .exp-bullets li { opacity: 1; transform: none; animation: none; }
+    }
+
+    .exp-rag-link {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--p-rule-soft);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .exp-rag-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      color: var(--p-muted);
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+    .exp-rag-btn::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .exp-rag-btn:hover {
+      color: var(--p-ink);
+    }
+    .exp-rag-btn:hover::after {
+      transform: scaleX(1);
+    }
+    .exp-rag-btn svg {
+      transition: transform 180ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .exp-rag-btn:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .exp-group {
+      margin-bottom: 24px;
+    }
+    .exp-group:last-child {
+      margin-bottom: 0;
+    }
+    .exp-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 7px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+    .exp-group-title {
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-ink);
+      margin: 0;
+    }
+    .exp-group-sub {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      color: var(--p-muted);
+    }
+    .exp-bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .exp-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.68em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--p-muted);
+    }
+    .exp-bullets strong {
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+
+    /* ── §03 Skills (Graph Stage + Editorial Hairline List View) ───────────── */
+    .sk-view-pane {
+      transition: opacity 180ms cubic-bezier(.16, 1, .3, 1), transform 180ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .sk-view-pane.swapping {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .sk-node-in {
+      opacity: 0;
+      transform: scale(0.55);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 420ms cubic-bezier(.16, 1, .3, 1), transform 460ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .sk-stage.entered .sk-node-in {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .sk-edges-group {
+      opacity: 0;
+      transition: opacity 620ms ease 260ms;
+    }
+    .sk-stage.entered .sk-edges-group {
+      opacity: 1;
+    }
+    .sk-cluster-label {
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 450ms ease, fill 180ms ease;
+    }
+    .sk-stage.entered .sk-cluster-label {
+      opacity: 0.78;
+    }
+    .sk-stage.entered .sk-cluster-label:hover {
+      opacity: 1;
+    }
+    .sk-stage.focused .sk-cluster-label {
+      opacity: 0 !important;
+      pointer-events: none;
+    }
+
+    .sk-cat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--p-rule-soft);
+    }
+    .sk-cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px 6px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: transparent;
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .sk-cat-btn:hover {
+      border-color: var(--p-ink);
+      color: var(--p-ink);
+    }
+    .sk-cat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .sk-focus-overlay {
+      position: absolute;
+      left: 10px;
+      top: 6px;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 400ms ease, transform 400ms ease;
+    }
+    .sk-focus-overlay.show {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Lighter borderless List View (mirrors Hero Expertise hairlines) */
+    .sk-list-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 34px 40px;
+    }
+    @media (max-width: 960px) {
+      .sk-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .sk-list-grid { grid-template-columns: 1fr; }
+    }
+    .sk-list-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid var(--p-rule);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-ink);
+    }
+    .sk-list-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 20px;
+    }
+    .sk-list-items li {
+      font-size: 14px;
+      font-weight: 450;
+      line-height: 1.4;
+      color: var(--p-ink);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+    /* ── §04 Certifications (Directly on Paper) ────────────────────────────── */
+    .cert-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .cert-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: none;
+      background: var(--p-pill);
+      color: var(--p-ink);
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .cert-tab:hover:not(.active) {
+      background: var(--p-pill-hover);
+    }
+    .cert-tab.active {
+      background: var(--p-ink);
+      color: var(--p-paper);
+    }
+    .cert-count {
+      font-size: 10px;
+      opacity: 0.72;
+    }
+    .cert-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 40px;
+      border-top: 1px solid var(--p-rule-soft);
+      transition: opacity 130ms cubic-bezier(.16, 1, .3, 1), transform 130ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .cert-grid.swapping {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    @media (max-width: 720px) {
+      .cert-grid { grid-template-columns: 1fr; }
+    }
+    .cert-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--p-rule-soft);
+      font-size: 14px;
+      color: var(--p-ink);
+      opacity: 0;
+      transform: translateY(4px);
+      animation: certRowIn 280ms cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    @keyframes certRowIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cert-row { opacity: 1; transform: none; animation: none; }
+    }
+    .cert-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .cert-check {
+      color: var(--p-green);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+    .cert-issuer-tag {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      flex-shrink: 0;
+    }
+
+    /* ── Closing Strip ─────────────────────────────────────────────────────── */
+    .close-strip {
+      padding-top: 44px;
+      border-top: 1px solid var(--p-rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* Toast */
+    .nav-toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: var(--p-ink);
+      color: var(--p-paper);
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .nav-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="protoRoot" class="proto-root">
+    <!-- Subtle Masthead Constellation (fades cleanly into warm paper below) -->
+    <div class="masthead-canvas-wrap" aria-hidden="true">
+      <canvas id="constellation"></canvas>
+    </div>
+
+    <div id="navToast" class="nav-toast" role="status" aria-live="polite"></div>
+
+    <!-- Fixed Frosted Top Pill Navigation -->
+    <header class="st-header">
+      <nav class="st-nav" aria-label="Primary navigation">
+        <button class="st-pill" data-stub="Overview (/)">Chase Sinclair</button>
+        <button class="st-pill" data-stub="Ask About Chase (/#ask)">Ask About Chase</button>
+        <button class="st-pill" aria-current="page">Profile</button>
+        <button class="st-pill" data-stub="Technical Projects (/projects)">Projects</button>
+        <button class="st-pill" data-stub="How It Works (/how-it-works)">How It Works</button>
+      </nav>
+      <div class="st-side">
+        <button class="st-pill st-work" data-stub="Ask About Chase — Target Roles">
+          <span class="st-dot" aria-hidden="true"></span>
+          <span>Open to work</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="ed-main">
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- MASTHEAD / IDENTITY (OPEN ON PAPER — ZERO BOXES)                   -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section class="masthead">
+        <div>
+          <h1 class="mh-name" data-quiet-zone>
+            <span class="mh-ws"><span class="mh-wi" style="transition-delay: 40ms;">Chase</span></span>
+            <span class="mh-ws"><span class="mh-wi muted" style="transition-delay: 130ms;">Sinclair</span></span>
+          </h1>
+          <p id="mhLede" class="mh-lede" data-quiet-zone></p>
+
+          <!-- Clean Line 1: Primary dark CTA + quiet Resume PDF secondary pill -->
+          <div class="mh-cta-row mh-fade" style="transition-delay: 300ms;">
+            <button type="button" class="cta-dark-pill" data-stub="Ask About Chase (/#ask)">
+              <span>Ask about my experience</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </button>
+
+            <button type="button" class="cta-ghost-pill" data-stub="Resume PDF download (placeholder until updated PDF is added)">
+              <span>Resume PDF</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Clean Line 2: Dedicated quiet contact strip -->
+          <div class="mh-contact-strip mh-fade" style="transition-delay: 380ms;">
+            <a class="ed-link" href="mailto:chase.sinclair.work@gmail.com">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2.2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <span class="ed-link-text">chase.sinclair.work@gmail.com</span>
+            </a>
+            <span class="mh-sep" aria-hidden="true">·</span>
+            <a class="ed-link" href="https://www.linkedin.com/in/chase-sinclair" target="_blank" rel="noreferrer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M5.2 3.6A2.2 2.2 0 1 1 .8 3.6a2.2 2.2 0 0 1 4.4 0zM1 8.2h4v13.3H1V8.2zm7.1 0h3.84v1.82h.05c.54-1.01 1.85-2.08 3.81-2.08 4.07 0 4.82 2.68 4.82 6.17v7.39h-4v-6.55c0-1.56-.03-3.57-2.18-3.57-2.18 0-2.51 1.7-2.51 3.46v6.66h-4V8.2z" />
+              </svg>
+              <span class="ed-link-text">LinkedIn</span>
+            </a>
+            <span class="mh-sep" aria-hidden="true">·</span>
+            <a class="ed-link" href="https://github.com/chasesinclair23" target="_blank" rel="noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.56 22.3 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z" />
+              </svg>
+              <span class="ed-link-text">GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hairline Metadata Table (3 calm rows — Impact row removed) -->
+        <div class="glance-block">
+          <span class="glance-head">At a Glance</span>
+          <div class="glance-row" style="transition-delay: 200ms; --d: 220ms;">
+            <span class="glance-k">Current</span>
+            <div class="glance-v">
+              Lead Data Scientist · Booz Allen Hamilton
+              <span class="glance-sub">Associate · Mar 2022 – Present</span>
+            </div>
+          </div>
+          <div class="glance-row" style="transition-delay: 280ms; --d: 300ms;">
+            <span class="glance-k">Education</span>
+            <div class="glance-v">
+              B.S., Computational Modeling &amp; Data Analytics
+              <span class="glance-sub">Minor in Statistics · Virginia Tech · 2021</span>
+            </div>
+          </div>
+          <div class="glance-row" style="transition-delay: 360ms; --d: 380ms;">
+            <span class="glance-k">Location</span>
+            <div class="glance-v">
+              New York, NY
+              <span class="glance-sub">Open to NYC, SF, or remote roles</span>
+            </div>
+          </div>
+          <div class="glance-row" style="transition-delay: 440ms; --d: 460ms;">
+            <span class="glance-k">Focus</span>
+            <div class="glance-v">
+              Applied AI, RAG &amp; Data Engineering
+              <span class="glance-sub">Production LLM systems, evaluation harnesses &amp; cloud ETL</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quiet Section Jump Bar (01-04) -->
+      <nav class="jump-bar mh-fade" style="transition-delay: 440ms;" aria-label="Jump to section">
+        <div class="jump-links">
+          <a class="jump-link" href="#sec-trajectory"><b>01</b><span>Trajectory</span></a>
+          <a class="jump-link" href="#sec-experience"><b>02</b><span>Experience</span></a>
+          <a class="jump-link" href="#sec-skills"><b>03</b><span>Skills</span></a>
+          <a class="jump-link" href="#sec-certifications"><b>04</b><span>Certifications</span></a>
+        </div>
+        <span style="font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-lede);">Jump to section ↓</span>
+      </nav>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- §01 CAREER TRAJECTORY + ALWAYS-VISIBLE MILESTONE READOUT           -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section id="sec-trajectory" class="ed-section reveal">
+        <div class="ed-section-head">
+          <div>
+            <p class="ed-sec-num"><b>01</b>Career Trajectory</p>
+            <h2 class="ed-sec-title">Progression <span class="muted">&amp; what&apos;s next</span></h2>
+          </div>
+
+          <div class="traj-legend" aria-label="Trajectory highlights">
+            <button type="button" class="traj-leg-btn" data-jump="lockheed">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--viz-intern);"></span>
+              Internships (2020–21)
+            </button>
+            <button type="button" class="traj-leg-btn" data-jump="bah-lead">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--viz-bah);"></span>
+              Booz Allen (2022–Present)
+            </button>
+            <button type="button" class="traj-leg-btn active" data-jump="next">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--viz-next);"></span>
+              What&apos;s Next?
+            </button>
+          </div>
+        </div>
+
+        <div id="trajStage" class="viz-stage traj-stage">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <span style="font-family: var(--p-font-mono); font-size: 10px; color: var(--p-lede);">Hover or click any milestone — dashed line indicates next chapter</span>
+            <button id="replayTrajBtn" type="button" class="traj-mini-btn" title="Replay trajectory animation">↻ Replay</button>
+          </div>
+          <div class="traj-canvas-scroll">
+            <svg id="trajSvg" class="traj-svg" viewBox="0 0 1000 296" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <!-- Always-visible Milestone Readout Strip with chronological stepper -->
+          <div class="milestone-readout-bar">
+            <div class="mr-top-controls">
+              <span id="mrEyebrow" style="font-family: var(--p-font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;"></span>
+              <div class="mr-stepper" aria-label="Step through milestones">
+                <span id="mrCounter" class="mr-counter">08 / 08</span>
+                <button id="mrPrev" type="button" class="mr-step-btn" aria-label="Previous milestone">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <button id="mrNext" type="button" class="mr-step-btn" aria-label="Next milestone">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="milestoneReadout" class="milestone-readout"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- §02 PROFESSIONAL EXPERIENCE (OPEN 2-COL EDITORIAL SPLIT)           -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section id="sec-experience" class="ed-section reveal">
+        <div class="ed-section-head">
+          <div>
+            <p class="ed-sec-num"><b>02</b>Professional Experience</p>
+            <h2 class="ed-sec-title">Selected roles <span class="muted">&amp; delivery</span></h2>
+          </div>
+          <span style="font-family: var(--p-font-mono); font-size: 11px; color: var(--p-muted);">4 roles · 2020 – Present</span>
+        </div>
+
+        <div class="exp-split">
+          <div id="expIndex" class="exp-index" role="tablist" aria-label="Roles"></div>
+          <div id="expDetail" class="exp-detail"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- §03 TECHNICAL SKILLS (CONSTELLATION STAGE + LIST TOGGLE)           -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section id="sec-skills" class="ed-section reveal">
+        <div class="ed-section-head">
+          <div>
+            <p class="ed-sec-num"><b>03</b>Technical Skills</p>
+            <h2 class="ed-sec-title">Stack <span class="muted">&amp; capabilities</span></h2>
+          </div>
+
+          <div class="seg-toggle" style="margin-bottom: 0;" role="tablist" aria-label="Skills view">
+            <button type="button" class="seg-btn active" data-sk-view="graph">Graph</button>
+            <button type="button" class="seg-btn" data-sk-view="list">List</button>
+          </div>
+        </div>
+
+        <!-- Graph View (Clean Visual Stage) -->
+        <div id="skillsGraphView" class="viz-stage sk-stage sk-view-pane">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;">
+            <span style="font-family: var(--p-font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--p-muted);">40 Skills · 6 Clusters</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="skillsInfo" style="font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-muted);">Hover a node · click a cluster to focus</span>
+              <button id="replaySkillsBtn" type="button" class="traj-mini-btn" title="Replay constellation reveal">↻ Replay</button>
+            </div>
+          </div>
+
+          <div style="position: relative;">
+            <div id="skFocusOverlay" class="sk-focus-overlay" aria-hidden="true">
+              <p style="font-family: var(--p-font-mono); font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--p-muted); margin: 0;">Focused on</p>
+              <p id="skFocusTitle" style="font-size: 26px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; margin: 3px 0 0;"></p>
+              <p id="skFocusCount" style="font-family: var(--p-font-mono); font-size: 10px; color: var(--p-muted); margin: 4px 0 0;"></p>
+            </div>
+            <svg id="skillsSvg" viewBox="20 -28 1310 540" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 420px; display: block;"></svg>
+          </div>
+
+          <div id="skillsCatRow" class="sk-cat-row"></div>
+        </div>
+
+        <!-- List View (Borderless Editorial Hairline Grid on Paper) -->
+        <div id="skillsListView" class="sk-list-grid sk-view-pane" style="display: none;"></div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- §04 CERTIFICATIONS (BORDERLESS HAIRLINE DIRECTORY ON PAPER)        -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <section id="sec-certifications" class="ed-section reveal">
+        <div class="ed-section-head">
+          <div>
+            <p class="ed-sec-num"><b>04</b>Certifications</p>
+            <h2 class="ed-sec-title">Credentials <span class="muted">· 14 total</span></h2>
+          </div>
+          <span style="font-family: var(--p-font-mono); font-size: 11px; color: var(--p-muted);">Filter by issuer</span>
+        </div>
+
+        <div id="certTabs" class="cert-tabs"></div>
+        <div id="certGrid" class="cert-grid"></div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <!-- CLOSING STRIP                                                      -->
+      <!-- ══════════════════════════════════════════════════════════════════ -->
+      <footer class="close-strip reveal">
+        <div>
+          <p style="font-size: 18px; font-weight: 500; letter-spacing: -0.02em; margin: 0; color: var(--p-ink);">
+            Want to dig into a specific role or technical decision?
+          </p>
+          <p style="font-size: 14px; color: var(--p-muted); margin: 4px 0 0;">
+            Ask the grounded career assistant or browse deep-dive project case studies.
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <button type="button" class="cta-dark-pill" data-stub="Ask About Chase (/#ask)">
+            <span>Ask About Chase</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </button>
+          <button type="button" class="st-pill" style="height: 40px; font-size: 13.5px;" data-stub="Technical Projects (/projects)">
+            <span>View Projects →</span>
+          </button>
+          <button type="button" class="cta-ghost-pill" data-stub="Resume PDF download (placeholder until updated PDF is added)">
+            <span>Resume PDF</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+
+    </main>
+
+    <!-- Prototype-only Replay Intro pill -->
+    <button id="replayIntroBtn" class="replay-fab" type="button" title="Replay Masthead loading animation">
+      <span>↻</span>
+      <span>Replay Intro</span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      const protoRoot = document.getElementById('protoRoot');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ns = 'http://www.w3.org/2000/svg';
+
+      // ── Masthead word-by-word de-blur lede + entrance trigger ─────────────
+      const mhLede = document.getElementById('mhLede');
+      const LEDE_WORDS = [
+        { t: 'Data' }, { t: 'scientist' }, { t: 'and' }, { t: 'data' }, { t: 'engineer' },
+        { t: 'building' }, { t: 'production', em: true }, { t: 'analytics,', em: true },
+        { t: 'RAG', em: true }, { t: 'pipelines,', em: true }, { t: 'and' },
+        { t: 'agentic', em: true }, { t: 'systems', em: true }, { t: '—' },
+        { t: 'five' }, { t: 'promotions' }, { t: 'in' }, { t: 'four' }, { t: 'years' }, { t: 'at' },
+        { t: 'Booz', em: true }, { t: 'Allen', em: true }, { t: 'Hamilton.', em: true }
+      ];
+      LEDE_WORDS.forEach((w, idx) => {
+        const el = document.createElement(w.em ? 'em' : 'span');
+        el.className = 'mh-w';
+        el.style.transitionDelay = (130 + idx * 20) + 'ms';
+        el.textContent = w.t;
+        mhLede.appendChild(el);
+        if (idx < LEDE_WORDS.length - 1) mhLede.appendChild(document.createTextNode(' '));
+      });
+
+      function playMastheadEntrance() {
+        if (reduceMotion) {
+          protoRoot.classList.add('entered');
+          return;
+        }
+        protoRoot.classList.remove('entered');
+        void protoRoot.offsetWidth;
+        requestAnimationFrame(() => protoRoot.classList.add('entered'));
+      }
+      setTimeout(playMastheadEntrance, 60);
+
+      document.getElementById('replayIntroBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(playMastheadEntrance, 220);
+      });
+
+      // Smooth anchor scrolling for the 01-04 Jump Bar
+      document.querySelectorAll('.jump-link').forEach(a => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.querySelector(a.getAttribute('href'));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // ── Nav stubs ─────────────────────────────────────────────────────────
+      const navToast = document.getElementById('navToast');
+      let toastTimer = null;
+      document.querySelectorAll('[data-stub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navToast.textContent = btn.getAttribute('data-stub') + ' — preview link in this /about prototype';
+          navToast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => navToast.classList.remove('show'), 2200);
+        });
+      });
+
+      // ── Scroll reveal ─────────────────────────────────────────────────────
+      const reveals = document.querySelectorAll('.reveal');
+      if (reduceMotion) {
+        reveals.forEach(el => el.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06 });
+        reveals.forEach((el, i) => {
+          el.style.transitionDelay = (i * 50) + 'ms';
+          io.observe(el);
+        });
+      }
+
+      // ── §01 Career Trajectory + Always-Visible Readout ────────────────────
+      const TRAJ = [
+        { id: 'empoweryu', x: 80,  y: 238, type: 'intern', label: 'EmPowerYu',
+          eyebrow: 'Internship · IoT Analytics', title: 'Data Analytics Intern · EmPowerYu', period: 'May – Nov 2020 · Palo Alto, CA',
+          summary: 'Evaluated smart-home IoT sensor reliability and built anomaly detection pipelines to pinpoint and mitigate sensor log errors.',
+          bullets: ['Sensor event stability & reliability analysis', 'Automated anomaly detection over live IoT logs'] },
+        { id: 'r42',       x: 200, y: 222, type: 'intern', label: 'R42 Group',
+          eyebrow: 'Internship · VC / Applied AI', title: 'AI Intern · R42 Group', period: 'Jun – Sep 2020 · Palo Alto, CA',
+          summary: 'Worked in a venture-capital-adjacent AI lab enhancing predictive market models with quantitative risk overlays.',
+          bullets: ['Volatility-optimized algorithmic overlay', 'Improved downside risk management & expected return'] },
+        { id: 'lockheed',  x: 330, y: 198, type: 'intern', label: 'Lockheed Martin',
+          eyebrow: 'Internship · Defense NLP', title: 'Data Scientist Intern · Lockheed Martin', period: 'May – Aug 2021 · Bethesda, MD',
+          summary: 'Built semantic search and topic modeling workflows over large technical document corpora.',
+          bullets: ['k-means clustering, topic modeling & Top2Vec', 'Session log analysis to diagnose retrieval failures'] },
+        { id: 'vt',        x: 440, y: 170, type: 'graduation', label: 'Virginia Tech',
+          eyebrow: 'Education · Class of 2021', title: 'B.S., Computational Modeling & Data Analytics', period: '2021 · Blacksburg, VA',
+          summary: 'Interdisciplinary quantitative degree combining applied mathematics, statistical modeling, and computational data science.',
+          bullets: ['Major: Computational Modeling & Data Analytics (CMDA)', 'Minor in Statistics'] },
+        { id: 'bah-ds',    x: 560, y: 138, type: 'bah', label: 'Data Scientist',
+          eyebrow: 'Booz Allen Hamilton · Promotion Track', title: 'Data Scientist (Consultant)', period: 'Mar 2022 – May 2023 · McLean, VA',
+          summary: 'Joined Booz Allen Hamilton delivering federal analytics and cloud data modernization for the Department of Labor.',
+          bullets: ['AWS & Snowflake 3-layer ETL modernization', '20+ real-time Tableau dashboards for leadership'] },
+        { id: 'bah-staff', x: 680, y: 104, type: 'bah', label: 'Staff Data Scientist',
+          eyebrow: 'Booz Allen Hamilton · Promotion', title: 'Staff Data Scientist (Senior Consultant)', period: 'Jun 2023 – Aug 2024 · McLean, VA',
+          summary: 'Expanded technical ownership across enterprise federal platforms, mentoring analysts and driving proposal wins.',
+          bullets: ['Cut ETL pipeline runtimes from hours to minutes', 'Led major technical & past-performance proposal workstreams'] },
+        { id: 'bah-lead',  x: 800, y: 72,  type: 'bah', label: 'Lead Data Scientist',
+          eyebrow: 'Current Role · Booz Allen Hamilton', title: 'Lead Data Scientist (Associate)', period: 'Sep 2024 – Present · McLean, VA',
+          summary: 'Five promotions in four years. Sole Metrics Lead for DisasterAssistance.gov (DHS/FEMA) and builder of production GenAI workflows.',
+          bullets: ['100+ automated daily KPIs for 20M+ annual users', 'Deployed internal production RAG chatbot over live metrics'] },
+        { id: 'next',      x: 920, y: 42,  type: 'next', label: "What's Next?",
+          eyebrow: 'Looking Ahead', title: "What's Next?", period: 'Open to opportunities',
+          summary: 'Looking for a Senior IC or Tech-Lead role at a product-driven company where I can own an applied-AI surface area end-to-end.',
+          bullets: [
+            'Production GenAI systems (RAG, agents, evals) at scale',
+            'Small, high-trust team to both build and mentor',
+            'Hybrid or remote · NYC, SF, or distributed',
+            'Enterprise SaaS, fintech, dev-tools, or applied research'
+          ] }
+      ];
+
+      function smoothPath(pts) {
+        let d = `M${pts[0][0]},${pts[0][1]}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+          d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+        }
+        return d;
+      }
+
+      const trajStage = document.getElementById('trajStage');
+      const trajSvg = document.getElementById('trajSvg');
+      const milestoneReadout = document.getElementById('milestoneReadout');
+      const mrEyebrow = document.getElementById('mrEyebrow');
+      const mrCounter = document.getElementById('mrCounter');
+      const mrPrev = document.getElementById('mrPrev');
+      const mrNext = document.getElementById('mrNext');
+      const W = 1000, AXIS_Y = 266;
+      const pts = TRAJ.map(m => [m.x, m.y]);
+      const verifiedPts = pts.slice(0, 7);       // EmPowerYu -> Lead Data Scientist
+      const verifiedD = smoothPath(verifiedPts);
+      const internD = smoothPath(pts.slice(0, 4));
+      const bahD = smoothPath(pts.slice(3, 7));
+      const projD = smoothPath(pts.slice(6, 8)); // Lead Data Scientist -> What's Next? (dashed future)
+      const areaD = verifiedD + ` L${verifiedPts[verifiedPts.length - 1][0]},${AXIS_Y} L${pts[0][0]},${AXIS_Y} Z`;
+
+      let grid = '';
+      for (let g = 0; g < 4; g++) {
+        const y = 26 + g * 62;
+        grid += `<line x1="40" x2="${W - 24}" y1="${y}" y2="${y}" stroke="rgba(18,18,17,0.055)" stroke-dasharray="2 5"/>`;
+      }
+
+      // Quiet year baseline markers anchored to career pace
+      const YEAR_TICKS = [
+        { x: 140, label: '2020' },
+        { x: 385, label: '2021' },
+        { x: 560, label: '2022' },
+        { x: 680, label: '2023' },
+        { x: 800, label: '2024 – NOW' },
+        { x: 920, label: 'NEXT →', accent: true }
+      ];
+      const axisMarkup = `
+        <line x1="40" x2="${W - 24}" y1="${AXIS_Y}" y2="${AXIS_Y}" stroke="rgba(18,18,17,0.12)" stroke-width="1"/>
+        ${YEAR_TICKS.map(tk => `
+          <line x1="${tk.x}" x2="${tk.x}" y1="${AXIS_Y}" y2="${AXIS_Y + 4}" stroke="rgba(18,18,17,0.18)" stroke-width="1"/>
+          <text x="${tk.x}" y="${AXIS_Y + 18}" text-anchor="middle"
+            fill="${tk.accent ? 'var(--viz-next)' : 'var(--p-lede)'}"
+            font-family="var(--p-font-mono)" font-size="9.5" letter-spacing="0.06em">${tk.label}</text>
+        `).join('')}
+      `;
+
+      trajSvg.innerHTML = `
+        <defs>
+          <linearGradient id="tFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(18,18,17,0.055)"/>
+            <stop offset="100%" stop-color="rgba(18,18,17,0)"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        ${axisMarkup}
+        <path class="traj-area" d="${areaD}" fill="url(#tFill)"/>
+        <path id="trajBasePath" d="${verifiedD}" fill="none" stroke="rgba(18,18,17,0.22)" stroke-width="1.8" stroke-linecap="round"/>
+        <path id="trajInternPath" d="${internD}" fill="none" stroke="var(--viz-intern)" stroke-width="2.5" stroke-linecap="round"/>
+        <path id="trajBahPath" d="${bahD}" fill="none" stroke="var(--viz-bah)" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="traj-proj-line" d="${projD}" fill="none" stroke="var(--viz-next)" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="5 5"/>
+        <g id="trajPts"></g>
+      `;
+
+      const trajPtsG = trajSvg.querySelector('#trajPts');
+      const drawPaths = [
+        { el: trajSvg.querySelector('#trajBasePath'), delay: 0, dur: 1050 },
+        { el: trajSvg.querySelector('#trajInternPath'), delay: 100, dur: 650 },
+        { el: trajSvg.querySelector('#trajBahPath'), delay: 480, dur: 620 }
+      ];
+
+      function primeTrajDraw() {
+        trajStage.classList.remove('drawn');
+        drawPaths.forEach(({ el }) => {
+          const len = el.getTotalLength();
+          el.style.transition = 'none';
+          el.style.strokeDasharray = String(len);
+          el.style.strokeDashoffset = String(len);
+        });
+      }
+
+      function playTrajDraw() {
+        if (reduceMotion) {
+          drawPaths.forEach(({ el }) => {
+            el.style.strokeDasharray = 'none';
+            el.style.strokeDashoffset = '0';
+          });
+          trajStage.classList.add('drawn');
+          return;
+        }
+        primeTrajDraw();
+        void trajSvg.getBoundingClientRect();
+        requestAnimationFrame(() => {
+          trajStage.classList.add('drawn');
+          drawPaths.forEach(({ el, delay, dur }) => {
+            el.style.transition = `stroke-dashoffset ${dur}ms cubic-bezier(.16, 1, .3, 1) ${delay}ms`;
+            el.style.strokeDashoffset = '0';
+          });
+        });
+      }
+
+      primeTrajDraw();
+
+      let selectedMilestoneId = null;
+      let swapTimer = null;
+      const nodeEls = {};
+
+      function colorFor(type) {
+        return type === 'bah' ? 'var(--viz-bah)' : type === 'next' ? 'var(--viz-next)' : type === 'intern' ? 'var(--viz-intern)' : 'var(--p-ink)';
+      }
+
+      function paintMilestoneReadout(m, idx) {
+        const accent = colorFor(m.type);
+        mrEyebrow.textContent = m.eyebrow;
+        mrEyebrow.style.color = accent;
+        mrCounter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(TRAJ.length).padStart(2, '0')}`;
+        mrPrev.disabled = idx === 0;
+        mrNext.disabled = idx === TRAJ.length - 1;
+
+        milestoneReadout.innerHTML = `
+          <div>
+            <h3 style="font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--p-ink); margin: 0;">
+              ${m.title}
+            </h3>
+            <p style="font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-muted); margin: 6px 0 0;">
+              ${m.period}
+            </p>
+          </div>
+          <div>
+            <p style="font-size: 14px; line-height: 1.58; color: var(--p-muted); margin: 0 0 12px;">
+              ${m.summary}
+            </p>
+            <ul class="mr-list">
+              ${m.bullets.map(b => `<li>${b}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      function selectMilestone(id, immediate = false) {
+        if (id === selectedMilestoneId && !immediate) return;
+        const idx = TRAJ.findIndex(x => x.id === id);
+        if (idx === -1) return;
+        const m = TRAJ[idx];
+        selectedMilestoneId = id;
+
+        Object.entries(nodeEls).forEach(([nid, refs]) => {
+          const isSel = nid === id;
+          refs.halo.setAttribute('opacity', isSel ? '0.24' : '0');
+          refs.ring.setAttribute('stroke-width', isSel ? '2.2' : '1.4');
+          refs.lbl.setAttribute('font-weight', isSel ? '600' : '400');
+        });
+
+        document.querySelectorAll('[data-jump]').forEach(btn => {
+          const j = btn.getAttribute('data-jump');
+          const on = (j === 'next' && id === 'next') ||
+                     (j === 'bah-lead' && m.type === 'bah') ||
+                     (j === 'lockheed' && m.type === 'intern');
+          btn.classList.toggle('active', on);
+        });
+
+        clearTimeout(swapTimer);
+        if (immediate || reduceMotion) {
+          milestoneReadout.classList.remove('swapping');
+          paintMilestoneReadout(m, idx);
+        } else {
+          milestoneReadout.classList.add('swapping');
+          swapTimer = setTimeout(() => {
+            paintMilestoneReadout(m, idx);
+            milestoneReadout.classList.remove('swapping');
+          }, 145);
+        }
+      }
+
+      mrPrev.addEventListener('click', () => {
+        const idx = TRAJ.findIndex(x => x.id === selectedMilestoneId);
+        if (idx > 0) selectMilestone(TRAJ[idx - 1].id);
+      });
+      mrNext.addEventListener('click', () => {
+        const idx = TRAJ.findIndex(x => x.id === selectedMilestoneId);
+        if (idx < TRAJ.length - 1) selectMilestone(TRAJ[idx + 1].id);
+      });
+
+      TRAJ.forEach((m, i) => {
+        const isNext = m.type === 'next';
+        const isBah = m.type === 'bah';
+        const color = colorFor(m.type);
+        const ringR = isNext ? 10.5 : 8.5;
+        const dotR = isNext ? 4.6 : 3.6;
+
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('transform', `translate(${m.x} ${m.y})`);
+        g.style.cursor = 'pointer';
+
+        const inner = document.createElementNS(ns, 'g');
+        inner.setAttribute('class', 'traj-node-inner');
+        inner.style.transitionDelay = (120 + i * 90) + 'ms';
+
+        if (isNext && !reduceMotion) {
+          const pulse = document.createElementNS(ns, 'circle');
+          pulse.setAttribute('r', String(ringR));
+          pulse.setAttribute('fill', 'none');
+          pulse.setAttribute('stroke', color);
+          pulse.setAttribute('stroke-width', '1.2');
+          const aR = document.createElementNS(ns, 'animate');
+          aR.setAttribute('attributeName', 'r'); aR.setAttribute('from', String(ringR)); aR.setAttribute('to', String(ringR + 13)); aR.setAttribute('dur', '2.4s'); aR.setAttribute('repeatCount', 'indefinite');
+          const aO = document.createElementNS(ns, 'animate');
+          aO.setAttribute('attributeName', 'opacity'); aO.setAttribute('from', '0.45'); aO.setAttribute('to', '0'); aO.setAttribute('dur', '2.4s'); aO.setAttribute('repeatCount', 'indefinite');
+          pulse.appendChild(aR); pulse.appendChild(aO);
+          inner.appendChild(pulse);
+        }
+
+        const halo = document.createElementNS(ns, 'circle');
+        halo.setAttribute('r', String(ringR + 6));
+        halo.setAttribute('fill', color);
+        halo.setAttribute('opacity', '0');
+        inner.appendChild(halo);
+
+        const ring = document.createElementNS(ns, 'circle');
+        ring.setAttribute('r', String(ringR));
+        ring.setAttribute('fill', '#ffffff');
+        ring.setAttribute('stroke', color);
+        ring.setAttribute('stroke-width', '1.4');
+        inner.appendChild(ring);
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('r', String(dotR));
+        dot.setAttribute('fill', color);
+        inner.appendChild(dot);
+
+        const lbl = document.createElementNS(ns, 'text');
+        lbl.setAttribute('x', '0');
+        lbl.setAttribute('y', String(isBah ? -19 : isNext ? 29 : 27));
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('fill', isNext ? 'var(--viz-next)' : isBah ? 'var(--viz-bah)' : m.type === 'intern' ? 'var(--viz-intern)' : 'var(--p-muted)');
+        lbl.setAttribute('font-family', 'var(--p-font-mono)');
+        lbl.setAttribute('font-size', '10.5');
+        lbl.textContent = m.label;
+        inner.appendChild(lbl);
+
+        g.appendChild(inner);
+        nodeEls[m.id] = { halo, ring, lbl };
+        g.addEventListener('mouseenter', () => selectMilestone(m.id));
+        g.addEventListener('click', () => selectMilestone(m.id));
+        trajPtsG.appendChild(g);
+      });
+
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => selectMilestone(btn.getAttribute('data-jump')));
+      });
+      document.getElementById('replayTrajBtn').addEventListener('click', playTrajDraw);
+
+      // Scroll-trigger curve draw once 01 Trajectory enters view
+      if (reduceMotion) {
+        playTrajDraw();
+      } else {
+        const trajIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              playTrajDraw();
+              trajIO.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.25 });
+        trajIO.observe(trajStage);
+      }
+
+      selectMilestone('next', true);
+
+      // ── §02 Open Experience Dossier (Option A: Pill Toggle + 3 Client Sub-Tabs) ─
+      const JOBS = [
+        {
+          id: 'bah', title: 'Lead Data Scientist', co: 'Booz Allen Hamilton',
+          period: 'Mar 2022 – Present', loc: 'McLean, VA · Federal Consulting', type: 'fulltime',
+          clientProjects: [
+            {
+              id: 'dhs',
+              num: '01',
+              tabLabel: 'DHS / FEMA',
+              title: 'DisasterAssistance.gov — Metrics & Production RAG',
+              summary: 'Led end-to-end analytics engineering and deployed an internal production RAG assistant over live emergency-response metrics.',
+              meta: ['Sole Metrics Lead', '~30-person team', '20M+ annual users', 'Python · RAG · Automated KPIs'],
+              ragPrompt: 'What did Chase deliver on DisasterAssistance.gov for DHS/FEMA?',
+              ragLabel: 'Ask about DisasterAssistance.gov',
+              bullets: [
+                'Serve as <strong>Sole Metrics Lead</strong> on DisasterAssistance.gov — a federal platform serving up to <strong>20M annual users</strong> and <strong>80M annual site visits</strong>.',
+                'Defined and automated <strong>100+ daily KPI fields</strong>, giving senior government executives real-time visibility during emergency response windows.',
+                'Deployed a <strong>production internal RAG chatbot</strong> trained on live website metrics data — currently in active use, eliminating hours of manual weekly data collection.',
+                'Directly managed one data scientist and coordinated across a <strong>~30-person</strong> cross-disciplinary team with 6–8 DHS/FEMA stakeholders.'
+              ]
+            },
+            {
+              id: 'dol',
+              num: '02',
+              tabLabel: 'DOL Apprenticeship',
+              title: 'Office of Apprenticeship — Grants Data Modernization',
+              summary: 'Migrated manual spreadsheet-driven federal grants reporting into an automated cloud warehouse and executive BI suite.',
+              meta: ['Data & Analytics Lead', '~20-person team', '5 DOL stakeholders', 'AWS · Snowflake · 3-Layer ETL · Tableau'],
+              ragPrompt: 'How did Chase modernize the DOL Office of Apprenticeship data pipeline?',
+              ragLabel: 'Ask about the DOL AWS & Snowflake migration',
+              bullets: [
+                'Directed Grants Data Modernization from manual Excel workflows to <strong>AWS and Snowflake</strong> via a 3-layer ETL pipeline.',
+                'Cut data pipeline runtime from <strong>hours to minutes</strong>, eliminating recurring manual ingestion and cleaning.',
+                'Delivered <strong>20+ real-time Tableau dashboards</strong> and led weekly analytics strategy sessions directly with the Office Director.'
+              ]
+            },
+            {
+              id: 'client3',
+              num: '03',
+              tabLabel: 'Client Project 03',
+              title: 'Client Engagement 03 — (Updated Resume Placeholder)',
+              summary: 'Dedicated third project slot ready for your updated resume engagement — structured with the exact same metadata strip, scannable bullets, and RAG tie-in.',
+              meta: ['Role / Ownership', 'Team Size', 'Key Stack · Cloud · AI / Data'],
+              ragPrompt: 'Tell me about Chase’s federal client engagements at Booz Allen Hamilton.',
+              ragLabel: 'Ask about this client engagement',
+              bullets: [
+                'Primary technical ownership and system architecture delivered for the engagement (swap in updated resume details).',
+                'Quantified operational or analytical impact — latency, throughput, accuracy, or stakeholder decision speed.',
+                'Cross-functional collaboration, technical mentorship, and executive delivery milestones.'
+              ]
+            }
+          ],
+          internalWork: {
+            meta: ['Mentorship & PM', 'Internal GenAI R&D', '7 Proposals ($10M+ secured)'],
+            ragPrompt: 'What internal leadership, mentorship, and proposal work has Chase done at Booz Allen?',
+            ragLabel: 'Ask about Chase’s leadership, mentorship & proposals',
+            groups: [
+              {
+                name: 'Leadership & Intern Mentorship',
+                meta: 'Summer Games · Cohort PM',
+                bullets: [
+                  '<strong>Lead PM for OptiFleet 2.0</strong> — directed a 6-intern Summer Games cohort building an AI-enabled vehicle recommendation prototype evaluated for direct government contract implementation.',
+                  'Directly mentored junior data scientists and interns on production code standards, data modeling, and stakeholder demos.'
+                ]
+              },
+              {
+                name: 'Applied GenAI Prototyping',
+                meta: 'Internal Hackathon & Firm Initiatives',
+                bullets: [
+                  'Built an end-to-end <strong>GenAI agentic recall detection system</strong> during an internal hackathon demonstrating multi-agent orchestration over public consumer-safety data.'
+                ]
+              },
+              {
+                name: 'Business Development & Proposals',
+                meta: '7 Proposals · 3 Major Sections Led',
+                bullets: [
+                  'Contributed to <strong>7 proposal efforts</strong>, leading major sections of 3 (including full past-performance workstreams) — helping secure contracts valued at <strong>$10M+</strong>.'
+                ]
+              }
+            ]
+          }
+        },
+        {
+          id: 'lockheed', title: 'Data Scientist Intern', co: 'Lockheed Martin',
+          period: 'May – Aug 2021', loc: 'Bethesda, MD', type: 'intern',
+          meta: ['Summer Internship', 'Python · NLP · Top2Vec · k-means · Semantic Search'],
+          ragPrompt: 'What NLP and semantic search work did Chase do at Lockheed Martin?',
+          ragLabel: 'Ask about Lockheed Martin internship',
+          bullets: [
+            'Applied <strong>NLP and topic modeling</strong> across large enterprise technical document corpora.',
+            'Improved semantic search quality using <strong>k-means clustering</strong>, topic modeling, and <strong>Top2Vec</strong>.',
+            'Built session log analysis pipelines to diagnose and reduce user data-retrieval failures.'
+          ]
+        },
+        {
+          id: 'r42', title: 'AI Intern', co: 'R42 Group',
+          period: 'Jun – Sep 2020', loc: 'Palo Alto, CA', type: 'intern',
+          meta: ['VC-Adjacent AI Lab', 'Python · Quantitative Modeling · Risk Overlays'],
+          ragPrompt: 'What did Chase build as an AI Intern at R42 Group?',
+          ragLabel: 'Ask about R42 Group internship',
+          bullets: [
+            'Worked in a venture-capital-adjacent AI research environment evaluating predictive market models.',
+            'Enhanced an AI-driven equity prediction model with a <strong>volatility-optimized algorithmic overlay</strong> to improve downside risk management and expected return.'
+          ]
+        },
+        {
+          id: 'empoweryu', title: 'Data Analytics Intern', co: 'EmPowerYu',
+          period: 'May – Nov 2020', loc: 'Palo Alto, CA', type: 'intern',
+          meta: ['Smart-Home IoT', 'Python · Anomaly Detection · Sensor Reliability'],
+          ragPrompt: 'What anomaly detection pipelines did Chase build at EmPowerYu?',
+          ragLabel: 'Ask about EmPowerYu internship',
+          bullets: [
+            'Evaluated sensor event stability and reliability across a consumer smart-home IoT platform.',
+            'Built <strong>anomaly detection pipelines</strong> to pinpoint and mitigate recurring errors in sensor data logs.'
+          ]
+        }
+      ];
+
+      let activeJobId = 'bah';
+      let bahTab = 'client';
+      let activeClientProjId = 'dhs';
+      let expSwapTimer = null;
+      const expIndex = document.getElementById('expIndex');
+      const expDetail = document.getElementById('expDetail');
+
+      function metaStripHtml(items) {
+        return `<div class="exp-meta-strip">${items.map((t, i) =>
+          (i > 0 ? '<span class="exp-meta-dot" aria-hidden="true">·</span>' : '') + `<span>${t}</span>`
+        ).join('')}</div>`;
+      }
+
+      function ragFooterHtml(label, prompt) {
+        return `
+          <div class="exp-rag-link">
+            <button type="button" class="exp-rag-btn" data-rag-q="${prompt.replace(/"/g, '&quot;')}">
+              <span>${label}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+            </button>
+          </div>
+        `;
+      }
+
+      function renderExpBodyContent(job) {
+        if (job.type === 'fulltime') {
+          if (bahTab === 'client') {
+            const proj = job.clientProjects.find(p => p.id === activeClientProjId) || job.clientProjects[0];
+            return `
+              <h4 style="font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--p-ink); margin: 0 0 6px;">
+                ${proj.title}
+              </h4>
+              <p style="font-size: 14px; line-height: 1.55; color: var(--p-muted); margin: 0 0 10px; max-width: 62ch;">
+                ${proj.summary}
+              </p>
+              ${metaStripHtml(proj.meta)}
+              <ul class="exp-bullets">
+                ${proj.bullets.map((b, i) => `<li style="animation-delay: ${i * 42}ms;">${b}</li>`).join('')}
+              </ul>
+              ${ragFooterHtml(proj.ragLabel, proj.ragPrompt)}
+            `;
+          } else {
+            const iw = job.internalWork;
+            let bIdx = 0;
+            return `
+              ${metaStripHtml(iw.meta)}
+              ${iw.groups.map(g => `
+                <div class="exp-group">
+                  <div class="exp-group-head">
+                    <p class="exp-group-title">${g.name}</p>
+                    <span class="exp-group-sub">${g.meta}</span>
+                  </div>
+                  <ul class="exp-bullets">
+                    ${g.bullets.map(b => `<li style="animation-delay: ${(bIdx++) * 42}ms;">${b}</li>`).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+              ${ragFooterHtml(iw.ragLabel, iw.ragPrompt)}
+            `;
+          }
+        }
+        return `
+          ${metaStripHtml(job.meta)}
+          <ul class="exp-bullets">
+            ${job.bullets.map((b, i) => `<li style="animation-delay: ${i * 42}ms;">${b}</li>`).join('')}
+          </ul>
+          ${ragFooterHtml(job.ragLabel, job.ragPrompt)}
+        `;
+      }
+
+      function wireRagButtons(container) {
+        container.querySelectorAll('[data-rag-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const q = btn.getAttribute('data-rag-q');
+            navToast.textContent = `Opens Ask About Chase with: "${q}"`;
+            navToast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => navToast.classList.remove('show'), 2600);
+          });
+        });
+      }
+
+      function swapExpBody(job) {
+        const stage = document.getElementById('expBodyStage');
+        if (!stage) return;
+        clearTimeout(expSwapTimer);
+        if (reduceMotion) {
+          stage.innerHTML = renderExpBodyContent(job);
+          wireRagButtons(stage);
+          return;
+        }
+        stage.classList.add('swapping');
+        expSwapTimer = setTimeout(() => {
+          stage.innerHTML = renderExpBodyContent(job);
+          wireRagButtons(stage);
+          stage.classList.remove('swapping');
+        }, 145);
+      }
+
+      function renderExperience(animateBody = false) {
+        expIndex.innerHTML = '';
+        JOBS.forEach(j => {
+          const active = j.id === activeJobId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'exp-idx-btn' + (active ? ' active' : '');
+          btn.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+              <span style="font-size: 14.5px; font-weight: ${active ? 600 : 500}; color: ${active ? 'var(--p-ink)' : 'var(--p-muted)'};">${j.title}</span>
+              <span style="font-family: var(--p-font-mono); font-size: 10px; color: var(--p-lede); flex-shrink: 0;">${j.period.split('–')[0].trim()}</span>
+            </div>
+            <p style="font-size: 13px; color: ${active ? 'var(--p-ink)' : 'var(--p-muted)'}; margin: 3px 0 0;">${j.co}</p>
+            <p style="font-family: var(--p-font-mono); font-size: 10px; color: var(--p-lede); margin: 3px 0 0;">${j.loc}</p>
+          `;
+          btn.addEventListener('click', () => {
+            if (activeJobId === j.id) return;
+            activeJobId = j.id;
+            bahTab = 'client';
+            renderExperience(true);
+          });
+          expIndex.appendChild(btn);
+        });
+
+        const job = JOBS.find(j => j.id === activeJobId);
+        expDetail.innerHTML = `
+          <p style="font-family: var(--p-font-mono); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-muted); margin: 0 0 8px;">
+            ${job.type === 'fulltime' ? 'Current Role · 5 Promotions in 4 Years' : 'Earlier Career · Internship'}
+          </p>
+          <h3 style="font-size: 26px; font-weight: 500; letter-spacing: -0.03em; margin: 0; color: var(--p-ink); line-height: 1.15;">
+            ${job.title} <span style="color: var(--p-lede); font-weight: 400;">· ${job.co}</span>
+          </h3>
+          <p style="font-family: var(--p-font-mono); font-size: 11px; color: var(--p-muted); margin: 8px 0 18px;">
+            ${job.period} · ${job.loc}
+          </p>
+          ${job.type === 'fulltime' ? `
+            <div class="seg-toggle" style="margin-bottom: 18px;" role="tablist" aria-label="Booz Allen work type">
+              <button type="button" class="seg-btn ${bahTab === 'client' ? 'active' : ''}" data-bah="client">Client Work · ${job.clientProjects.length}</button>
+              <button type="button" class="seg-btn ${bahTab === 'internal' ? 'active' : ''}" data-bah="internal">Internal Work</button>
+            </div>
+            <div id="clientSubtabsSlot">
+              ${bahTab === 'client' ? `
+                <div class="client-subtabs" role="tablist" aria-label="Client engagements">
+                  ${job.clientProjects.map(p => `
+                    <button type="button" class="client-subtab ${p.id === activeClientProjId ? 'active' : ''}" data-cproj="${p.id}">
+                      <b>${p.num}</b><span>${p.tabLabel}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+          <div id="expBodyStage" class="exp-body-stage">
+            ${renderExpBodyContent(job)}
+          </div>
+        `;
+
+        wireRagButtons(expDetail);
+
+        expDetail.querySelectorAll('[data-bah]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextTab = btn.getAttribute('data-bah');
+            if (nextTab === bahTab) return;
+            bahTab = nextTab;
+            expDetail.querySelectorAll('[data-bah]').forEach(b => b.classList.toggle('active', b === btn));
+            const slot = document.getElementById('clientSubtabsSlot');
+            if (bahTab === 'client') {
+              slot.innerHTML = `
+                <div class="client-subtabs" role="tablist" aria-label="Client engagements">
+                  ${job.clientProjects.map(p => `
+                    <button type="button" class="client-subtab ${p.id === activeClientProjId ? 'active' : ''}" data-cproj="${p.id}">
+                      <b>${p.num}</b><span>${p.tabLabel}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              `;
+              wireClientSubtabs(job);
+            } else {
+              slot.innerHTML = '';
+            }
+            swapExpBody(job);
+          });
+        });
+
+        function wireClientSubtabs(currJob) {
+          expDetail.querySelectorAll('[data-cproj]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const nextProj = btn.getAttribute('data-cproj');
+              if (nextProj === activeClientProjId) return;
+              activeClientProjId = nextProj;
+              expDetail.querySelectorAll('[data-cproj]').forEach(b => b.classList.toggle('active', b === btn));
+              swapExpBody(currJob);
+            });
+          });
+        }
+        wireClientSubtabs(job);
+
+        if (animateBody && !reduceMotion) {
+          const stage = document.getElementById('expBodyStage');
+          stage.classList.add('swapping');
+          requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('swapping')));
+        }
+      }
+      renderExperience(false);
+
+      // ── §03 Skills Constellation + List View Toggle ───────────────────────
+      const SKILLS = [
+        { name: 'LLMs',          cat: 'ai',       cx: 760,  cy: 130, size: 22 },
+        { name: 'RAG',           cat: 'ai',       cx: 640,  cy: 85,  size: 18 },
+        { name: 'LangGraph',     cat: 'ai',       cx: 870,  cy: 75,  size: 14 },
+        { name: 'Agents',        cat: 'ai',       cx: 910,  cy: 175, size: 16 },
+        { name: 'Prompt Eng',    cat: 'ai',       cx: 790,  cy: 220, size: 13 },
+        { name: 'Eval',          cat: 'ai',       cx: 650,  cy: 200, size: 12 },
+        { name: 'NLP',           cat: 'ai',       cx: 970,  cy: 110, size: 12 },
+        { name: 'Vector Search', cat: 'ai',       cx: 575,  cy: 145, size: 12 },
+        { name: 'LangChain',     cat: 'ai',       cx: 700,  cy: 250, size: 13 },
+        { name: 'Multimodal',    cat: 'ai',       cx: 985,  cy: 215, size: 12 },
+        { name: 'MCP',           cat: 'ai',       cx: 945,  cy: 250, size: 12 },
+        { name: 'Python',        cat: 'data',     cx: 250,  cy: 140, size: 20 },
+        { name: 'SQL',           cat: 'data',     cx: 140,  cy: 80,  size: 15 },
+        { name: 'AWS',           cat: 'data',     cx: 320,  cy: 215, size: 16 },
+        { name: 'Snowflake',     cat: 'data',     cx: 90,   cy: 150, size: 14 },
+        { name: 'ETL',           cat: 'data',     cx: 400,  cy: 165, size: 13 },
+        { name: 'Pandas',        cat: 'data',     cx: 250,  cy: 50,  size: 12 },
+        { name: 'FastAPI',       cat: 'data',     cx: 400,  cy: 90,  size: 15 },
+        { name: 'Next.js',       cat: 'data',     cx: 350,  cy: 30,  size: 14 },
+        { name: 'dbt',           cat: 'data',     cx: 190,  cy: 220, size: 13 },
+        { name: 'Databricks',    cat: 'data',     cx: 80,   cy: 240, size: 14 },
+        { name: 'PySpark',       cat: 'data',     cx: 50,   cy: 90,  size: 12 },
+        { name: 'Stakeholder',   cat: 'lead',     cx: 1200, cy: 130, size: 15 },
+        { name: 'Mentorship',    cat: 'lead',     cx: 1140, cy: 215, size: 13 },
+        { name: 'Proposals',     cat: 'lead',     cx: 1290, cy: 195, size: 13 },
+        { name: 'Published',     cat: 'lead',     cx: 1240, cy: 60,  size: 13 },
+        { name: 'Tableau',       cat: 'viz',      cx: 240,  cy: 380, size: 14 },
+        { name: 'Streamlit',     cat: 'viz',      cx: 110,  cy: 420, size: 12 },
+        { name: 'Dashboards',    cat: 'viz',      cx: 360,  cy: 410, size: 13 },
+        { name: 'Looker',        cat: 'viz',      cx: 200,  cy: 470, size: 11 },
+        { name: 'OpenAI API',    cat: 'platform', cx: 700,  cy: 380, size: 15 },
+        { name: 'Anthropic API', cat: 'platform', cx: 840,  cy: 390, size: 15 },
+        { name: 'Bedrock',       cat: 'platform', cx: 560,  cy: 410, size: 13 },
+        { name: 'Claude Code',   cat: 'platform', cx: 640,  cy: 470, size: 14 },
+        { name: 'Codex',         cat: 'platform', cx: 570,  cy: 460, size: 12 },
+        { name: 'NotebookLM',    cat: 'platform', cx: 770,  cy: 470, size: 12 },
+        { name: 'Gemini',        cat: 'platform', cx: 880,  cy: 460, size: 13 },
+        { name: 'n8n',           cat: 'auto',     cx: 1100, cy: 400, size: 11 },
+        { name: 'Zapier',        cat: 'auto',     cx: 1250, cy: 430, size: 13 },
+        { name: 'Airtable',      cat: 'auto',     cx: 1170, cy: 470, size: 13 }
+      ];
+
+      const SKILL_COLORS = {
+        ai: '#2c6e49', data: '#a85527', viz: '#2f5d8c',
+        lead: '#6d6c66', platform: '#5a4b8a', auto: '#9a3f63'
+      };
+      const CAT_LABELS = {
+        ai: 'AI / GenAI', data: 'Data & Cloud', platform: 'AI Platforms & APIs',
+        viz: 'Visualization', auto: 'Automation', lead: 'Leadership'
+      };
+
+      // Build Lighter Borderless Editorial Hairline List View
+      const skillsListView = document.getElementById('skillsListView');
+      Object.keys(CAT_LABELS).forEach(cat => {
+        const items = SKILLS.filter(s => s.cat === cat);
+        const col = document.createElement('div');
+        col.innerHTML = `
+          <div class="sk-list-head">
+            <span class="sk-cat-dot" style="background: ${SKILL_COLORS[cat]};"></span>
+            <span>${CAT_LABELS[cat]}</span>
+            <span style="margin-left: auto; color: var(--p-lede);">${items.length}</span>
+          </div>
+          <ul class="sk-list-items">
+            ${items.map(s => `<li>${s.name}</li>`).join('')}
+          </ul>
+        `;
+        skillsListView.appendChild(col);
+      });
+
+      // Toggle Graph vs List with smooth cross-fade (Graph default on all viewports)
+      const skillsGraphView = document.getElementById('skillsGraphView');
+      let currentSkillsMode = 'graph';
+      let skSwapTimer = null;
+
+      function applySkillsView(mode, animate = true) {
+        currentSkillsMode = mode;
+        document.querySelectorAll('[data-sk-view]').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-sk-view') === mode);
+        });
+        const outgoing = mode === 'graph' ? skillsListView : skillsGraphView;
+        const incoming = mode === 'graph' ? skillsGraphView : skillsListView;
+        clearTimeout(skSwapTimer);
+
+        if (!animate || reduceMotion) {
+          outgoing.style.display = 'none';
+          outgoing.classList.remove('swapping');
+          incoming.style.display = mode === 'graph' ? 'block' : 'grid';
+          incoming.classList.remove('swapping');
+          if (mode === 'graph') playSkillsReveal();
+          return;
+        }
+        outgoing.classList.add('swapping');
+        skSwapTimer = setTimeout(() => {
+          outgoing.style.display = 'none';
+          outgoing.classList.remove('swapping');
+          incoming.style.display = mode === 'graph' ? 'block' : 'grid';
+          incoming.classList.add('swapping');
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            incoming.classList.remove('swapping');
+            if (mode === 'graph' && !skillsGraphView.classList.contains('entered')) playSkillsReveal();
+          }));
+        }, 160);
+      }
+
+      document.querySelectorAll('[data-sk-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-sk-view');
+          if (mode !== currentSkillsMode) applySkillsView(mode, true);
+        });
+      });
+
+      // Build Constellation Graph
+      const DEFAULT_VB = [20, -28, 1310, 540];
+      const VB_RATIO = DEFAULT_VB[2] / DEFAULT_VB[3];
+      let currentVB = [...DEFAULT_VB];
+      let focusCat = null;
+      let vbAnimId = 0;
+
+      const CLUSTER_ORDER = ['data', 'ai', 'lead', 'viz', 'platform', 'auto'];
+      const CLUSTER_HEADINGS = [
+        { cat: 'data',     x: 225,  y: -2  },
+        { cat: 'ai',       x: 785,  y: 40  },
+        { cat: 'lead',     x: 1220, y: 26  },
+        { cat: 'viz',      x: 230,  y: 344 },
+        { cat: 'platform', x: 740,  y: 344 },
+        { cat: 'auto',     x: 1175, y: 364 }
+      ];
+
+      const edges = [];
+      SKILLS.forEach((a, i) => {
+        SKILLS.forEach((b, j) => {
+          if (j <= i) return;
+          const d = Math.hypot(a.cx - b.cx, a.cy - b.cy);
+          if (a.cat === b.cat && d < 180) edges.push({ x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: SKILL_COLORS[a.cat], op: 0.22, catA: a.cat, catB: b.cat });
+          else if (d < 110) edges.push({ x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: '#121211', op: 0.04, catA: a.cat, catB: b.cat });
+        });
+      });
+
+      function categoryViewBox(cat) {
+        const nsList = SKILLS.filter(s => s.cat === cat);
+        const padX = 90, padY = 75;
+        let x1 = Math.min(...nsList.map(s => s.cx - s.size)) - padX;
+        let x2 = Math.max(...nsList.map(s => s.cx + s.size)) + padX;
+        let y1 = Math.min(...nsList.map(s => s.cy - s.size)) - padY;
+        let y2 = Math.max(...nsList.map(s => s.cy + s.size)) + padY + 20;
+        let w = x2 - x1, h = y2 - y1;
+        if (w / h > VB_RATIO) { const nH = w / VB_RATIO; y1 = (y1 + y2) / 2 - nH / 2; h = nH; }
+        else { const nW = h * VB_RATIO; x1 = (x1 + x2) / 2 - nW / 2; w = nW; }
+        return [x1, y1, w, h];
+      }
+
+      const skillsSvg = document.getElementById('skillsSvg');
+      const skillsInfo = document.getElementById('skillsInfo');
+      const skFocusOverlay = document.getElementById('skFocusOverlay');
+      const skFocusTitle = document.getElementById('skFocusTitle');
+      const skFocusCount = document.getElementById('skFocusCount');
+      const skillsCatRow = document.getElementById('skillsCatRow');
+      const restInfo = () => focusCat ? 'Focused on ' + CAT_LABELS[focusCat] : 'Hover a node · click a cluster to focus';
+
+      // Edges wrapper (fades in slightly behind cluster node pop-in)
+      const edgesG = document.createElementNS(ns, 'g');
+      edgesG.setAttribute('class', 'sk-edges-group');
+      edges.forEach(e => {
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', e.x1); l.setAttribute('y1', e.y1);
+        l.setAttribute('x2', e.x2); l.setAttribute('y2', e.y2);
+        l.setAttribute('stroke', e.stroke); l.setAttribute('stroke-width', '0.7'); l.setAttribute('stroke-opacity', e.op);
+        l.dataset.catA = e.catA; l.dataset.catB = e.catB; l.dataset.baseOp = e.op;
+        l.style.transition = 'stroke-opacity .5s cubic-bezier(0.16, 1, 0.3, 1)';
+        edgesG.appendChild(l);
+      });
+      skillsSvg.appendChild(edgesG);
+
+      // Subtle clickable inline cluster headings (visible when zoomed out)
+      CLUSTER_HEADINGS.forEach((ch, idx) => {
+        const label = document.createElementNS(ns, 'text');
+        label.setAttribute('x', String(ch.x));
+        label.setAttribute('y', String(ch.y));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('class', 'sk-cluster-label');
+        label.setAttribute('fill', SKILL_COLORS[ch.cat]);
+        label.setAttribute('font-family', 'var(--p-font-mono)');
+        label.setAttribute('font-size', '10.5');
+        label.setAttribute('font-weight', '600');
+        label.setAttribute('letter-spacing', '0.14em');
+        label.style.transitionDelay = (140 + idx * 65) + 'ms';
+        label.textContent = CAT_LABELS[ch.cat].toUpperCase();
+        label.addEventListener('click', () => setFocusCat(ch.cat));
+        skillsSvg.appendChild(label);
+      });
+
+      // Nodes with cluster-staggered pop-in
+      const catSeenCount = {};
+      const skillGroups = [];
+      SKILLS.forEach(s => {
+        const g = document.createElementNS(ns, 'g');
+        g.setAttribute('transform', `translate(${s.cx} ${s.cy})`);
+        g.dataset.cat = s.cat;
+        g.style.cursor = 'pointer';
+        g.style.transition = 'opacity .5s cubic-bezier(0.16, 1, 0.3, 1)';
+
+        const clusterIdx = CLUSTER_ORDER.indexOf(s.cat);
+        const withinIdx = catSeenCount[s.cat] || 0;
+        catSeenCount[s.cat] = withinIdx + 1;
+
+        const inner = document.createElementNS(ns, 'g');
+        inner.setAttribute('class', 'sk-node-in');
+        inner.style.transitionDelay = (40 + clusterIdx * 75 + withinIdx * 18) + 'ms';
+
+        const halo = document.createElementNS(ns, 'circle');
+        halo.setAttribute('r', s.size + 6); halo.setAttribute('fill', SKILL_COLORS[s.cat]); halo.setAttribute('opacity', '0');
+
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('r', s.size / 2); dot.setAttribute('fill', SKILL_COLORS[s.cat]);
+        dot.setAttribute('fill-opacity', '0.22'); dot.setAttribute('stroke', SKILL_COLORS[s.cat]);
+        dot.setAttribute('stroke-width', '1.2'); dot.setAttribute('stroke-opacity', '0.88');
+
+        const txt = document.createElementNS(ns, 'text');
+        txt.setAttribute('x', '0'); txt.setAttribute('y', s.size / 2 + 15);
+        txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#6d6c66');
+        txt.setAttribute('font-family', 'var(--p-font-mono)'); txt.setAttribute('font-size', '11.5');
+        txt.textContent = s.name;
+
+        inner.appendChild(halo); inner.appendChild(dot); inner.appendChild(txt);
+        g.appendChild(inner);
+        g.addEventListener('mouseenter', () => {
+          halo.setAttribute('opacity', '0.16'); dot.setAttribute('fill-opacity', '0.52'); txt.setAttribute('fill', '#121211');
+          skillsInfo.innerHTML = `<strong style="color:${SKILL_COLORS[s.cat]}">${s.name}</strong> · ${CAT_LABELS[s.cat].toUpperCase()}`;
+        });
+        g.addEventListener('mouseleave', () => {
+          halo.setAttribute('opacity', '0'); dot.setAttribute('fill-opacity', '0.22'); txt.setAttribute('fill', '#6d6c66');
+          skillsInfo.textContent = restInfo();
+        });
+        g.addEventListener('click', () => setFocusCat(focusCat === s.cat ? null : s.cat));
+        skillsSvg.appendChild(g);
+        skillGroups.push(g);
+      });
+
+      function playSkillsReveal() {
+        if (reduceMotion) {
+          skillsGraphView.classList.add('entered');
+          return;
+        }
+        skillsGraphView.classList.remove('entered');
+        void skillsGraphView.offsetWidth;
+        requestAnimationFrame(() => skillsGraphView.classList.add('entered'));
+      }
+
+      document.getElementById('replaySkillsBtn').addEventListener('click', () => {
+        if (focusCat) setFocusCat(null);
+        playSkillsReveal();
+      });
+
+      const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      function tweenViewBox(target) {
+        cancelAnimationFrame(vbAnimId);
+        if (reduceMotion) { currentVB = [...target]; skillsSvg.setAttribute('viewBox', currentVB.join(' ')); return; }
+        const start = [...currentVB], t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / 680), e = easeInOut(p);
+          currentVB = start.map((v, idx) => v + (target[idx] - v) * e);
+          skillsSvg.setAttribute('viewBox', currentVB.join(' '));
+          if (p < 1) vbAnimId = requestAnimationFrame(step);
+        }
+        vbAnimId = requestAnimationFrame(step);
+      }
+
+      function setFocusCat(cat) {
+        focusCat = cat;
+        skillsGraphView.classList.toggle('focused', !!cat);
+        skillsInfo.textContent = restInfo();
+        tweenViewBox(cat ? categoryViewBox(cat) : [...DEFAULT_VB]);
+        if (cat) {
+          skFocusTitle.textContent = CAT_LABELS[cat];
+          skFocusTitle.style.color = SKILL_COLORS[cat];
+          skFocusCount.textContent = SKILLS.filter(s => s.cat === cat).length + ' skills';
+          skFocusOverlay.classList.add('show');
+        } else {
+          skFocusOverlay.classList.remove('show');
+        }
+        skillsSvg.querySelectorAll('line').forEach(l => {
+          const on = !cat || (l.dataset.catA === cat && l.dataset.catB === cat);
+          l.setAttribute('stroke-opacity', on ? l.dataset.baseOp : '0');
+        });
+        skillGroups.forEach(g => {
+          const dim = !!cat && g.dataset.cat !== cat;
+          g.style.opacity = dim ? '0.07' : '1';
+          g.style.pointerEvents = dim ? 'none' : 'auto';
+        });
+        renderSkillCatButtons();
+      }
+
+      function renderSkillCatButtons() {
+        skillsCatRow.innerHTML = '';
+        Object.keys(CAT_LABELS).forEach(cat => {
+          const active = focusCat === cat;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sk-cat-btn';
+          if (active) { btn.style.background = SKILL_COLORS[cat]; btn.style.borderColor = SKILL_COLORS[cat]; btn.style.color = '#f4f4f2'; }
+          btn.innerHTML = `<span class="sk-cat-dot" style="background: ${active ? '#f4f4f2' : SKILL_COLORS[cat]};"></span><span>${CAT_LABELS[cat]}</span>`;
+          btn.addEventListener('click', () => setFocusCat(active ? null : cat));
+          skillsCatRow.appendChild(btn);
+        });
+        if (focusCat) {
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'sk-cat-btn';
+          resetBtn.style.borderColor = 'var(--p-ink)';
+          resetBtn.style.color = 'var(--p-ink)';
+          resetBtn.textContent = '✕ Reset';
+          resetBtn.addEventListener('click', () => setFocusCat(null));
+          skillsCatRow.appendChild(resetBtn);
+        }
+      }
+      renderSkillCatButtons();
+
+      // Apply initial mode (List on mobile <768px, Graph on desktop) + scroll-triggered entrance
+      applySkillsView(currentSkillsMode, false);
+      if (reduceMotion) {
+        skillsGraphView.classList.add('entered');
+      } else {
+        const skIO = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting && currentSkillsMode === 'graph') {
+              playSkillsReveal();
+              skIO.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.22 });
+        skIO.observe(skillsGraphView);
+      }
+
+      if (!reduceMotion) {
+        let skT = 0;
+        (function driftSkills() {
+          skT += 0.005;
+          skillGroups.forEach((g, i) => {
+            const s = SKILLS[i];
+            g.setAttribute('transform', `translate(${s.cx + Math.sin(skT + i) * 1.15} ${s.cy + Math.cos(skT + i * 0.7) * 1.15})`);
+          });
+          requestAnimationFrame(driftSkills);
+        })();
+      }
+
+      // ── §04 Certifications (All + Issuer Filter directly on paper) ────────
+      const CERT_GROUPS = [
+        { id: 'aws',       name: 'AWS',       items: ['AWS Certified AI Practitioner Professional', 'ML & AI Fundamentals', 'Generative AI Solutions', 'Foundation Model Optimization', 'Responsible AI Practices', 'Security & Governance for AI', 'Essentials of Prompt Engineering'] },
+        { id: 'anthropic', name: 'Anthropic', items: ['Claude 101', 'Claude Code in Action', 'Building with the Claude API', 'Introduction to Model Context Protocol', 'Claude with Amazon Bedrock'] },
+        { id: 'google',    name: 'Google',    items: ['Google AI Professional Certificate'] },
+        { id: 'ibm',       name: 'IBM',       items: ['IBM RAG and Agentic AI Professional Certificate'] }
+      ];
+
+      let activeCert = 'all';
+      let certSwapTimer = null;
+      const certTabs = document.getElementById('certTabs');
+      const certGrid = document.getElementById('certGrid');
+
+      function paintCertRows() {
+        const allItems = CERT_GROUPS.flatMap(g => g.items.map(name => ({ name, issuer: g.name })));
+        const showIssuer = activeCert === 'all';
+        const visible = showIssuer
+          ? allItems
+          : CERT_GROUPS.find(g => g.id === activeCert).items.map(name => ({ name, issuer: '' }));
+
+        certGrid.innerHTML = visible.map((item, idx) => `
+          <div class="cert-row" style="animation-delay: ${Math.min(idx, 10) * 25}ms;">
+            <span class="cert-row-left">
+              <span class="cert-check" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              <span>${item.name}</span>
+            </span>
+            ${showIssuer ? `<span class="cert-issuer-tag">${item.issuer}</span>` : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderCertTabs() {
+        const total = CERT_GROUPS.reduce((s, g) => s + g.items.length, 0);
+        const tabs = [{ id: 'all', name: 'All', count: total }, ...CERT_GROUPS.map(g => ({ id: g.id, name: g.name, count: g.items.length }))];
+        certTabs.innerHTML = '';
+        tabs.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cert-tab' + (activeCert === t.id ? ' active' : '');
+          btn.innerHTML = `<span>${t.name}</span><span class="cert-count">${t.count}</span>`;
+          btn.addEventListener('click', () => {
+            if (activeCert === t.id) return;
+            activeCert = t.id;
+            renderCertTabs();
+            clearTimeout(certSwapTimer);
+            if (reduceMotion) {
+              paintCertRows();
+              return;
+            }
+            certGrid.classList.add('swapping');
+            certSwapTimer = setTimeout(() => {
+              paintCertRows();
+              certGrid.classList.remove('swapping');
+            }, 120);
+          });
+          certTabs.appendChild(btn);
+        });
+      }
+
+      renderCertTabs();
+      paintCertRows();
+
+      // ── Masthead Constellation Canvas (75% faded cleanly into paper) ──────
+      const canvas = document.getElementById('constellation');
+      const ctx = canvas.getContext('2d');
+      const mouse = { x: -9999, y: -9999 };
+      const OPACITY = 0.65;
+      let bgNodes = [];
+      let quietRects = [];
+
+      function rand(a, b) { return Math.random() * (b - a) + a; }
+      function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+      function measureQuiet() {
+        const cRect = canvas.getBoundingClientRect();
+        quietRects = Array.from(document.querySelectorAll('[data-quiet-zone]')).map(el => {
+          const r = el.getBoundingClientRect();
+          return { x1: r.left - cRect.left - 24, y1: r.top - cRect.top - 18, x2: r.right - cRect.left + 24, y2: r.bottom - cRect.top + 18 };
+        });
+      }
+
+      function quietFactor(x, y) {
+        const feather = 85;
+        let factor = 1;
+        for (const z of quietRects) {
+          const dx = Math.max(z.x1 - x, 0, x - z.x2);
+          const dy = Math.max(z.y1 - y, 0, y - z.y2);
+          if (dx >= feather || dy >= feather) continue;
+          const d = Math.hypot(dx, dy);
+          if (d >= feather) continue;
+          const f = 0.18 + 0.82 * smoothstep(d / feather);
+          if (f < factor) factor = f;
+        }
+        return factor;
+      }
+
+      function initBg() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.offsetWidth || window.innerWidth;
+        const h = canvas.offsetHeight || 520;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        measureQuiet();
+        bgNodes = Array.from({ length: 46 }, () => ({
+          x: rand(0, w), y: rand(0, h),
+          vx: rand(-0.30, 0.30), vy: rand(-0.30, 0.30),
+          r: rand(0.9, 2.0), pulse: rand(0, Math.PI * 2),
+          pulseSpeed: rand(0.35, 0.9), glow: 0,
+          active: Math.random() < 0.22, activePhase: rand(0, Math.PI * 2), q: 1
+        }));
+      }
+
+      window.addEventListener('mousemove', e => {
+        const r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+      });
+      window.addEventListener('resize', initBg);
+
+      let bgT = 0;
+      function drawBg() {
+        const w = canvas.offsetWidth || window.innerWidth;
+        const h = canvas.offsetHeight || 520;
+        ctx.clearRect(0, 0, w, h);
+        if (!reduceMotion) {
+          bgT += 0.018;
+          for (const n of bgNodes) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < 0) { n.x = 0; n.vx = Math.abs(n.vx); }
+            if (n.x > w) { n.x = w; n.vx = -Math.abs(n.vx); }
+            if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); }
+            if (n.y > h) { n.y = h; n.vy = -Math.abs(n.vy); }
+          }
+        }
+        for (const n of bgNodes) {
+          const d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          const raw = d < 145 ? 1 - d / 145 : 0;
+          n.glow = reduceMotion ? smoothstep(raw) : n.glow + (smoothstep(raw) - n.glow) * 0.18;
+          n.q = quietFactor(n.x, n.y);
+        }
+        for (let i = 0; i < bgNodes.length; i++) {
+          for (let j = i + 1; j < bgNodes.length; j++) {
+            const a = bgNodes[i], b = bgNodes[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 130) {
+              const g = Math.max(a.glow, b.glow);
+              const alpha = Math.min(0.55, (1 - d / 130) * 0.25 + g * 0.4) * Math.min(a.q, b.q) * OPACITY;
+              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(18, 18, 17, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.6 + g * 0.8; ctx.stroke();
+            }
+          }
+        }
+        for (const n of bgNodes) {
+          const p = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(bgT * n.pulseSpeed + n.pulse);
+          const r = n.r * (0.78 + 0.35 * p) + n.glow * 2.4;
+          const alpha = Math.min(0.84, 0.32 + 0.28 * p + n.glow * 0.44) * n.q * OPACITY;
+          if (n.active) {
+            const breathe = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(bgT * 0.6 + n.activePhase);
+            ctx.beginPath(); ctx.arc(n.x, n.y, r + 5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(63, 138, 82, ${((0.06 + 0.06 * breathe) * n.q * OPACITY).toFixed(3)})`;
+            ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(18, 18, 17, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+        if (!reduceMotion) requestAnimationFrame(drawBg);
+      }
+      initBg();
+      drawBg();
+    })();
+  </script>
+</body>
+</html>
