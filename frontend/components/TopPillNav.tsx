@@ -23,7 +23,7 @@ export type DeckTarget = 'overview' | 'ask'
 
 /** Where "Ask About Chase" goes from any page: the Ask panel of the home deck.
  *  /knowledge-base still renders the same component for direct links. */
-const ASK_HREF = `/#${ASK_ID}`
+export const ASK_HREF = `/#${ASK_ID}`
 
 type Key = 'overview' | 'ask' | 'about' | 'projects' | 'how'
 
