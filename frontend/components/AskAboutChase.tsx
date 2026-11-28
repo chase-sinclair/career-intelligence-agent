@@ -208,6 +208,8 @@ export interface AskAboutChaseProps {
   onOverview?: () => void
   /** Reports whether a conversation is running, so the host can dim its canvas. */
   onStartedChange?: (started: boolean) => void
+  /** h2 under the home hero's h1; h1 when this is the page, as on /knowledge-base. */
+  headingLevel?: 'h1' | 'h2'
 }
 
 export default function AskAboutChase({
@@ -215,7 +217,9 @@ export default function AskAboutChase({
   inView = true,
   onOverview,
   onStartedChange,
+  headingLevel = 'h2',
 }: AskAboutChaseProps) {
+  const Heading = headingLevel
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -485,9 +489,9 @@ export default function AskAboutChase({
 
         <div className="ask-hero" data-quiet-zone={started ? undefined : ''} aria-hidden={started}>
           <p className="ask-hero-eyebrow">Grounded Career Intelligence</p>
-          <h2 className="ask-hero-h1">
+          <Heading className="ask-hero-h1">
             <span className="muted">Ask About</span> Chase
-          </h2>
+          </Heading>
           <p className="ask-hero-p">
             Every answer is grounded in verified career artifacts, scored for faithfulness, and cited with source evidence.
           </p>

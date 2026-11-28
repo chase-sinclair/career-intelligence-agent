@@ -10,7 +10,7 @@ export default function KnowledgeBaseClient() {
     <main className="kb-page">
       <ConstellationCanvas opacity={started ? 0.75 * 0.18 : 0.75} />
       <div className="kb-panel">
-        <AskAboutChase onStartedChange={setStarted} />
+        <AskAboutChase onStartedChange={setStarted} headingLevel="h1" />
       </div>
       <style jsx global>{`
         .kb-page {

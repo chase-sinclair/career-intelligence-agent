@@ -1421,6 +1421,15 @@ export default function PeaiBookPage() {
             overflow-y: auto;
           }
         }
+        /* Below Tailwind's md breakpoint the shell padding is px-6 (24px), not
+           40px, so the full-bleed sticky grid bar must bleed by 24px or it
+           overflows the viewport. Narrower than the block above, so it stays last. */
+        @media (max-width: 767px) {
+          .peai-book .gridcol {
+            margin: 0 -24px 24px;
+            padding: 12px 24px 14px;
+          }
+        }
       `}</style>
     </div>
   )
