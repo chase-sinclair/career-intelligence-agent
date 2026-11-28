@@ -157,7 +157,7 @@ export default function RetrievalScene({ active = false }: { active?: boolean })
 
       <style jsx>{`
         .hiw-scene :global(.hiw-panel) {
-          fill: var(--panel-2);
+          fill: var(--surface-solid);
           stroke: rgba(var(--ink-rgb), 0.10);
           stroke-width: 1;
         }

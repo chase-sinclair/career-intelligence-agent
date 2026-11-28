@@ -5,7 +5,10 @@ import type { ReactNode } from 'react'
 /** Shared tokens for every scene, so the illustrations read as one system. */
 export const INK = (a: number) => `rgba(var(--ink-rgb),${a})`
 export const ACCENT = (a: number) => `rgba(var(--accent-rgb),${a})`
-export const PANEL = 'var(--panel-2)'
+/** Semantic green: reserved for pass, gate and orchestration highlights. */
+export const GREEN = (a: number) => `rgba(var(--status-green-rgb),${a})`
+export const GREEN_TEXT = 'var(--status-green-text)'
+export const PANEL = 'var(--surface-solid)'
 export const MONO = 'var(--font-mono)'
 
 /** Calm ease-out used across the page (spec §2 global motion system). */
@@ -57,7 +60,7 @@ export function ScenePanel(props: { x: number; y: number; width: number; height:
       {...props}
       rx={props.rx ?? 12}
       fill={PANEL}
-      stroke={INK(0.1)}
+      stroke="var(--rule)"
       strokeWidth={1}
     />
   )
