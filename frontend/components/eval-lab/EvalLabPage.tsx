@@ -16,7 +16,6 @@ import {
 import {
   EVIDENCE_LINKS,
   EXPERIMENTS,
-  HERO_QUESTIONS,
   LOOKS_RIGHT,
   PROTOCOL,
   REPO_URL,
@@ -177,7 +176,7 @@ const EXTRA_CSS = `
 .evallab .xp-head {
   width: 100%;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 20px;
+  grid-template-columns: minmax(52px, max-content) minmax(0, 1fr) 20px;
   gap: 16px;
   align-items: start;
   padding: 22px 22px 22px 20px;
@@ -235,7 +234,7 @@ const EXTRA_CSS = `
 }
 .evallab .xp.open .chev { transform: rotate(90deg); color: var(--accent); }
 @media (max-width: 520px) {
-  .evallab .xp-head { grid-template-columns: 30px minmax(0, 1fr) 16px; gap: 12px; padding: 18px 16px 18px 14px; }
+  .evallab .xp-head { grid-template-columns: max-content minmax(0, 1fr) 16px; gap: 12px; padding: 18px 16px 18px 14px; }
   .evallab .xp-num { font-size: 1.375rem; }
 }
 
@@ -532,13 +531,11 @@ const EXTRA_CSS = `
 function ScoreRow({
   xp,
   open,
-  index,
   top,
   onToggle,
 }: {
   xp: Experiment
   open: boolean
-  index: number
   top: boolean
   onToggle: () => void
 }) {
@@ -546,13 +543,13 @@ function ScoreRow({
   return (
     <div id={`card-${xp.id}`} className={`xp${open ? ' open' : ''}${top ? ' top' : ''}`}>
       <button type="button" className="xp-head" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
-        <span className="xp-num" aria-hidden="true">
-          {String(index + 1).padStart(2, '0')}
+        <span className="xp-num">
+          <span className="sr-only">Experiment </span>{xp.number}
         </span>
         <span>
           <span className="xp-tag">
             {xp.topic}
-            {top && <span className="star"> · Strongest result</span>}
+            {top && <span className="star"> · Featured study</span>}
           </span>
           <span className="xp-q">{xp.question}</span>
           <span className="xp-r">{xp.result}</span>
@@ -664,7 +661,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
  * of the manual control. Reduced motion disables the clock in CSS.
  */
 function QuestionDeck({ onOpen }: { onOpen: (id: string) => void }) {
-  const n = HERO_QUESTIONS.length
+  const n = EXPERIMENTS.length
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [seen, setSeen] = useState(false)
@@ -687,8 +684,6 @@ function QuestionDeck({ onOpen }: { onOpen: (id: string) => void }) {
     }
   }, [])
 
-  const byId = (id: string) => EXPERIMENTS.findIndex((e) => e.id === id)
-
   return (
     <div ref={ref} className="qdeck" data-rotation-enabled={seen && !paused}>
       <Figure name="Questions the Lab tested" category={`${pad(i + 1)} / ${pad(n)}`}>
@@ -696,25 +691,24 @@ function QuestionDeck({ onOpen }: { onOpen: (id: string) => void }) {
           {paused ? 'Resume rotation' : 'Pause rotation'}
         </button>
         <div className="qstack">
-          {HERO_QUESTIONS.map((h, k) => {
+          {EXPERIMENTS.map(({ id, number, topic, hero }, k) => {
             const d = (k - i + n) % n
-            const xi = byId(h.id)
             return (
               <div
-                key={h.id}
+                key={id}
                 className={`qcard d${Math.min(d, 3)}${d === n - 1 && n > 3 ? ' gone' : ''}`}
                 aria-hidden={d !== 0}
               >
                 <span className="qtag">
-                  Experiment {pad(xi + 1)} · {EXPERIMENTS[xi]?.topic}
+                  Experiment {number} · {topic}
                 </span>
-                <p className="qtext">{h.q}</p>
+                <p className="qtext">{hero.question}</p>
                 <div className="qvs">
-                  <span>{h.vs[0]}</span>
+                  <span>{hero.comparison[0]}</span>
                   <i>vs</i>
-                  <span>{h.vs[1]}</span>
+                  <span>{hero.comparison[1]}</span>
                 </div>
-                <button type="button" className="qgo" tabIndex={d === 0 ? undefined : -1} onClick={() => onOpen(h.id)}>
+                <button type="button" className="qgo" tabIndex={d === 0 ? undefined : -1} onClick={() => onOpen(id)}>
                   See what happened
                   <Glyph d={ARROW_PATH} size={11} />
                 </button>
@@ -723,17 +717,17 @@ function QuestionDeck({ onOpen }: { onOpen: (id: string) => void }) {
           })}
         </div>
         <div className="qnav" role="group" aria-label="Choose a question">
-          {HERO_QUESTIONS.map((h, k) => (
+          {EXPERIMENTS.map(({ id, number, hero }, k) => (
             <button
-              key={h.id}
+              key={id}
               type="button"
               className={`qdot${k === i ? ' on' : ''}`}
-              aria-label={`Question ${k + 1}: ${h.q}`}
+              aria-label={`Experiment ${number}: ${hero.question}`}
               aria-current={k === i ? 'true' : undefined}
               onClick={() => setI(k)}
             >
               <span className="num" aria-hidden="true">
-                {pad(k + 1)}
+                {number}
               </span>
               <span className="bar" aria-hidden="true">
                 {k === i && (
@@ -756,7 +750,7 @@ export default function EvalLabPage() {
   const { ref: closeRef, inView: closeIn } = useInView({ threshold: 0.1 })
   const { ref: lrRef, fired: lrGo } = useOnceInView<HTMLDivElement>(0.3)
 
-  // The strongest result starts open so the first screen shows a chart.
+  // The featured study starts open so the first screen shows a chart.
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set([EXPERIMENTS[0].id]))
   const toggle = (id: string) =>
     setOpen((prev) => {
@@ -775,7 +769,7 @@ export default function EvalLabPage() {
   }
 
   return (
-    <CaseStudyShell subtitle="AI Evaluation Lab · Six controlled experiments" pageClass="evallab" extraCss={EXTRA_CSS}>
+    <CaseStudyShell subtitle="AI Evaluation Lab · Three controlled experiments" pageClass="evallab" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Evaluation Research</Eyebrow>
@@ -785,13 +779,12 @@ export default function EvalLabPage() {
               className="font-light tracking-[-0.04em] leading-[1.06] mb-[22px]"
               style={{ color: 'var(--ink)', fontSize: 'clamp(2.25rem, 3.2vw, 3.5rem)' }}
             >
-              Six controlled experiments on when AI improves a business workflow.
+              Three controlled experiments on when AI improves a business workflow.
             </h1>
             <p className="lede">
-              Adding AI to a workflow is easy to justify and harder to measure. Each experiment here runs the same
-              cases with and without one change, such as more context, a larger model or an extra AI check, so any
-              difference comes from that change. One example: a finance SQL assistant answered the same 36 questions
-              with only the database layout, then again with written definitions of the business terms.
+              I tested how agents should recover from failed actions, how business definitions change finance SQL,
+              and when a larger model earns its cost. Within each study, the workflows faced the same cases, so I
+              could compare which decisions improved and what each approach cost.
             </p>
           </div>
           <QuestionDeck onOpen={openXp} />
@@ -805,7 +798,7 @@ export default function EvalLabPage() {
         <Heading2 className="mb-[26px] max-w-[18ch]">Results</Heading2>
         <div className="score">
           {EXPERIMENTS.map((xp, i) => (
-            <ScoreRow key={xp.id} xp={xp} index={i} top={i === 0} open={open.has(xp.id)} onToggle={() => toggle(xp.id)} />
+            <ScoreRow key={xp.id} xp={xp} top={i === 0} open={open.has(xp.id)} onToggle={() => toggle(xp.id)} />
           ))}
         </div>
         <p className="note">Decision tests on small, controlled workloads, not benchmarks</p>
@@ -817,7 +810,8 @@ export default function EvalLabPage() {
       <section ref={patRef} className={reveal(patIn)}>
         <Heading2 className="mb-[18px] max-w-[20ch]">Failures that passed format checks</Heading2>
         <p className="body mb-[26px]">
-          A check that only asked whether the output was well formed, or whether it ran, would have accepted all three.
+          Each response was valid in form. Grading the result against the accounting policy or transaction record
+          revealed the error.
         </p>
         <div ref={lrRef} className={`lr${lrGo ? ' go' : ''}`}>
           {LOOKS_RIGHT.map((c) => (
@@ -870,7 +864,7 @@ export default function EvalLabPage() {
       <section ref={closeRef} className={reveal(closeIn)}>
         <CloseStrip
           title="Read the full case studies"
-          body="Designs, data, scoring code and the audit trail for all six experiments are in the repository."
+          body="The repository contains the designs, data, scoring code and audit trail behind these studies."
           cta="View on GitHub"
           href={REPO_URL}
           external

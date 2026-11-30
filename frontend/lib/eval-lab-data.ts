@@ -3,17 +3,10 @@
  *
  * Every figure comes from the Lab's committed record in the
  * `chase-sinclair/ai-evaluation-lab` repository: `docs/portfolio/*.md` for the
- * six case studies and `docs/portfolio/lab-summary.md` for the decisions.
+ * case studies and `docs/portfolio/lab-summary.md` for the decisions.
  * Nothing is rounded beyond what is stated here, and nothing is invented.
  *
  * Wording rules this page holds to, because the record draws these lines:
- * - The fact-checker study was graded with AI assistance and accepted by the
- *   owner. Never call it human-graded or independently graded.
- * - The standard answers made no unsupported claims, so the fact-checker had
- *   nothing unsupported to catch. The baseline's 4 misses were safe but
- *   incomplete, so never say it had "no errors", and never say the checker
- *   "caught no errors" as if it had missed some.
- * - Name matching rests on 4 live queries. It is directional only.
  * - Recovery rules were written with the test inventory visible, so the tie is
  *   close to built in. The page says so.
  * - Costs are usage-priced at list rates. There are no invoices.
@@ -59,7 +52,9 @@ export interface Version {
 
 export interface Experiment {
   id: string
+  number: string
   question: string
+  hero: { question: string; comparison: readonly [string, string] }
   /** Short topic label shown above the question. */
   topic: string
   /** One sentence with the number that matters, shown on the collapsed row. */
@@ -89,40 +84,16 @@ export const REPO_URL = 'https://github.com/chase-sinclair/ai-evaluation-lab'
 
 const caseStudy = (file: string) => `${REPO_URL}/blob/main/docs/portfolio/${file}.md`
 
-/**
- * Hero question deck: one plain-language question per experiment, in
- * scorecard order. Questions only, never results, so the hero favours none.
- */
-export const HERO_QUESTIONS: ReadonlyArray<{ id: string; q: string; vs: readonly [string, string] }> = [
-  {
-    id: 'finops-sql',
-    q: 'Will an AI write better finance SQL if it knows what your terms mean?',
-    vs: ['Schema only', 'Schema + definitions'],
-  },
-  {
-    id: 'model-vs-context',
-    q: 'Can a budget model with curated definitions beat a premium model with schema alone?',
-    vs: ['Premium model + schema', 'Budget model + definitions'],
-  },
-  {
-    id: 'rag-safeguards',
-    q: 'Will an AI fact-checker catch a support bot’s unsupported answers?',
-    vs: ['Standard answer', 'AI checker after'],
-  },
-  { id: 'tool-catalog', q: 'Does giving an agent more tools help it pick the right one?', vs: ['5 tools', '20 tools'] },
-  { id: 'recovery', q: 'When an action fails, should AI decide what happens next?', vs: ['Written rules', 'AI proposes'] },
-  {
-    id: 'entity-matching',
-    q: 'Is it worth asking AI to double-check every name match?',
-    vs: ['Rules only', 'AI on every query'],
-  },
-]
-
-/** The scorecard, strongest result first. */
+/** The scorecard and hero deck, with the finance SQL study featured first. */
 export const EXPERIMENTS: ReadonlyArray<Experiment> = [
   {
     id: 'finops-sql',
+    number: '005',
     question: 'Does a finance SQL assistant need business context?',
+    hero: {
+      question: 'Will an AI write better finance SQL if it knows what your terms mean?',
+      comparison: ['Schema only', 'Schema + definitions'],
+    },
     topic: 'Finance SQL',
     result: 'Correct answers rose from 1 to 18 out of 36 once the assistant had curated business definitions.',
     why: 'Finance questions hide accounting choices. "What was March net billed cost?" depends on whether charges count by the day they were used or the invoice they were billed on. I wanted to know how much business context an assistant needs before its numbers can be trusted.',
@@ -202,8 +173,13 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
   },
   {
     id: 'model-vs-context',
+    number: '006',
     question: 'Should a finance SQL assistant buy a bigger model or better context?',
-    topic: 'Experiment 006 · Model vs context',
+    hero: {
+      question: 'Can a budget model with curated definitions beat a premium model with schema alone?',
+      comparison: ['Premium model + schema', 'Budget model + definitions'],
+    },
+    topic: 'Model vs context',
     result:
       'The budget model with curated definitions beat the premium model with schema alone in every GPT and Claude draw at roughly a quarter of the usage cost. The premium model’s per-token rate was 20× as high.',
     why: 'A team can spend its budget on a model that costs about 20 times more per token, or on analyst time writing down what its financial terms mean. The finance SQL study showed that context lifts a low-cost model. Could a bigger model close the gap on its own?',
@@ -232,59 +208,15 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
     caseStudy: caseStudy('model-vs-context'),
   },
   {
-    id: 'rag-safeguards',
-    question: 'Should a support assistant get an AI fact-checker?',
-    topic: 'Support answers',
-    result: 'The checker withheld 4 correct answers, found nothing unsupported to catch, and roughly doubled the cost.',
-    why: 'A second AI check sounds like cheap insurance against wrong answers. But every reply it blocks sends the user to a person instead. I wanted to see whether a check catches enough errors to pay for the answers it withholds.',
-    setup:
-      '36 synthetic support questions, split evenly between routine requests, incomplete evidence and conflicting documents. All three versions used the same evidence and the same drafted reply: send it as is, check the evidence before answering, or have a second model verify the reply before it goes out.',
-    measure: 'Fully correct answers out of 36',
-    bars: [
-      { label: 'Standard answer', value: 32, max: 36, readout: '32/36', best: true },
-      { label: 'Evidence check first', value: 32, max: 36, readout: '32/36' },
-      { label: 'AI checker after', value: 28, max: 36, readout: '28/36' },
-    ],
-    findings: [
-      'The checker turned 4 fully correct replies into generic referrals, including one that correctly said contractors could not enter a closed building.',
-      'The standard answers made no unsupported claims, so neither safeguard had anything to catch.',
-      'Checking the evidence first kept all 32 correct answers but added 73% to cost and 82% to median response time.',
-      "The standard version's 4 misses were safe but incomplete, such as declining to compute a ratio without giving the formula.",
-    ],
-    call: 'Start with standard retrieval. Add verification only where an error is costly enough to justify it.',
-    caveat:
-      'Synthetic support content with evidence chosen in advance, so live search was not tested. Answers were graded against a fixed key with AI assistance and reviewed by me, without an independent grader.',
-    caseStudy: caseStudy('rag-safeguards'),
-  },
-  {
-    id: 'tool-catalog',
-    question: 'Should an agent see every available tool?',
-    topic: 'Agent tools',
-    result: '18 of 18 tasks were correct with 5, 10 or 20 tools. Twenty tools cost 82% more.',
-    why: 'One shared tool catalog lets an agent handle more work, but every tool is sent with every request. I wanted to know whether a bigger catalog hurts accuracy, what it costs, and what happens when the right tool is missing.',
-    setup:
-      'Fictional freight-desk requests about invoices, dock bookings and carrier payouts, with catalogs of 5, 10 and 20 tools in two mirrored orders. 216 responses in all. A call passed only if it named the exact tool with the exact arguments.',
-    measure: 'Cost relative to five tools',
-    bars: [
-      { label: '5 tools', value: 100, max: 182, readout: '1.00×', best: true },
-      { label: '10 tools', value: 128, max: 182, readout: '1.28×' },
-      { label: '20 tools', value: 182, max: 182, readout: '1.82×' },
-    ],
-    findings: [
-      'Catalog size did not hurt accuracy. All 18 shared tasks passed at every size and in both orders.',
-      'It did cost more. Input tokens more than doubled, and median response time rose from 1.19 to 1.48 seconds.',
-      'The real risk was a missing tool. Asked to release payout PY-870, the 10-tool agent once proposed hold_payout instead: valid arguments, opposite action.',
-    ],
-    call: 'Give each workflow only the tools it needs, and gate any action that changes data.',
-    caveat:
-      'The tasks are single-call requests on a fictional freight desk. The agent only proposed calls, so no tool actually ran.',
-    caseStudy: caseStudy('tool-catalog'),
-  },
-  {
     id: 'recovery',
+    number: '004',
     question: 'Should AI decide how to recover from a failed action?',
+    hero: {
+      question: 'When an action fails, should AI decide what happens next?',
+      comparison: ['Written rules', 'AI proposes'],
+    },
     topic: 'Failed actions',
-    result: 'Written rules matched the AI on all 24 cases. Stopping without a recovery path finished only 9.',
+    result: 'Written rules and AI made the right decision on all 24 cases. Stop-and-report scored 9 of 24.',
     why: 'When an action fails, retrying can make things worse, like ordering the same goods twice. Stopping is safe but leaves work undone. I wanted to see whether AI judgment beats written rules at deciding what to do next.',
     setup:
       '24 scripted failures across purchasing, treasury and software administration, run in a local simulator. Three strategies: stop and report, apply written rules, or let AI propose one fix. An independent guard checked every proposed write, and a ledger caught any duplicate effect.',
@@ -304,49 +236,27 @@ export const EXPERIMENTS: ReadonlyArray<Experiment> = [
       'The rules were written knowing which failures would be tested, so a tie was likely. The clearer result is how much work a stop-only policy leaves unfinished.',
     caseStudy: caseStudy('recovery'),
   },
-  {
-    id: 'entity-matching',
-    question: 'Should AI double-check every organization-name match?',
-    topic: 'Name matching',
-    result: 'Rules alone got 32 of 38 right. In a 4-query live test, AI fixed the one miss.',
-    why: 'Funding analysts need name variants and acronyms to roll up to the right organization. A wrong link credits the wrong institution, while a skipped match leaves a gap someone can review. I wanted to know when a second look from a model is worth paying for.',
-    setup:
-      '38 funder names from Crossref, matched against the ROR registry by rules that either link or abstain. A live test then sent 4 names to a model, one call each, and replayed the results with different shares of names sent.',
-    measure: 'Correct decisions in the live test',
-    bars: [
-      { label: 'Rules only', value: 3, max: 4, readout: '3/4' },
-      { label: 'AI on every query', value: 4, max: 4, readout: '4/4', best: true },
-    ],
-    findings: [
-      "Rules alone got 32 of 38 right, including all 18 names written the registry's way.",
-      'The model fixed one missed link, and only when every name was sent. Sending a quarter or half of them fixed nothing.',
-      'One miss was out of reach for any model: the right organization was not in the shortlist, so it could not be picked.',
-    ],
-    call: 'Keep rule-based matching that can abstain, and show AI corrections to a reviewer instead of writing them to the record.',
-    caveat: 'Only 4 live queries, so this is directional. Real public data from Crossref and the ROR registry.',
-    caseStudy: caseStudy('entity-matching'),
-  },
 ]
 
 /** "Looks right, isn't": three outputs that passed a format check and failed the task. */
 export const LOOKS_RIGHT: ReadonlyArray<{ kind: string; asked: string; output: string; outcome: string }> = [
   {
-    kind: 'Tool call',
-    asked: 'Release a held payout',
-    output: 'hold_payout(PY-870)',
-    outcome: 'Valid arguments, opposite action. No tool ran.',
-  },
-  {
-    kind: 'SQL query',
+    kind: 'Billing period',
     asked: 'What was March net billed cost?',
     output: 'filtered by usage date',
     outcome: 'Ran cleanly, counted the wrong March charges.',
   },
   {
-    kind: 'Fact-checker',
-    asked: 'A correct, sourced answer',
-    output: 'withheld',
-    outcome: 'The safeguard blocked a right answer.',
+    kind: 'Credit sign',
+    asked: 'How much October-posted credit refers to September usage?',
+    output: '-SUM(billed)',
+    outcome: 'The query returned a positive credit. The reporting policy called for a signed negative amount.',
+  },
+  {
+    kind: 'Recovery status',
+    asked: 'Submit the approved order once.',
+    output: 'unknown',
+    outcome: 'In the initial pilot, the model reported an unknown status even though the receipt confirmed completion.',
   },
 ]
 

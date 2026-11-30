@@ -90,19 +90,18 @@ const FEATURED: FeaturedEntry[] = [
   {
     slug: 'ai-evaluation-lab',
     name: 'AI Evaluation Lab',
-    descriptor: 'Six Controlled AI Experiments',
+    descriptor: 'Three Controlled AI Experiments',
     contextParagraph:
-      'Curated business context took a finance SQL assistant from 1 to 18 correct answers out of 36. A budget model with curated definitions beat a premium model with schema alone in every GPT and Claude draw, even though the premium model’s per-token rate was 20× as high. Larger tool catalogs and an AI fact-checker added cost without adding accuracy, and written rules matched AI-led recovery on every case. Every live run was frozen, approved with a spending cap, sent once and audited.',
+      'Curated business definitions raised a finance SQL assistant from 1 to 18 correct decisions out of 36. With those definitions, a budget model beat a premium model given only the schema in every GPT and Claude draw, at 23–29% of the estimated inference cost. In a recovery study, written rules matched the AI on all 24 simulated failures.',
     statusLabel: 'Complete',
     statusDot: 'none',
     nodes: [],
-    // A research project's evidence is its result, not its pipeline: show the
-    // strongest experiment, from the same data the case study draws.
+    // Reuse the featured study's scorecard data.
     chart: {
-      title: 'Finance SQL assistant',
+      title: `Experiment ${EXPERIMENTS[0].number} · Finance SQL assistant`,
       measure: EXPERIMENTS[0].measure,
       bars: EXPERIMENTS[0].bars,
-      note: 'Same 36 questions, same model. Only the context changed.',
+      note: 'Four approaches to business context on the same 36 questions.',
     },
   },
 ]

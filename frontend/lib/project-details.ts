@@ -870,12 +870,12 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
   // wording rules (no "human-graded" claim, usage-priced costs only).
   'ai-evaluation-lab': {
     slug: 'ai-evaluation-lab',
-    title: 'AI Evaluation Lab — Six Controlled AI Experiments',
+    title: 'AI Evaluation Lab · Three Controlled AI Experiments',
     category: 'Evaluation Research',
     categoryTag: 'evaluation',
     tags: ['Python', 'DuckDB', 'Docker', 'pytest', 'Paired Evaluation'],
     summary:
-      'Six controlled experiments that each test an AI addition against a version without it, on the same cases: business context for a finance SQL assistant, a bigger model against better context on GPT and Claude, catalog size for a tool-calling agent, an AI fact-checker for a support assistant, AI-led recovery after a failed action, and AI review of organization-name matches.',
+      'Three controlled studies compare recovery after a failed action, ways to supply business context for finance SQL, and model tier versus curated definitions on GPT and Claude.',
     stats: [
       { label: 'Draws where a cheap model with context beat a 20× pricier one', value: '6 of 6' },
       { label: 'Retries across every live run', value: '0' },
@@ -883,8 +883,8 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     problem: {
       heading: 'Teams add AI layers without measuring whether they help',
       body: [
-        'More context, a bigger model, more tools, a second model to check the first: each addition sounds safer or smarter, and each one adds cost and latency. Whether it improves the business outcome is usually assumed rather than measured.',
-        'An output that is well formed is not necessarily correct. A valid tool call can request the opposite action, and SQL that runs can still count the wrong transactions.',
+        'Teams need to know whether business definitions improve financial answers, when a larger model is worth its cost, and whether a recovery step can safely complete a failed task.',
+        'SQL that runs can still count the wrong transactions. A recovery response can leave a user unsure about an action the system already completed.',
       ],
     },
     solution: {
@@ -923,7 +923,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         { label: 'Live runs audited', value: 'All' },
       ],
       takeaway:
-        'Curated business context took a finance SQL assistant from 1 to 18 correct answers out of 36, and a low-cost model with that context beat a model costing 20 times more in every draw on both GPT and Claude. Larger tool catalogs and an AI fact-checker added cost without adding accuracy.',
+        'Curated definitions raised the finance SQL assistant from 1 to 18 correct decisions out of 36. A budget model with those definitions beat a premium schema-only model in every GPT and Claude draw. Written rules matched the model on all 24 simulated recovery cases.',
     },
   },
 }
