@@ -416,7 +416,7 @@ export const KB_BUILD_CSS = `
 .kb-agent .kb-cue {
   margin-left: auto;
   flex: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.11em;
@@ -456,7 +456,7 @@ export const KB_BUILD_CSS = `
   flex: none;
   display: inline-flex;
   align-items: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   white-space: nowrap;
@@ -555,7 +555,7 @@ export const KB_BUILD_CSS = `
 .kb-agent .kb-opt {
   margin-left: auto;
   flex: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8px;
   line-height: 1;
   letter-spacing: 0.11em;
@@ -586,7 +586,7 @@ export const KB_BUILD_CSS = `
 .kb-agent .kb-vlink-lab {
   margin-left: 13px;
   white-space: nowrap;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.4;
   letter-spacing: 0.11em;

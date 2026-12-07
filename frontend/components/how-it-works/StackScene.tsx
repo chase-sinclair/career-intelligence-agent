@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { INK, ACCENT, MONO, EASE } from './SceneFrame'
+import { INK, GREEN, GREEN_TEXT, MONO, EASE } from './SceneFrame'
 
 /**
  * Chapter 5 — the stack as layers, so the pieces named in the list have a
@@ -41,15 +41,15 @@ export default function StackScene({ active = false }: { active?: boolean }) {
               width={588 - i * 12}
               height={44}
               rx={9}
-              fill={i === 2 ? ACCENT(0.1) : 'var(--panel-2)'}
-              stroke={i === 2 ? ACCENT(0.42) : INK(0.12)}
+              fill={i === 2 ? GREEN(0.1) : 'var(--surface-solid)'}
+              stroke={i === 2 ? GREEN(0.42) : 'var(--rule)'}
               strokeWidth={1}
             />
             <text
               x={34 + i * 6}
               y={37 + i * 56}
               style={{ fontFamily: MONO, fontSize: 11.5 }}
-              fill={i === 2 ? ACCENT(1) : 'var(--ink)'}
+              fill={i === 2 ? GREEN_TEXT : 'var(--ink)'}
             >
               {l.name}
             </text>

@@ -129,4 +129,4 @@ export default function KnowledgeBaseScene({ active = false }: { active?: boolea
   )
 }
 
-const PANELISH = 'var(--panel-2)'
+const PANELISH = 'var(--surface-solid)'

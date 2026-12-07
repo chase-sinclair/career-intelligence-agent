@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import TopNav from '@/components/TopNav'
 import { useInView } from '@/hooks/useInView'
 import { Eyebrow, Heading2, Divider } from '@/components/shared/typography'
 import {
@@ -126,9 +125,8 @@ export default function PeaiChatPage() {
 
   return (
     <div className="peai-chat min-h-screen">
-      <TopNav subtitle="PEAI Chat Assistant" />
 
-      <main className="pl-5">
+      <main>
         <div className="px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]">
           <Link href="/projects" className="backlink">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -537,7 +535,7 @@ export default function PeaiChatPage() {
           color: var(--accent);
         }
         .peai-chat .lab {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.15em;
@@ -581,7 +579,7 @@ export default function PeaiChatPage() {
           margin-top: 26px;
         }
         .peai-chat .chip {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1.35;
           white-space: nowrap;
@@ -628,7 +626,7 @@ export default function PeaiChatPage() {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           line-height: 1.6;
           letter-spacing: 0.1em;
@@ -743,7 +741,7 @@ export default function PeaiChatPage() {
           align-items: center;
           gap: 7px;
           margin-top: 13px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1;
           letter-spacing: 0.06em;
@@ -785,7 +783,7 @@ export default function PeaiChatPage() {
           margin-bottom: 17px;
         }
         .peai-chat .fig .flab b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.15em;
@@ -794,7 +792,7 @@ export default function PeaiChatPage() {
           font-weight: 400;
         }
         .peai-chat .fig .flab span {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9px;
           line-height: 1;
           letter-spacing: 0.1em;
@@ -851,7 +849,7 @@ export default function PeaiChatPage() {
         }
         .peai-chat .leaf .pn {
           margin-top: 11px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9px;
           font-weight: 500;
           line-height: 1;
@@ -887,14 +885,14 @@ export default function PeaiChatPage() {
           transform: none;
         }
         .peai-chat .mrow b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           line-height: 1.4;
           font-weight: 400;
           color: rgba(var(--ink-rgb), 0.45);
         }
         .peai-chat .mrow span {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           font-weight: 500;
           line-height: 1.4;
@@ -910,7 +908,7 @@ export default function PeaiChatPage() {
           border-radius: 7px;
           background: rgba(var(--accent-rgb), 0.09);
           border: 0.5px solid rgba(var(--accent-rgb), 0.3);
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 9.5px;
           font-weight: 500;
           line-height: 1;
@@ -940,7 +938,7 @@ export default function PeaiChatPage() {
           border: 0.5px solid rgba(var(--ink-rgb), 0.12);
         }
         .peai-chat .nd .k {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.14em;
@@ -954,7 +952,7 @@ export default function PeaiChatPage() {
           color: rgba(var(--ink-rgb), 0.78);
         }
         .peai-chat .nd .f {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1.5;
           color: rgba(var(--ink-rgb), 0.5);
@@ -1028,7 +1026,7 @@ export default function PeaiChatPage() {
           margin-bottom: 9px;
         }
         .peai-chat .arm .hd b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           font-weight: 500;
           line-height: 1;
@@ -1041,7 +1039,7 @@ export default function PeaiChatPage() {
         .peai-chat .arm .hd em {
           font-style: normal;
           margin-left: auto;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.12em;
@@ -1061,7 +1059,7 @@ export default function PeaiChatPage() {
           margin-top: 11px;
           padding: 7px 10px;
           border-radius: 7px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1;
           letter-spacing: 0.05em;
@@ -1105,7 +1103,7 @@ export default function PeaiChatPage() {
           margin-bottom: 9px;
         }
         .peai-chat .fc .seg .t b {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1;
           letter-spacing: 0.15em;
@@ -1203,7 +1201,7 @@ export default function PeaiChatPage() {
           gap: 7px;
         }
         .peai-chat .cit {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           font-weight: 500;
           line-height: 1;
@@ -1261,7 +1259,7 @@ export default function PeaiChatPage() {
           border-top: 0;
         }
         .peai-chat .citx .r dt {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 8.5px;
           line-height: 1.5;
           letter-spacing: 0.12em;
@@ -1304,7 +1302,7 @@ export default function PeaiChatPage() {
           color: rgba(var(--ink-rgb), 0.58);
         }
         .peai-chat .close a.go {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10.5px;
           line-height: 1;
           letter-spacing: 0.1em;
@@ -1326,7 +1324,7 @@ export default function PeaiChatPage() {
         }
         .peai-chat .rel {
           margin-top: 15px;
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           line-height: 1.6;
           letter-spacing: 0.1em;

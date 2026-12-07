@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype — Overview → Ask About Chase</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #f4f4f2;
+      color: #121211;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .proto-root {
+      --p-paper: #f4f4f2;
+      --p-paper-rgb: 244, 244, 242;
+      --p-surface: rgba(255, 255, 255, 0.72);
+      --p-surface-solid: #ffffff;
+      --p-surface-muted: rgba(228, 228, 224, 0.52);
+      --p-ink: #121211;
+      --p-ink-rgb: 18, 18, 17;
+      --p-muted: #6d6c66;
+      --p-lede: #8a8983;
+      --p-rule: #d6d5cf;
+      --p-rule-soft: #e2e1dc;
+      --p-pill: rgba(228, 228, 224, 0.62);
+      --p-pill-hover: rgba(214, 214, 209, 0.80);
+      --p-pill-active: rgba(18, 18, 17, 0.90);
+      --p-green: #3f8a52;
+      --p-green-ring: rgba(63, 138, 82, 0.18);
+      --p-gutter: clamp(20px, 2.4vw, 32px);
+      --p-font-sans: "General Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --p-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      font-family: var(--p-font-sans);
+      color: var(--p-ink);
+      background: var(--p-paper);
+      letter-spacing: -0.01em;
+      overflow: hidden;
+    }
+
+    /* ── Fixed Constellation Layer ─────────────────────────────────────────── */
+    #constellation {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 700ms cubic-bezier(.16, 1, .3, 1);
+    }
+
+    /* ── Top Pill Navigation (Lucas Lima inspired) ─────────────────────────── */
+    .st-header {
+      position: fixed;
+      top: 16px;
+      left: var(--p-gutter);
+      right: var(--p-gutter);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .st-header::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      background: linear-gradient(var(--p-paper) 30%, rgba(244, 244, 242, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .st-nav, .st-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+    .st-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 99px;
+      border: none;
+      background: var(--p-pill);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition:
+        background 220ms cubic-bezier(.23, 1, .32, 1),
+        color 220ms cubic-bezier(.23, 1, .32, 1),
+        padding 240ms cubic-bezier(.23, 1, .32, 1),
+        transform 200ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .st-pill:hover {
+      background: var(--p-pill-hover);
+      padding: 0 21px;
+    }
+    .st-pill[aria-current="page"] {
+      background: var(--p-pill-active);
+      color: var(--p-paper);
+    }
+    .st-pill[aria-current="page"]:hover {
+      background: var(--p-ink);
+    }
+    .st-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--p-green);
+      box-shadow: 0 0 0 3px var(--p-green-ring);
+      flex-shrink: 0;
+      animation: statusPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(63, 138, 82, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(63, 138, 82, 0.06); }
+    }
+
+    @media (max-width: 900px) {
+      .st-work { display: none; }
+      .st-pill { height: 36px; padding: 0 13px; font-size: 13px; }
+      .st-pill:hover { padding: 0 15px; }
+    }
+
+    /* ── Scroll-Snap Mode vs Curtain Mode Containers ───────────────────────── */
+    .viewport-deck {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Mode 1: Smooth Vertical Scroll Snap */
+    .proto-root[data-mode="scroll"] .viewport-deck {
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+    }
+    .proto-root[data-mode="scroll"] .deck-panel {
+      height: 100vh;
+      min-height: 620px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+
+    /* Mode 2: Full-Screen Curtain / Slide-Up Morph */
+    .proto-root[data-mode="curtain"] .viewport-deck {
+      overflow: hidden;
+    }
+    .proto-root[data-mode="curtain"] .deck-track {
+      height: 200vh;
+      transition: transform 820ms cubic-bezier(.16, 1, .3, 1);
+      will-change: transform;
+    }
+    .proto-root[data-mode="curtain"][data-view="ask"] .deck-track {
+      transform: translateY(-100vh);
+    }
+    .proto-root[data-mode="curtain"] .deck-panel {
+      height: 100vh;
+      transition: opacity 650ms cubic-bezier(.16, 1, .3, 1), transform 820ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .proto-root[data-mode="curtain"][data-view="ask"] #panel-overview {
+      opacity: 0.35;
+      transform: scale(0.975);
+    }
+
+    /* ── Panel 1: Overview Hero ────────────────────────────────────────────── */
+    .hero-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0 var(--p-gutter);
+      overflow: hidden;
+    }
+
+    .hero-top-spacer {
+      height: clamp(84px, 14vh, 152px);
+      flex-shrink: 0;
+    }
+
+    .hero-headline-wrap {
+      width: 100%;
+    }
+
+    .st-big {
+      display: inline-flex;
+      justify-content: flex-start;
+      align-items: baseline;
+      gap: 0.21em;
+      white-space: nowrap;
+      margin: 0;
+      font-size: clamp(36px, calc((100vw - 2 * var(--p-gutter)) * 0.095), 185px);
+      font-weight: 500;
+      line-height: 0.90;
+      letter-spacing: -0.045em;
+      text-transform: uppercase;
+      color: var(--p-ink);
+    }
+    @media (max-width: 680px) {
+      .st-big {
+        display: flex;
+        flex-wrap: wrap;
+        white-space: normal;
+        justify-content: flex-start;
+        gap: 0.14em 0.24em;
+        font-size: clamp(38px, 11.5vw, 58px) !important;
+        line-height: 0.94;
+      }
+    }
+
+    /* Headline word rise animation (mimics Lucas Lima clip-path reveal) */
+    .st-ws {
+      display: inline-block;
+      clip-path: inset(-0.12em -0.25em 0);
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+    .st-wi {
+      display: inline-block;
+      transform: translateY(105%);
+      transition: transform 850ms cubic-bezier(.19, 1, .22, 1);
+    }
+    .proto-root.entered .st-wi {
+      transform: translateY(0%);
+    }
+    .st-wd:nth-child(2) .st-wi { transition-delay: 80ms; }
+    .st-wd:nth-child(3) .st-wi { transition-delay: 160ms; }
+
+    /* Sub-row beneath headline */
+    .st-subrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-top: clamp(14px, 2.2vh, 24px);
+    }
+    .st-contact-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+    }
+    .st-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--p-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+    .st-link-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .st-link svg {
+      display: block;
+      opacity: 0.78;
+      transition: opacity 180ms ease;
+    }
+    .st-link-text {
+      position: relative;
+    }
+    .st-link-text::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 1px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .st-link:hover {
+      color: var(--p-ink);
+    }
+    .st-link:hover svg {
+      opacity: 1;
+    }
+    .st-link:hover .st-link-text::after {
+      transform: scaleX(1);
+    }
+    .st-tag {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: 0.015em;
+      text-transform: uppercase;
+      text-align: right;
+      color: var(--p-ink);
+    }
+    @media (max-width: 720px) {
+      .st-subrow { flex-direction: column; gap: 12px; }
+      .st-tag { text-align: left; }
+    }
+
+    /* Editorial Bio + Expertise Row */
+    .st-lede-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 40px;
+      margin-top: auto;
+      padding-top: clamp(28px, 6vh, 72px);
+      padding-bottom: clamp(20px, 4vh, 42px);
+    }
+    .st-lede {
+      margin: 0;
+      font-size: clamp(22px, 2.95vw, 44px);
+      font-weight: 400;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      max-width: 27ch;
+      color: var(--p-lede);
+    }
+    .st-lede em {
+      font-style: normal;
+      color: var(--p-ink);
+    }
+    .st-w {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(0.14em);
+      transition:
+        opacity 800ms cubic-bezier(.19, 1, .22, 1),
+        filter 800ms cubic-bezier(.19, 1, .22, 1),
+        transform 800ms cubic-bezier(.19, 1, .22, 1);
+    }
+    .proto-root.entered .st-w {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
+    }
+
+    .st-expertise {
+      min-width: 300px;
+      width: min(360px, 34vw);
+      flex-shrink: 0;
+    }
+    .st-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--p-rule);
+    }
+    .st-expertise ul {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .st-expertise li {
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--p-ink);
+      padding: 7px 0;
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+
+    @media (max-width: 960px) {
+      .st-lede-row { flex-direction: column; align-items: flex-start; gap: 24px; }
+      .st-expertise { width: 100%; min-width: 0; max-width: 440px; }
+    }
+
+    /* Staggered soft entrance for header, subrow, expertise */
+    .st-hr {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 550ms cubic-bezier(.23, 1, .32, 1), transform 550ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .proto-root.entered .st-hr {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Bottom "Ask about Chase ↓" Transition Cue ─────────────────────────── */
+    .hero-bottom-cue {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 0 22px;
+      flex-shrink: 0;
+    }
+    .ask-scroll-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 18px 9px 20px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: rgba(244, 244, 242, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition:
+        background 220ms ease,
+        border-color 220ms ease,
+        transform 220ms cubic-bezier(.23, 1, .32, 1),
+        box-shadow 220ms ease;
+    }
+    .ask-scroll-btn:hover {
+      background: var(--p-ink);
+      color: var(--p-paper);
+      border-color: var(--p-ink);
+      transform: translateY(2px);
+      box-shadow: 0 8px 24px rgba(18, 18, 17, 0.12);
+    }
+    .ask-scroll-arrow {
+      display: inline-flex;
+      animation: arrowNudge 2s ease-in-out infinite;
+    }
+    .ask-scroll-btn:hover .ask-scroll-arrow {
+      animation: none;
+      transform: translateY(2px);
+    }
+    @keyframes arrowNudge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+
+    /* ── Panel 2: Ask About Chase (Re-themed to Warm Paper & Monochrome Ink) ─ */
+    .ask-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 1px solid rgba(18, 18, 17, 0.08);
+      transition: margin-right 320ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .ask-panel.drawer-open {
+      margin-right: 332px;
+    }
+    @media (max-width: 1024px) {
+      .ask-panel.drawer-open {
+        margin-right: 0;
+      }
+    }
+
+    .ask-stage {
+      position: relative;
+      flex: 1;
+      margin-top: 68px;
+      overflow: hidden;
+    }
+
+    /* Back-to-top subtle return pill */
+    .back-top-btn {
+      position: absolute;
+      top: 16px;
+      right: var(--p-gutter);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: rgba(244, 244, 242, 0.85);
+      backdrop-filter: blur(10px);
+      color: var(--p-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .back-top-btn:hover {
+      color: var(--p-ink);
+      border-color: var(--p-ink);
+      background: var(--p-surface-solid);
+    }
+
+    /* Single-stage animated hero/composer/suggestions (faithful to knowledge-base/page.tsx) */
+    .ask-hero, .ask-composer, .ask-suggest {
+      position: absolute;
+      transition:
+        left 760ms cubic-bezier(.16, 1, .3, 1),
+        top 760ms cubic-bezier(.16, 1, .3, 1),
+        width 760ms cubic-bezier(.16, 1, .3, 1),
+        transform 760ms cubic-bezier(.16, 1, .3, 1),
+        opacity 480ms cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .ask-hero {
+      left: 50%;
+      top: calc(50% - 210px);
+      width: min(680px, calc(100% - 48px));
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 2;
+    }
+    .ask-stage.chat .ask-hero {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-18px);
+      pointer-events: none;
+    }
+    .ask-hero-eyebrow {
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0 0 10px;
+    }
+    .ask-hero-h1 {
+      margin: 0;
+      font-size: clamp(34px, 4.4vw, 52px);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 1.04;
+      color: var(--p-ink);
+      white-space: nowrap;
+    }
+    .ask-hero-h1 .muted {
+      color: var(--p-lede);
+      font-weight: 400;
+    }
+    .ask-hero-p {
+      margin: 12px auto 0;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--p-muted);
+      max-width: 48ch;
+    }
+
+    .ask-thread {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 10px;
+      bottom: 108px;
+      overflow-y: auto;
+      padding: 8px 24px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 480ms cubic-bezier(.16, 1, .3, 1) 180ms;
+    }
+    .ask-thread-inner {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 8px 0 12px;
+    }
+    .ask-stage.chat .ask-thread {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ask-composer {
+      left: 50%;
+      top: calc(50% - 54px);
+      width: min(680px, calc(100% - 48px));
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+    .ask-stage.chat .ask-composer {
+      left: 50%;
+      top: calc(100% - 102px);
+      width: min(760px, calc(100% - 48px));
+      transform: translateX(-50%);
+    }
+
+    .ask-qualityrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 350ms ease, max-height 500ms ease;
+    }
+    .ask-stage.chat .ask-qualityrow {
+      opacity: 1;
+      max-height: 36px;
+    }
+
+    .ask-input-shell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px 9px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--p-rule);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 2px 12px rgba(18, 18, 17, 0.04);
+      transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+    }
+    .ask-input-shell:focus-within {
+      border-color: var(--p-ink);
+      background: #ffffff;
+      box-shadow: 0 6px 24px rgba(18, 18, 17, 0.07);
+    }
+    .ask-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--p-font-sans);
+      font-size: 15px;
+      color: var(--p-ink);
+    }
+    .ask-input::placeholder {
+      color: var(--p-lede);
+    }
+    .ask-send-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: none;
+      background: var(--p-ink);
+      color: var(--p-paper);
+      font-family: var(--p-font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .ask-send-btn:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+    .ask-send-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    /* Suggested questions — Editorial Hairline Index (matches hero Expertise) */
+    .ask-suggest {
+      left: 50%;
+      top: calc(50% + 34px);
+      width: min(656px, calc(100% - 56px));
+      transform: translateX(-50%);
+      z-index: 2;
+    }
+    .ask-stage.chat .ask-suggest {
+      opacity: 0;
+      transform: translateX(-50%) translateY(18px);
+      pointer-events: none;
+    }
+    .ask-index-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--p-rule);
+      margin-bottom: 2px;
+    }
+    .ask-index-label {
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0;
+    }
+    .ask-shuffle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 2px;
+      border: none;
+      background: transparent;
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+    .ask-shuffle-btn:hover {
+      color: var(--p-ink);
+    }
+    .ask-shuffle-btn svg {
+      transition: transform 320ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .ask-shuffle-btn.spinning svg {
+      transform: rotate(180deg);
+    }
+    .ask-index-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 32px;
+    }
+    @media (max-width: 640px) {
+      .ask-index-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .ask-index-item {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 13px 6px 14px 0;
+      border: none;
+      border-bottom: 1px solid var(--p-rule-soft);
+      background: transparent;
+      color: var(--p-ink);
+      font-family: var(--p-font-sans);
+      text-align: left;
+      cursor: pointer;
+      transition:
+        opacity 260ms cubic-bezier(.16, 1, .3, 1),
+        transform 260ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .ask-index-item::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--p-ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 280ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .ask-index-item:hover::after {
+      transform: scaleX(1);
+    }
+    .ask-index-item.out {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+    .ask-index-tag {
+      font-family: var(--p-font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      transition: color 180ms ease;
+    }
+    .ask-index-item:hover .ask-index-tag {
+      color: var(--p-ink);
+    }
+    .ask-index-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ask-index-q {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 450;
+      line-height: 1.42;
+      letter-spacing: -0.01em;
+      color: var(--p-ink);
+    }
+    .ask-index-arrow {
+      flex-shrink: 0;
+      margin-bottom: 2px;
+      color: var(--p-muted);
+      opacity: 0.45;
+      transition: color 180ms ease, opacity 180ms ease, transform 220ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .ask-index-item:hover .ask-index-arrow {
+      color: var(--p-ink);
+      opacity: 1;
+      transform: translateX(4px);
+    }
+
+    /* Messages */
+    .msg-user {
+      align-self: flex-end;
+      max-width: min(72%, 560px);
+      padding: 11px 16px;
+      border-radius: 18px 18px 4px 18px;
+      background: var(--p-ink);
+      color: var(--p-paper);
+      font-size: 14px;
+      line-height: 1.55;
+      animation: msgIn 260ms cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .msg-ai-wrap {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      max-width: min(86%, 720px);
+      animation: msgIn 280ms cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .msg-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(18, 18, 17, 0.06);
+      border: 1px solid var(--p-rule);
+    }
+    .msg-avatar-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--p-ink);
+    }
+    .msg-avatar.pulsing .msg-avatar-dot {
+      animation: dotPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.5); opacity: 0.35; }
+    }
+    .msg-ai-card {
+      padding: 14px 18px;
+      border-radius: 4px 18px 18px 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--p-rule-soft);
+      font-size: 14.5px;
+      line-height: 1.66;
+      color: var(--p-ink);
+      transition: background 220ms ease, border-color 220ms ease, padding 220ms ease, border-radius 220ms ease;
+    }
+    .msg-ai-label {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0 0 8px;
+    }
+
+    /* Part A: Editorial Brief mode (borderless, left-ruled reading column) */
+    .proto-root[data-answer-style="editorial"] .msg-ai-wrap {
+      max-width: 100%;
+    }
+    .proto-root[data-answer-style="editorial"] .msg-ai-wrap .msg-avatar:not(.pulsing) {
+      display: none;
+    }
+    .proto-root[data-answer-style="editorial"] .msg-ai-card {
+      padding: 2px 0 4px 18px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      border-left: 1.5px solid var(--p-rule);
+      font-size: 15px;
+      line-height: 1.68;
+    }
+    .proto-root[data-answer-style="editorial"] .msg-ai-card:hover {
+      border-left-color: rgba(18, 18, 17, 0.42);
+    }
+    .proto-root[data-answer-style="editorial"] .msg-ai-footer {
+      padding-left: 18px;
+    }
+    .followup-strip {
+      margin-left: 37px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proto-root[data-answer-style="editorial"] .followup-strip {
+      margin-left: 0;
+    }
+
+    /* Part B: Scannable Markdown formatting inside AI answers */
+    .msg-ai-body p {
+      margin: 0 0 10px;
+    }
+    .msg-ai-body p:last-child {
+      margin-bottom: 0;
+    }
+    .msg-ai-body ul {
+      margin: 8px 0 2px;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .msg-ai-body li {
+      position: relative;
+      padding-left: 16px;
+      line-height: 1.58;
+    }
+    .msg-ai-body li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.68em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--p-muted);
+    }
+    .msg-ai-body strong {
+      font-weight: 600;
+      color: var(--p-ink);
+    }
+    .msg-ai-body code {
+      font-family: var(--p-font-mono);
+      font-size: 0.84em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(18, 18, 17, 0.06);
+      color: var(--p-ink);
+    }
+    .cite-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      margin: 0 2px;
+      border-radius: 5px;
+      background: rgba(18, 18, 17, 0.06);
+      color: var(--p-ink);
+      border: 1px solid var(--p-rule);
+      cursor: pointer;
+      vertical-align: 1px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .cite-badge:hover {
+      background: var(--p-ink);
+      color: var(--p-paper);
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Trace, Answer Footer & Staggered Followups */
+    .trace-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 11px 4px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--p-rule-soft);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+    }
+    .trace-toggle-btn:hover {
+      border-color: var(--p-ink);
+      color: var(--p-ink);
+      background: #ffffff;
+    }
+    .trace-pass-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--p-green);
+      flex-shrink: 0;
+    }
+    .trace-chevron {
+      transition: transform 220ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .trace-toggle-btn[aria-expanded="true"] .trace-chevron {
+      transform: rotate(180deg);
+    }
+    .trace-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--p-font-mono);
+      font-size: 11.5px;
+      color: var(--p-muted);
+      animation: traceIn 280ms cubic-bezier(.16, 1, .3, 1) both;
+    }
+    @keyframes traceIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .msg-ai-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 8px;
+      padding-left: 2px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 320ms cubic-bezier(.16, 1, .3, 1), transform 320ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .msg-ai-footer.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .msg-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      color: var(--p-muted);
+      font-family: var(--p-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: color 160ms ease;
+    }
+    .msg-action-btn:hover {
+      color: var(--p-ink);
+    }
+    .followup-label {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 320ms cubic-bezier(.16, 1, .3, 1), transform 320ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .followup-label.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .followup-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--p-rule);
+      color: var(--p-ink);
+      font-size: 12.5px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(7px);
+      filter: blur(2px);
+      transition:
+        opacity 420ms cubic-bezier(.16, 1, .3, 1),
+        transform 420ms cubic-bezier(.16, 1, .3, 1),
+        filter 420ms cubic-bezier(.16, 1, .3, 1),
+        background 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease;
+    }
+    .followup-chip.in {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+    .followup-chip svg {
+      opacity: 0.45;
+      transition: opacity 150ms ease, transform 200ms cubic-bezier(.23, 1, .32, 1);
+    }
+    .followup-chip:hover {
+      background: var(--p-ink);
+      border-color: var(--p-ink);
+      color: var(--p-paper);
+    }
+    .followup-chip:hover svg {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+
+    /* ── Right Quality & Evidence Drawer ───────────────────────────────────── */
+    .quality-drawer {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      bottom: 12px;
+      width: 316px;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--p-rule);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(18, 18, 17, 0.08);
+      transform: translateX(calc(100% + 24px));
+      transition: transform 340ms cubic-bezier(.16, 1, .3, 1);
+      overflow: hidden;
+    }
+    .quality-drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-section {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+    .drawer-eyebrow {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--p-muted);
+      margin: 0;
+    }
+    .pass-pill {
+      font-family: var(--p-font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 9px;
+      border-radius: 99px;
+      background: rgba(63, 138, 82, 0.12);
+      color: #276738;
+      border: 1px solid rgba(63, 138, 82, 0.28);
+    }
+    .score-track {
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(18, 18, 17, 0.09);
+      overflow: hidden;
+    }
+    .score-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--p-ink);
+      transition: width 700ms cubic-bezier(.16, 1, .3, 1);
+    }
+    .src-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--p-paper);
+      border: 1px solid var(--p-rule-soft);
+      transition: border-color 350ms ease, background 350ms ease;
+    }
+    .src-card.highlight {
+      border-color: var(--p-ink);
+      background: #ffffff;
+    }
+
+    /* ── Subtle Prototype Controls Pill (bottom-right) ─────────────────────── */
+    .proto-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .proto-panel {
+      width: 272px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(18, 18, 17, 0.94);
+      color: #f4f4f2;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24);
+      font-size: 12px;
+      display: none;
+    }
+    .proto-panel.open {
+      display: block;
+    }
+    .proto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid rgba(18, 18, 17, 0.16);
+      background: rgba(18, 18, 17, 0.88);
+      color: #f4f4f2;
+      font-family: var(--p-font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(18, 18, 17, 0.18);
+      transition: transform 160ms ease, background 160ms ease;
+    }
+    .proto-toggle:hover {
+      background: #121211;
+      transform: translateY(-1px);
+    }
+
+    /* Toast for non-prototyped nav links */
+    .nav-toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 70;
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: var(--p-ink);
+      color: var(--p-paper);
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .nav-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(18, 18, 17, 0.18); border-radius: 99px; }
+  </style>
+</head>
+<body>
+  <div id="protoRoot" class="proto-root" data-mode="scroll" data-view="overview" data-answer-style="editorial">
+    <!-- Persistent Constellation Canvas -->
+    <canvas id="constellation" aria-hidden="true"></canvas>
+
+    <!-- Toast for secondary nav links -->
+    <div id="navToast" class="nav-toast" role="status" aria-live="polite"></div>
+
+    <!-- Fixed Lucas-Lima-inspired Top Pill Navigation -->
+    <header class="st-header">
+      <nav class="st-nav" aria-label="Primary navigation">
+        <button id="nav-overview" class="st-pill st-hr" style="transition-delay: 40ms;" aria-current="page" data-goto="overview">
+          Chase Sinclair
+        </button>
+        <button id="nav-ask" class="st-pill st-hr" style="transition-delay: 90ms;" data-goto="ask">
+          Ask About Chase
+        </button>
+        <button class="st-pill st-hr" style="transition-delay: 140ms;" data-stub="Architect Profile (/about)">
+          Profile
+        </button>
+        <button class="st-pill st-hr" style="transition-delay: 190ms;" data-stub="Technical Projects (/projects)">
+          Projects
+        </button>
+        <button class="st-pill st-hr" style="transition-delay: 240ms;" data-stub="How It Works (/how-it-works)">
+          How It Works
+        </button>
+      </nav>
+
+      <div class="st-side">
+        <button class="st-pill st-work st-hr" style="transition-delay: 290ms;" data-goto="ask" title="Ask about roles Chase is targeting">
+          <span class="st-dot" aria-hidden="true"></span>
+          <span>Open to work</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Two-panel deck: Overview (top) → Ask About Chase (below) -->
+    <div id="viewportDeck" class="viewport-deck">
+      <div class="deck-track">
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- PANEL 1: OVERVIEW LANDING HERO                                     -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section id="panel-overview" class="deck-panel hero-panel" aria-label="Overview">
+          <div class="hero-top-spacer"></div>
+
+          <div class="hero-headline-wrap">
+            <!-- Giant Edge-to-Edge Uppercase Display Title -->
+            <h1 id="heroTitle" class="st-big" data-quiet-zone>
+              <span class="st-wd"><span class="st-ws"><span class="st-wi">LEAD</span></span></span>
+              <span class="st-wd"><span class="st-ws"><span class="st-wi">DATA</span></span></span>
+              <span class="st-wd"><span class="st-ws"><span class="st-wi">SCIENTIST</span></span></span>
+            </h1>
+
+            <!-- Secondary row: left email + stacked LinkedIn/GitHub + right uppercase qualifier -->
+            <div class="st-subrow st-hr" style="transition-delay: 220ms;">
+              <div class="st-contact-stack">
+                <a class="st-link" href="mailto:chase.sinclair.work@gmail.com">
+                  <span class="st-link-icon" aria-hidden="true">
+                    <!-- Clean backgroundless Mail icon -->
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2.2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <span class="st-link-text">chase.sinclair.work@gmail.com</span>
+                </a>
+                <a class="st-link" href="https://www.linkedin.com/in/chase-sinclair" target="_blank" rel="noreferrer">
+                  <span class="st-link-icon" aria-hidden="true">
+                    <!-- Official LinkedIn "in" glyph, no background -->
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M5.2 3.6A2.2 2.2 0 1 1 .8 3.6a2.2 2.2 0 0 1 4.4 0zM1 8.2h4v13.3H1V8.2zm7.1 0h3.84v1.82h.05c.54-1.01 1.85-2.08 3.81-2.08 4.07 0 4.82 2.68 4.82 6.17v7.39h-4v-6.55c0-1.56-.03-3.57-2.18-3.57-2.18 0-2.51 1.7-2.51 3.46v6.66h-4V8.2z" />
+                    </svg>
+                  </span>
+                  <span class="st-link-text">LinkedIn</span>
+                </a>
+                <a class="st-link" href="https://github.com/chasesinclair23" target="_blank" rel="noreferrer">
+                  <span class="st-link-icon" aria-hidden="true">
+                    <!-- Official GitHub Octocat glyph, no background -->
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.05-.02-2.06-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.22.7.83.58C20.56 22.3 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z" />
+                    </svg>
+                  </span>
+                  <span class="st-link-text">GitHub</span>
+                </a>
+              </div>
+              <div class="st-tag">
+                AND DATA ENGINEER,<br />
+                BUILDING IN PRODUCTION
+              </div>
+            </div>
+          </div>
+
+          <!-- Editorial Bio + 2x3 Expertise Grid -->
+          <div class="st-lede-row">
+            <p id="heroLede" class="st-lede" data-quiet-zone></p>
+
+            <div class="st-expertise st-hr" style="transition-delay: 320ms;">
+              <span class="st-label">Expertise</span>
+              <ul>
+                <li>RAG &amp; Evaluation</li>
+                <li>Production LLMs</li>
+                <li>Multi-Agent Systems</li>
+                <li>Data Modernization</li>
+                <li>AWS &amp; Snowflake</li>
+                <li>Full-Stack AI Apps</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Bottom Click / Scroll Trigger into Ask About Chase -->
+          <div class="hero-bottom-cue st-hr" style="transition-delay: 420ms;">
+            <button id="goToAskBtn" class="ask-scroll-btn" type="button">
+              <span>Ask about Chase</span>
+              <span class="ask-scroll-arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M19 12l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <!-- PANEL 2: ASK ABOUT CHASE (/knowledge-base)                         -->
+        <!-- ══════════════════════════════════════════════════════════════════ -->
+        <section id="panel-ask" class="deck-panel ask-panel" aria-label="Ask About Chase">
+          <div id="askStage" class="ask-stage">
+            <!-- Quick return cue -->
+            <button id="backToTopBtn" class="back-top-btn" type="button" title="Return to Overview">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
+              <span>Overview</span>
+            </button>
+
+            <!-- Hero header (morphs to top-left when chat starts) -->
+            <div class="ask-hero" data-quiet-zone>
+              <p class="ask-hero-eyebrow">Grounded Career Intelligence</p>
+              <h2 class="ask-hero-h1">
+                <span class="muted">Ask About</span> Chase
+              </h2>
+              <p class="ask-hero-p">
+                Every answer is grounded in verified career artifacts, scored for faithfulness, and cited with source evidence.
+              </p>
+            </div>
+
+            <!-- Active conversation thread -->
+            <div id="askThread" class="ask-thread">
+              <div id="askThreadInner" class="ask-thread-inner"></div>
+            </div>
+
+            <!-- Cycling 2x2 suggested questions (Editorial Hairline Index) -->
+            <div class="ask-suggest">
+              <div class="ask-index-header">
+                <p class="ask-index-label">Suggested questions</p>
+                <button id="shuffleSuggestBtn" class="ask-shuffle-btn" type="button" title="Show 4 more questions">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                  </svg>
+                  <span>Shuffle</span>
+                </button>
+              </div>
+              <div id="suggestGrid" class="ask-index-grid"></div>
+            </div>
+
+            <!-- Composer -->
+            <div class="ask-composer">
+              <div class="ask-qualityrow">
+                <button id="resetChatBtn" type="button" style="font-family: var(--p-font-mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-muted); background: transparent; border: none; cursor: pointer; padding: 4px 2px;">
+                  ↺ New conversation
+                </button>
+                <button id="toggleDrawerBtn" type="button" style="display: inline-flex; align-items: center; gap: 6px; font-family: var(--p-font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--p-rule); background: rgba(255,255,255,0.8); color: var(--p-ink); cursor: pointer;">
+                  <span>Answer Quality Check</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </button>
+              </div>
+
+              <form id="chatForm" class="ask-input-shell">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6d6c66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input
+                  id="chatInput"
+                  class="ask-input"
+                  type="text"
+                  placeholder="Ask the career knowledge base anything…"
+                  autocomplete="off"
+                />
+                <button id="chatSendBtn" class="ask-send-btn" type="submit" disabled>
+                  <span>Ask</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Right-side Evidence & Answer Quality Drawer -->
+    <aside id="qualityDrawer" class="quality-drawer" aria-label="Answer Quality and Evidence">
+      <div class="drawer-section" style="display: flex; align-items: center; justify-content: space-between;">
+        <p class="drawer-eyebrow" style="color: var(--p-ink); font-weight: 600;">Quality &amp; Evidence</p>
+        <button id="closeDrawerBtn" type="button" aria-label="Close panel" style="background: transparent; border: none; color: var(--p-muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 2px 6px;">×</button>
+      </div>
+
+      <div class="drawer-section">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+          <p class="drawer-eyebrow">Evidence Check</p>
+          <span id="gateBadge" class="pass-pill" style="display: none;">Pass</span>
+        </div>
+        <div id="evidenceScores" style="font-size: 12px; color: var(--p-muted);">
+          Ask a question to inspect retrieval scores.
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <p class="drawer-eyebrow" style="margin-bottom: 10px;">Answer Quality</p>
+        <div id="answerScores" style="font-size: 12px; color: var(--p-muted);">
+          Groundedness and completeness appear after generation.
+        </div>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+        <p class="drawer-eyebrow">Evidence Sources</p>
+        <div id="drawerSources" style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--p-muted);">
+          Cited passages will appear here.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Prototype Controls Drawer (for live tweaking during design review) -->
+    <div class="proto-fab">
+      <div id="protoPanel" class="proto-panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.12);">
+          <span style="font-family: var(--p-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.75;">Prototype Controls</span>
+          <button id="replayAnimBtn" type="button" style="font-family: var(--p-font-mono); font-size: 10px; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #f4f4f2; cursor: pointer;">
+            Replay Intro
+          </button>
+        </div>
+
+        <!-- Constellation Opacity -->
+        <div style="margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+            <label for="constOpacity" style="opacity: 0.8;">Constellation visibility</label>
+            <span id="constOpacityVal" style="font-family: var(--p-font-mono); opacity: 0.9;">75%</span>
+          </div>
+          <input id="constOpacity" type="range" min="0" max="100" value="75" style="width: 100%; accent-color: #f4f4f2;" />
+        </div>
+
+        <!-- Transition Mode -->
+        <div style="margin-bottom: 12px;">
+          <div style="opacity: 0.8; margin-bottom: 5px;">Scroll transition feel</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button type="button" class="mode-btn" data-set-mode="scroll" style="padding: 5px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; border: 1px solid #f4f4f2; background: #f4f4f2; color: #121211; font-weight: 500;">
+              Scroll Snap
+            </button>
+            <button type="button" class="mode-btn" data-set-mode="curtain" style="padding: 5px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #f4f4f2;">
+              Slide Curtain
+            </button>
+          </div>
+        </div>
+
+        <!-- Answer Container Style (Part A comparison) -->
+        <div>
+          <div style="opacity: 0.8; margin-bottom: 5px;">Answer style (Option #5A)</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+            <button type="button" class="ans-style-btn" data-set-ans="editorial" style="padding: 5px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; border: 1px solid #f4f4f2; background: #f4f4f2; color: #121211; font-weight: 500;">
+              Editorial Brief
+            </button>
+            <button type="button" class="ans-style-btn" data-set-ans="card" style="padding: 5px 8px; border-radius: 8px; font-size: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,0.22); background: transparent; color: #f4f4f2;">
+              White Card
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button id="protoToggle" class="proto-toggle" type="button">
+        <span>⚙</span>
+        <span>Tune Prototype</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('protoRoot');
+      const deck = document.getElementById('viewportDeck');
+      const panelOverview = document.getElementById('panel-overview');
+      const panelAsk = document.getElementById('panel-ask');
+      const navOverview = document.getElementById('nav-overview');
+      const navAsk = document.getElementById('nav-ask');
+      const navToast = document.getElementById('navToast');
+      const heroLede = document.getElementById('heroLede');
+      const heroTitle = document.getElementById('heroTitle');
+
+      // ── 1. Word-by-word animated editorial bio + edge-to-edge headline fit ─
+      const LEDE_TOKENS = [
+        { t: 'Chase' }, { t: 'Sinclair' }, { t: 'is' }, { t: 'a' },
+        { t: 'data', em: true }, { t: 'scientist', em: true }, { t: 'and' },
+        { t: 'data', em: true }, { t: 'engineer', em: true },
+        { t: 'building' }, { t: 'production' }, { t: 'analytics,' },
+        { t: 'RAG' }, { t: 'pipelines,' }, { t: 'and' }, { t: 'agentic' },
+        { t: 'systems' }, { t: 'end-to-end.' }
+      ];
+
+      function fitHeadline() {
+        const wrap = heroTitle.parentElement;
+        if (!wrap) return;
+        if (window.innerWidth <= 680) {
+          heroTitle.style.fontSize = '';
+          return;
+        }
+        // Measure at a 100px reference size with fixed tight 0.21em word gap,
+        // then scale smoothly so "LEAD DATA SCIENTIST" spans the exact container width.
+        heroTitle.style.fontSize = '100px';
+        const naturalWidth = heroTitle.scrollWidth;
+        const targetWidth = wrap.clientWidth;
+        if (naturalWidth > 0 && targetWidth > 0) {
+          const fitted = Math.min(220, Math.max(36, (targetWidth / naturalWidth) * 100));
+          heroTitle.style.fontSize = fitted.toFixed(2) + 'px';
+        }
+      }
+
+      function buildLede() {
+        heroLede.innerHTML = '';
+        LEDE_TOKENS.forEach((tok, idx) => {
+          const span = document.createElement(tok.em ? 'em' : 'span');
+          span.className = 'st-w';
+          span.style.transitionDelay = (260 + idx * 32) + 'ms';
+          span.textContent = tok.t;
+          heroLede.appendChild(span);
+          if (idx < LEDE_TOKENS.length - 1) {
+            heroLede.appendChild(document.createTextNode(' '));
+          }
+        });
+      }
+      buildLede();
+      fitHeadline();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitHeadline);
+      }
+      window.addEventListener('resize', fitHeadline);
+
+      function triggerEntrance() {
+        root.classList.remove('entered');
+        void root.offsetWidth;
+        requestAnimationFrame(() => root.classList.add('entered'));
+      }
+      setTimeout(triggerEntrance, 60);
+
+      // ── 2. Navigation & Scroll/Click Transition ───────────────────────────
+      const qualityDrawer = document.getElementById('qualityDrawer');
+      let currentView = 'overview';
+      let currentMode = 'scroll';
+      let wheelLock = false;
+      let drawerOpen = false;
+
+      function setDrawer(open) {
+        drawerOpen = open;
+        qualityDrawer.classList.toggle('open', open);
+        panelAsk.classList.toggle('drawer-open', open);
+      }
+
+      function setActiveNav(view) {
+        currentView = view;
+        root.setAttribute('data-view', view);
+        if (view === 'overview') {
+          navOverview.setAttribute('aria-current', 'page');
+          navAsk.removeAttribute('aria-current');
+        } else {
+          navAsk.setAttribute('aria-current', 'page');
+          navOverview.removeAttribute('aria-current');
+        }
+      }
+
+      function goToView(view) {
+        if (view === 'overview' && drawerOpen) {
+          setDrawer(false);
+        }
+        setActiveNav(view);
+        if (currentMode === 'scroll') {
+          const target = view === 'ask' ? panelAsk : panelOverview;
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        if (view === 'ask') {
+          setTimeout(() => {
+            const input = document.getElementById('chatInput');
+            if (input) input.focus({ preventScroll: true });
+          }, 520);
+        }
+      }
+
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => goToView(btn.getAttribute('data-goto')));
+      });
+      document.getElementById('goToAskBtn').addEventListener('click', () => goToView('ask'));
+      document.getElementById('backToTopBtn').addEventListener('click', () => goToView('overview'));
+
+      // Track active section in scroll-snap mode and auto-hide Evals drawer on scroll up
+      deck.addEventListener('scroll', () => {
+        if (currentMode !== 'scroll') return;
+        const ratio = deck.scrollTop / deck.clientHeight;
+        if (ratio < 0.88 && drawerOpen) {
+          setDrawer(false);
+        }
+        setActiveNav(ratio > 0.45 ? 'ask' : 'overview');
+      }, { passive: true });
+
+      // Wheel gesture support for Curtain mode
+      window.addEventListener('wheel', (e) => {
+        if (currentMode !== 'curtain' || wheelLock) return;
+        const thread = document.getElementById('askThread');
+        const insideThread = thread && thread.contains(e.target);
+
+        if (currentView === 'overview' && e.deltaY > 24) {
+          wheelLock = true;
+          goToView('ask');
+          setTimeout(() => { wheelLock = false; }, 850);
+        } else if (currentView === 'ask' && e.deltaY < -24) {
+          if (insideThread && thread.scrollTop > 4) return;
+          wheelLock = true;
+          goToView('overview');
+          setTimeout(() => { wheelLock = false; }, 850);
+        }
+      }, { passive: true });
+
+      // Stub toast for other nav pills
+      let toastTimer = null;
+      document.querySelectorAll('[data-stub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const label = btn.getAttribute('data-stub');
+          navToast.textContent = label + ' — not included in this Overview → Ask prototype';
+          navToast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => navToast.classList.remove('show'), 2200);
+        });
+      });
+
+      // ── 3. Constellation Canvas (adapted for #f4f4f2 warm paper) ──────────
+      const canvas = document.getElementById('constellation');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const mouse = { x: -9999, y: -9999 };
+      let constOpacity = 0.75;
+      let chatHasStarted = false;
+
+      const NODE_COUNT = 60;
+      const EDGE_DIST = 132;
+      const GLOW_RADIUS = 152;
+      let nodes = [];
+      let quietRects = [];
+
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+      function smoothstep(t) { return t * t * (3 - 2 * t); }
+
+      function measureQuietZones() {
+        const els = document.querySelectorAll('[data-quiet-zone]');
+        quietRects = Array.from(els).map(el => {
+          const r = el.getBoundingClientRect();
+          return { x1: r.left - 28, y1: r.top - 24, x2: r.right + 28, y2: r.bottom + 24 };
+        }).filter(r => r.x2 > r.x1 && r.y2 > r.y1);
+      }
+
+      function quietFactor(x, y) {
+        let factor = 1;
+        const feather = 95;
+        const floor = 0.22;
+        for (const z of quietRects) {
+          const dx = Math.max(z.x1 - x, 0, x - z.x2);
+          const dy = Math.max(z.y1 - y, 0, y - z.y2);
+          if (dx >= feather || dy >= feather) continue;
+          const d = Math.hypot(dx, dy);
+          if (d >= feather) continue;
+          const f = floor + (1 - floor) * smoothstep(d / feather);
+          if (f < factor) factor = f;
+        }
+        return factor;
+      }
+
+      function initConstellation() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        nodes = Array.from({ length: NODE_COUNT }, () => ({
+          x: rand(0, w),
+          y: rand(0, h),
+          vx: rand(-0.32, 0.32),
+          vy: rand(-0.32, 0.32),
+          r: rand(0.9, 2.2),
+          pulse: rand(0, Math.PI * 2),
+          pulseSpeed: rand(0.35, 0.9),
+          glow: 0,
+          active: Math.random() < 0.22,
+          activePhase: rand(0, Math.PI * 2),
+          q: 1
+        }));
+        measureQuietZones();
+      }
+
+      window.addEventListener('mousemove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = -9999;
+        mouse.y = -9999;
+      });
+      window.addEventListener('resize', initConstellation);
+      deck.addEventListener('scroll', measureQuietZones, { passive: true });
+
+      let t = 0;
+      function drawConstellation() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const effectiveOpacity = chatHasStarted && currentView === 'ask' ? constOpacity * 0.18 : constOpacity;
+        if (effectiveOpacity <= 0.005) {
+          if (!reduceMotion) requestAnimationFrame(drawConstellation);
+          return;
+        }
+
+        if (!reduceMotion) {
+          for (const n of nodes) {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0) { n.x = 0; n.vx = Math.abs(n.vx); }
+            if (n.x > w) { n.x = w; n.vx = -Math.abs(n.vx); }
+            if (n.y < 0) { n.y = 0; n.vy = Math.abs(n.vy); }
+            if (n.y > h) { n.y = h; n.vy = -Math.abs(n.vy); }
+          }
+          t += 0.018;
+        }
+
+        for (const n of nodes) {
+          const dist = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          const raw = dist < GLOW_RADIUS ? 1 - dist / GLOW_RADIUS : 0;
+          const target = smoothstep(raw);
+          n.glow = reduceMotion ? target : n.glow + (target - n.glow) * 0.18;
+          n.q = quietFactor(n.x, n.y);
+        }
+
+        // Edges
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < EDGE_DIST) {
+              const g = Math.max(a.glow, b.glow);
+              const prox = 1 - dist / EDGE_DIST;
+              const alpha = Math.min(0.62, prox * 0.28 + g * 0.42) * Math.min(a.q, b.q) * effectiveOpacity;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(18, 18, 17, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.6 + g * 0.85;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Nodes
+        for (const n of nodes) {
+          const p = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(t * n.pulseSpeed + n.pulse);
+          const r = n.r * (0.78 + 0.35 * p) + n.glow * 2.6;
+          const alpha = Math.min(0.88, 0.34 + 0.28 * p + n.glow * 0.48) * n.q * effectiveOpacity;
+
+          if (n.active) {
+            const breathe = reduceMotion ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.6 + n.activePhase);
+            const hAlpha = (0.06 + 0.06 * breathe) * n.q * effectiveOpacity;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r + 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(63, 138, 82, ${hAlpha.toFixed(3)})`;
+            ctx.fill();
+          }
+
+          if (n.glow > 0.05) {
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r + 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(18, 18, 17, ${(n.glow * 0.12 * n.q * effectiveOpacity).toFixed(3)})`;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(18, 18, 17, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        if (!reduceMotion) requestAnimationFrame(drawConstellation);
+      }
+
+      initConstellation();
+      drawConstellation();
+
+      // ── 4. Ask About Chase Interactive Demo ───────────────────────────────
+      const QUESTIONS = [
+        { tag: 'Production',   q: 'What AI systems has Chase built in production?' },
+        { tag: 'Evals',        q: 'How does Chase approach LLM evaluation?' },
+        { tag: 'Experience',   q: 'What does Chase do at Booz Allen Hamilton?' },
+        { tag: 'Roles',        q: 'What kind of roles is Chase looking for?' },
+        { tag: 'Agents',       q: 'What has Chase shipped with LangGraph?' },
+        { tag: 'RAG',          q: 'How does Chase handle hallucination in RAG systems?' },
+        { tag: 'Cloud & Data', q: 'Which cloud and data platforms has Chase worked with?' },
+        { tag: 'Leadership',   q: 'Has Chase led or mentored other engineers?' }
+      ];
+
+      const ANSWERS = {
+        production: {
+          text: [
+            'Chase has designed and shipped several production and applied AI systems end-to-end:',
+            '- **DisasterAssistance.gov Internal RAG Chatbot (Booz Allen Hamilton):** Deployed in active use over live website metrics data, eliminating hours of manual weekly reporting for DHS/FEMA stakeholders [1].',
+            '- **PEAI Chat Assistant (`aioperatingpartners.ai`):** Live two-pass RAG assistant enforcing book-first sourcing with page-level citations for private equity operating partners [2].',
+            '- **KB Agent & DealLens:** Hybrid dense + BM25 `RRF (k=60)` proposal intelligence bot in Slack that flags unsupported claims `[EVIDENCE MISSING]` inline [3], alongside a three-workflow automated PE CIM screening pipeline.'
+          ].join('\n'),
+          scores: { relevance: 0.96, coverage: 0.92, source_quality: 0.95, groundedness: 0.98, completeness: 0.91 },
+          sources: [
+            { idx: 1, file: 'work_highlights_bah_dhs.md', snippet: 'Deployed a production-grade internal RAG chatbot trained on live website metrics data for DisasterAssistance.gov — currently in active use, eliminating hours of manual data collection per week.' },
+            { idx: 2, file: 'project_peai_chat_assistant.md', snippet: 'Production RAG chatbot on aioperatingpartners.ai grounded in proprietary PE content. Two-pass retrieval enforces book-first sourcing with page-level citations.' },
+            { idx: 3, file: 'project_kb_agent.md', snippet: 'Hybrid retrieval merges dense vector and BM25 sparse queries with Reciprocal Rank Fusion (k=60) in application code and flags missing evidence inline.' }
+          ],
+          followups: [
+            'How does Chase approach LLM evaluation?',
+            'What has Chase shipped with LangGraph?',
+            'What does Chase do at Booz Allen Hamilton?'
+          ]
+        },
+        eval: {
+          text: [
+            'Chase treats evaluation as a **two-stage architectural gate** rather than a post-hoc check:',
+            '- **Pre-generation Evidence Gate:** A `gpt-4o-mini` judge scores retrieved chunks on **relevance**, **coverage**, and **source quality** (0–1) and halts the graph if the corpus cannot support an answer [1].',
+            '- **Post-generation LLM-as-Judge:** An independent pass verifies **groundedness**, **completeness**, and flags any unsupported assertions against the retrieved passages [2].',
+            '- **Deterministic Guardrails:** In **KB Agent** and **AI Venture Architect**, scoring stays deterministic in code and unsupported requirements are explicitly marked `[EVIDENCE MISSING]` rather than extrapolated [3].'
+          ].join('\n'),
+          scores: { relevance: 0.97, coverage: 0.94, source_quality: 0.96, groundedness: 0.99, completeness: 0.93 },
+          sources: [
+            { idx: 1, file: 'architecture_rag_pipeline.md', snippet: 'Pre-generation Evidence Gate evaluates retrieved chunks on relevance, coverage, and source quality (0–1). If insufficient, the LangGraph conditional edge halts generation.' },
+            { idx: 2, file: 'architecture_eval_harness.md', snippet: 'Independent gpt-4o-mini judge evaluates finished answers against retrieved passages for groundedness, completeness, and unsupported claim flags.' },
+            { idx: 3, file: 'project_kb_agent.md', snippet: 'Drafting workflow marks every requirement the corpus cannot support [EVIDENCE MISSING] inline rather than writing around the gap.' }
+          ],
+          followups: [
+            'What AI systems has Chase built in production?',
+            'What has Chase shipped with LangGraph?',
+            'What kind of roles is Chase looking for?'
+          ]
+        },
+        bah: {
+          text: [
+            'Chase is a **Lead Data Scientist (Associate)** at **Booz Allen Hamilton**, earning **five promotions in four years** since March 2022 [1]:',
+            '- **DHS / FEMA (`DisasterAssistance.gov`):** Sole Metrics Lead for a platform serving up to **20M annual users** and **80M visits** — automated **100+ daily KPI fields**, deployed an internal RAG chatbot over live metrics, and coordinated across a ~30-person team [1].',
+            '- **DOL Office of Apprenticeship:** Directed Grants Data Modernization from Excel to **AWS** and **Snowflake** via a 3-layer ETL pipeline, cutting runtime from **hours to minutes** and delivering **20+ Tableau dashboards** [2].'
+          ].join('\n'),
+          scores: { relevance: 0.98, coverage: 0.95, source_quality: 0.97, groundedness: 0.99, completeness: 0.94 },
+          sources: [
+            { idx: 1, file: 'resume_experience_bah.md', snippet: 'Lead Data Scientist, Booz Allen Hamilton (Mar 2022–Present). Sole Metrics Lead on DisasterAssistance.gov (20M annual users, 80M visits); automated 100+ daily KPIs and deployed internal RAG chatbot.' },
+            { idx: 2, file: 'work_highlights_dol.md', snippet: 'Directed Grants Data Modernization for DOL Office of Apprenticeship from Excel to AWS and Snowflake via a 3-layer ETL pipeline; reduced runtime from hours to minutes.' }
+          ],
+          followups: [
+            'Has Chase led or mentored other engineers?',
+            'Which cloud and data platforms has Chase worked with?',
+            'What AI systems has Chase built in production?'
+          ]
+        },
+        roles: {
+          text: [
+            'Chase is targeting a **Senior IC** or **Tech-Lead** role at a product-driven company where he can own an applied-AI surface area end-to-end [1]:',
+            '- **Focus Areas:** Production GenAI systems (**RAG**, **multi-agent workflows**, and **evaluation harnesses**) at meaningful scale [1].',
+            '- **Team Environment:** A small, high-trust engineering team where he can both build hands-on and mentor others [1].',
+            '- **Location & Domains:** **Hybrid or remote** (NYC, SF, or distributed) across enterprise SaaS, fintech, dev-tools, or applied research [2].'
+          ].join('\n'),
+          scores: { relevance: 0.97, coverage: 0.95, source_quality: 0.94, groundedness: 0.98, completeness: 0.92 },
+          sources: [
+            { idx: 1, file: 'career_preferences.md', snippet: 'Looking for a senior IC or tech-lead role at a product-driven company — taking end-to-end ownership of production GenAI systems (RAG, agents, evals) on a small, high-trust team.' },
+            { idx: 2, file: 'career_preferences.md', snippet: 'Location: Hybrid or remote (NYC, SF, or distributed). Focus industries: enterprise SaaS, fintech, dev-tools, applied research.' }
+          ],
+          followups: [
+            'What AI systems has Chase built in production?',
+            'What does Chase do at Booz Allen Hamilton?',
+            'How does Chase approach LLM evaluation?'
+          ]
+        }
+      };
+
+      function pickMockAnswer(q) {
+        const lower = q.toLowerCase();
+        if (/eval|hallucinat|ground|judge|score/.test(lower)) return ANSWERS.eval;
+        if (/booz|bah|federal|client|mentor|lead|cloud|aws|snowflake|data/.test(lower)) return ANSWERS.bah;
+        if (/role|looking|hiring|opportunit|next|job/.test(lower)) return ANSWERS.roles;
+        return ANSWERS.production;
+      }
+
+      const askStage = document.getElementById('askStage');
+      const askThread = document.getElementById('askThread');
+      const askThreadInner = document.getElementById('askThreadInner');
+      const suggestGrid = document.getElementById('suggestGrid');
+      const chatForm = document.getElementById('chatForm');
+      const chatInput = document.getElementById('chatInput');
+      const chatSendBtn = document.getElementById('chatSendBtn');
+      const toggleDrawerBtn = document.getElementById('toggleDrawerBtn');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      const resetChatBtn = document.getElementById('resetChatBtn');
+
+      let suggestOffset = 0;
+      let suggestTimer = null;
+      let isBusy = false;
+      let hasAutoOpened = false;
+
+      toggleDrawerBtn.addEventListener('click', () => setDrawer(!drawerOpen));
+      closeDrawerBtn.addEventListener('click', () => setDrawer(false));
+
+      const shuffleSuggestBtn = document.getElementById('shuffleSuggestBtn');
+
+      function renderSuggestions(fade = false) {
+        const slice = [];
+        for (let i = 0; i < 4; i++) {
+          slice.push(QUESTIONS[(suggestOffset + i) % QUESTIONS.length]);
+        }
+        if (fade) {
+          suggestGrid.querySelectorAll('.ask-index-item').forEach((item, i) => {
+            item.style.transitionDelay = (i * 35) + 'ms';
+            item.classList.add('out');
+          });
+          setTimeout(() => populateSuggestions(slice), 260);
+        } else {
+          populateSuggestions(slice);
+        }
+      }
+
+      function populateSuggestions(list) {
+        suggestGrid.innerHTML = '';
+        list.forEach((item, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ask-index-item out';
+          btn.style.transitionDelay = (i * 45) + 'ms';
+          btn.innerHTML = `
+            <span class="ask-index-tag">${item.tag}</span>
+            <span class="ask-index-row">
+              <span class="ask-index-q">${item.q}</span>
+              <svg class="ask-index-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </span>
+          `;
+          btn.addEventListener('click', () => handleAsk(item.q));
+          suggestGrid.appendChild(btn);
+          requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove('out')));
+        });
+      }
+
+      function cycleSuggestions() {
+        if (chatHasStarted || isBusy) return;
+        suggestOffset = (suggestOffset + 4) % QUESTIONS.length;
+        renderSuggestions(true);
+      }
+
+      function startSuggestInterval() {
+        clearInterval(suggestTimer);
+        suggestTimer = setInterval(cycleSuggestions, 8000);
+      }
+
+      shuffleSuggestBtn.addEventListener('click', () => {
+        shuffleSuggestBtn.classList.add('spinning');
+        setTimeout(() => shuffleSuggestBtn.classList.remove('spinning'), 340);
+        cycleSuggestions();
+        startSuggestInterval();
+      });
+
+      renderSuggestions(false);
+      startSuggestInterval();
+
+      chatInput.addEventListener('input', () => {
+        chatSendBtn.disabled = isBusy || !chatInput.value.trim();
+      });
+
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = chatInput.value.trim();
+        if (q && !isBusy) handleAsk(q);
+      });
+
+      function renderScoreBars(container, pairs) {
+        container.innerHTML = pairs.map(([label, val]) => `
+          <div style="margin-bottom: 9px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px;">
+              <span style="color: var(--p-muted);">${label}</span>
+              <span style="font-family: var(--p-font-mono); color: var(--p-ink); font-weight: 500;">${Math.round(val * 100)}%</span>
+            </div>
+            <div class="score-track"><div class="score-fill" style="width: ${Math.round(val * 100)}%;"></div></div>
+          </div>
+        `).join('');
+      }
+
+      function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+      function highlightSourceCard(idx) {
+        if (!drawerOpen) setDrawer(true);
+        const card = document.querySelector(`[data-src-idx="${idx}"]`);
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        card.classList.add('highlight');
+        setTimeout(() => card.classList.remove('highlight'), 1400);
+      }
+
+      function populateDrawerFor(mock, flash = false) {
+        const drawerSources = document.getElementById('drawerSources');
+        drawerSources.innerHTML = '';
+        mock.sources.forEach((s) => {
+          const card = document.createElement('div');
+          card.className = 'src-card' + (flash ? ' highlight' : '');
+          card.setAttribute('data-src-idx', s.idx);
+          card.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+              <span class="cite-badge">[${s.idx}]</span>
+              <span style="font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-muted);">${s.file}</span>
+            </div>
+            <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--p-ink);">${s.snippet}</p>
+          `;
+          drawerSources.appendChild(card);
+          if (flash) setTimeout(() => card.classList.remove('highlight'), 650);
+        });
+
+        document.getElementById('gateBadge').style.display = 'inline-block';
+        renderScoreBars(document.getElementById('evidenceScores'), [
+          ['Relevance', mock.scores.relevance],
+          ['Coverage', mock.scores.coverage],
+          ['Source Quality', mock.scores.source_quality]
+        ]);
+        renderScoreBars(document.getElementById('answerScores'), [
+          ['Groundedness', mock.scores.groundedness],
+          ['Completeness', mock.scores.completeness]
+        ]);
+        document.getElementById('answerScores').insertAdjacentHTML('beforeend', `
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px;">
+            <span style="color: var(--p-muted);">Unsupported claims</span>
+            <span class="pass-pill">None</span>
+          </div>
+        `);
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+        } catch {}
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        document.body.removeChild(ta);
+      }
+
+      async function handleAsk(question) {
+        if (isBusy) return;
+        isBusy = true;
+        chatHasStarted = true;
+        askStage.classList.add('chat');
+        chatInput.value = '';
+        chatSendBtn.disabled = true;
+
+        // Remove old follow-up strips
+        askThreadInner.querySelectorAll('.followup-strip').forEach(el => el.remove());
+
+        // User bubble
+        const userEl = document.createElement('div');
+        userEl.className = 'msg-user';
+        userEl.textContent = question;
+        askThreadInner.appendChild(userEl);
+
+        // Trace block
+        const traceWrap = document.createElement('div');
+        traceWrap.className = 'msg-ai-wrap';
+        traceWrap.innerHTML = `
+          <div class="msg-avatar pulsing"><span class="msg-avatar-dot"></span></div>
+          <div class="trace-col" style="flex: 1; padding-top: 2px;">
+            <div class="stage-slot">
+              <div class="stage-line" style="font-family: var(--p-font-mono); font-size: 12px; color: var(--p-muted);">Embedding query…</div>
+            </div>
+            <div class="trace-list" style="display: flex; flex-direction: column; gap: 5px; margin-top: 8px;"></div>
+          </div>
+        `;
+        askThreadInner.appendChild(traceWrap);
+        askThread.scrollTop = askThread.scrollHeight;
+
+        const stageSlot = traceWrap.querySelector('.stage-slot');
+        const stageLine = traceWrap.querySelector('.stage-line');
+        const traceList = traceWrap.querySelector('.trace-list');
+        const stages = ['Embedding query…', 'Searching knowledge base…', 'Checking evidence gate…', 'Drafting grounded answer…'];
+
+        for (let i = 1; i < stages.length; i++) {
+          await sleep(340);
+          stageLine.textContent = stages[i];
+        }
+
+        const mock = pickMockAnswer(question);
+        if (!hasAutoOpened) {
+          hasAutoOpened = true;
+          setDrawer(true);
+        }
+
+        // Populate drawer sources on cadence
+        const drawerSources = document.getElementById('drawerSources');
+        drawerSources.innerHTML = '';
+
+        for (const s of mock.sources) {
+          const row = document.createElement('div');
+          row.className = 'trace-row';
+          row.innerHTML = `<span class="cite-badge">[${s.idx}]</span><span>${s.file}</span>`;
+          traceList.appendChild(row);
+
+          const card = document.createElement('div');
+          card.className = 'src-card highlight';
+          card.setAttribute('data-src-idx', s.idx);
+          card.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 5px;">
+              <span class="cite-badge">[${s.idx}]</span>
+              <span style="font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-muted);">${s.file}</span>
+            </div>
+            <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--p-ink);">${s.snippet}</p>
+          `;
+          drawerSources.appendChild(card);
+          setTimeout(() => card.classList.remove('highlight'), 650);
+          askThread.scrollTop = askThread.scrollHeight;
+          await sleep(140);
+        }
+
+        await sleep(280);
+        traceWrap.querySelector('.msg-avatar').classList.remove('pulsing');
+        traceList.style.display = 'none';
+
+        // Clickable retrieval summary pill with green pass dot + expandable chevron
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'trace-toggle-btn';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.innerHTML = `
+          <span class="trace-pass-dot" aria-hidden="true"></span>
+          <span>${mock.sources.length} sources retrieved · all claims verified</span>
+          <svg class="trace-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        `;
+        toggleBtn.addEventListener('click', () => {
+          const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!expanded));
+          traceList.style.display = expanded ? 'none' : 'flex';
+        });
+        stageSlot.innerHTML = '';
+        stageSlot.appendChild(toggleBtn);
+
+        // Update scores in drawer
+        populateDrawerFor(mock, false);
+
+        // AI message with fast typewriter + clickable citation pills + subtle footer
+        const aiWrap = document.createElement('div');
+        aiWrap.className = 'msg-ai-wrap';
+        aiWrap.innerHTML = `
+          <div class="msg-avatar"><span class="msg-avatar-dot"></span></div>
+          <div style="flex: 1; min-width: 0;">
+            <div class="msg-ai-card">
+              <p class="msg-ai-label">Career Intelligence</p>
+              <div class="msg-ai-body"></div>
+            </div>
+            <div class="msg-ai-footer">
+              <button type="button" class="msg-action-btn copy-btn">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span class="copy-label">Copy</span>
+              </button>
+              <span style="color: var(--p-rule); font-size: 10px;">·</span>
+              <button type="button" class="msg-action-btn inspect-btn">
+                <span>Inspect sources</span>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+        askThreadInner.appendChild(aiWrap);
+        const bodyEl = aiWrap.querySelector('.msg-ai-body');
+        const footerEl = aiWrap.querySelector('.msg-ai-footer');
+
+        function formatInline(str, interactiveCites) {
+          let html = str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>');
+          if (interactiveCites) {
+            html = html.replace(/\[(\d+)\]/g, '<button type="button" class="cite-badge" data-cite="$1">[$1]</button>');
+          }
+          return html;
+        }
+
+        function renderMarkdown(md, interactiveCites) {
+          const lines = md.split('\n');
+          let out = '';
+          let inList = false;
+          for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line) continue;
+            if (line.startsWith('- ')) {
+              if (!inList) { out += '<ul>'; inList = true; }
+              out += '<li>' + formatInline(line.slice(2), interactiveCites) + '</li>';
+            } else {
+              if (inList) { out += '</ul>'; inList = false; }
+              out += '<p>' + formatInline(line, interactiveCites) + '</p>';
+            }
+          }
+          if (inList) out += '</ul>';
+          return out;
+        }
+
+        // Stream tokens smoothly while rendering formatted bold/bullets live
+        const tokens = mock.text.match(/\S+\s*/g) || [];
+        let built = '';
+        for (let i = 0; i < tokens.length; i++) {
+          built += tokens[i];
+          bodyEl.innerHTML = renderMarkdown(built, false);
+          askThread.scrollTop = askThread.scrollHeight;
+          await sleep(18);
+        }
+
+        // Final render with interactive [n] citation badges
+        bodyEl.innerHTML = renderMarkdown(mock.text, true);
+        bodyEl.querySelectorAll('[data-cite]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            populateDrawerFor(mock, false);
+            highlightSourceCard(btn.getAttribute('data-cite'));
+          });
+        });
+
+        // Wire footer actions & fade footer in
+        const copyBtn = aiWrap.querySelector('.copy-btn');
+        const copyLabel = aiWrap.querySelector('.copy-label');
+        copyBtn.addEventListener('click', async () => {
+          const plain = mock.text
+            .replace(/\*\*(.+?)\*\*/g, '$1')
+            .replace(/`([^`]+)`/g, '$1')
+            .replace(/\s*\[\d+\]/g, '')
+            .replace(/^- /gm, '• ');
+          await copyText(plain);
+          copyLabel.textContent = 'Copied ✓';
+          setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1800);
+        });
+        aiWrap.querySelector('.inspect-btn').addEventListener('click', () => {
+          populateDrawerFor(mock, true);
+          setDrawer(true);
+        });
+        requestAnimationFrame(() => footerEl.classList.add('visible'));
+
+        // Follow-up chips — sequential staggered reveal with soft de-blur
+        const followStrip = document.createElement('div');
+        followStrip.className = 'followup-strip';
+        const fLabel = document.createElement('span');
+        fLabel.className = 'followup-label';
+        fLabel.textContent = 'Follow up';
+        followStrip.appendChild(fLabel);
+
+        const chipRow = document.createElement('div');
+        chipRow.style.cssText = 'display: flex; flex-wrap: wrap; gap: 7px;';
+        const chips = mock.followups.map((fq) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'followup-chip';
+          b.innerHTML = `
+            <span>${fq}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          `;
+          b.addEventListener('click', () => handleAsk(fq));
+          chipRow.appendChild(b);
+          return b;
+        });
+        followStrip.appendChild(chipRow);
+        askThreadInner.appendChild(followStrip);
+        askThread.scrollTop = askThread.scrollHeight;
+
+        await sleep(90);
+        fLabel.classList.add('in');
+        for (let i = 0; i < chips.length; i++) {
+          await sleep(95);
+          chips[i].classList.add('in');
+          askThread.scrollTop = askThread.scrollHeight;
+        }
+
+        isBusy = false;
+        chatSendBtn.disabled = !chatInput.value.trim();
+        chatInput.focus();
+      }
+
+      resetChatBtn.addEventListener('click', () => {
+        if (isBusy) return;
+        chatHasStarted = false;
+        askStage.classList.remove('chat');
+        askThreadInner.innerHTML = '';
+        setDrawer(false);
+        hasAutoOpened = false;
+        document.getElementById('gateBadge').style.display = 'none';
+        document.getElementById('evidenceScores').textContent = 'Ask a question to inspect retrieval scores.';
+        document.getElementById('answerScores').textContent = 'Groundedness and completeness appear after generation.';
+        document.getElementById('drawerSources').textContent = 'Cited passages will appear here.';
+      });
+
+      // ── 5. Prototype Controls Wiring ──────────────────────────────────────
+      const protoToggle = document.getElementById('protoToggle');
+      const protoPanel = document.getElementById('protoPanel');
+      const constOpacityInput = document.getElementById('constOpacity');
+      const constOpacityVal = document.getElementById('constOpacityVal');
+
+      protoToggle.addEventListener('click', () => protoPanel.classList.toggle('open'));
+
+      constOpacityInput.addEventListener('input', () => {
+        const v = Number(constOpacityInput.value);
+        constOpacity = v / 100;
+        constOpacityVal.textContent = v + '%';
+        if (reduceMotion) drawConstellation();
+      });
+
+      document.getElementById('replayAnimBtn').addEventListener('click', () => {
+        if (currentView !== 'overview') goToView('overview');
+        setTimeout(triggerEntrance, 180);
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMode = btn.getAttribute('data-set-mode');
+          root.setAttribute('data-mode', currentMode);
+          deck.scrollTop = currentView === 'ask' && currentMode === 'scroll' ? panelAsk.offsetTop : 0;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            const active = b === btn;
+            b.style.background = active ? '#f4f4f2' : 'transparent';
+            b.style.color = active ? '#121211' : '#f4f4f2';
+            b.style.borderColor = active ? '#f4f4f2' : 'rgba(255,255,255,0.22)';
+          });
+        });
+      });
+
+      document.querySelectorAll('.ans-style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          root.setAttribute('data-answer-style', btn.getAttribute('data-set-ans'));
+          document.querySelectorAll('.ans-style-btn').forEach(b => {
+            const active = b === btn;
+            b.style.background = active ? '#f4f4f2' : 'transparent';
+            b.style.color = active ? '#121211' : '#f4f4f2';
+            b.style.borderColor = active ? '#f4f4f2' : 'rgba(255,255,255,0.22)';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

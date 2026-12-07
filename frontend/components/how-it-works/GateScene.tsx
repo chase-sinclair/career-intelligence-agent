@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import SceneFrame, { SceneLabel, ScenePanel, INK, ACCENT, MONO, EASE } from './SceneFrame'
+import SceneFrame, { SceneLabel, ScenePanel, INK, ACCENT, GREEN, GREEN_TEXT, MONO, EASE } from './SceneFrame'
 
 /**
  * Stage 03 — Evidence Gate.
@@ -47,10 +47,10 @@ export default function GateScene({ active = false }: { active?: boolean }) {
 
       {/* the gate */}
       <motion.g {...pop(0.45)}>
-        <rect x={200} y={56} width={128} height={70} rx={12} fill={ACCENT(0.08)} stroke={ACCENT(0.45)} strokeWidth={1.2} />
+        <rect x={200} y={56} width={128} height={70} rx={12} fill={GREEN(0.08)} stroke={GREEN(0.45)} strokeWidth={1.2} />
         <path
           d="M264 70 l18 7 v12 c0 11 -8 19 -18 23 c-10 -4 -18 -12 -18 -23 v-12 z"
-          fill={ACCENT(0.16)} stroke={ACCENT(0.6)} strokeWidth={1.2}
+          fill={GREEN(0.16)} stroke={GREEN(0.6)} strokeWidth={1.2}
         />
         <text x={264} y={138} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 11 }} fill={INK(0.72)}>
           evidence gate
@@ -60,11 +60,11 @@ export default function GateScene({ active = false }: { active?: boolean }) {
       {/* ── sufficient branch ─────────────────────────────────────────────── */}
       <motion.path
         d="M332 78 C368 78, 368 56, 398 56"
-        stroke={ACCENT(0.6)} strokeWidth={1.6} fill="none" {...draw(0.9)}
+        stroke={GREEN(0.6)} strokeWidth={1.6} fill="none" {...draw(0.9)}
       />
       <motion.g {...pop(1.25)}>
-        <rect x={402} y={38} width={210} height={38} rx={9} fill={ACCENT(0.1)} stroke={ACCENT(0.45)} strokeWidth={1} />
-        <text x={416} y={62} style={{ fontFamily: MONO, fontSize: 11 }} fill={ACCENT(1)}>
+        <rect x={402} y={38} width={210} height={38} rx={9} fill={GREEN(0.11)} stroke={GREEN(0.45)} strokeWidth={1} />
+        <text x={416} y={62} style={{ fontFamily: MONO, fontSize: 11 }} fill={GREEN_TEXT}>
           sufficient → generate answer
         </text>
       </motion.g>

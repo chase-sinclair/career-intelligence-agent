@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import SceneFrame, { SceneLabel, INK, ACCENT, MONO, EASE } from './SceneFrame'
+import SceneFrame, { SceneLabel, INK, ACCENT, GREEN, MONO, EASE } from './SceneFrame'
 
 /**
  * Chapter 4 — Answer Quality: two checkpoints, not a dashboard.
@@ -55,7 +55,7 @@ export default function QualityScene({ active = false }: { active?: boolean }) {
           <rect x={34} y={48 + i * 34} width={360} height={28} rx={7} fill={ACCENT(0.1)} stroke={ACCENT(0.34)} strokeWidth={1} />
           <path
             d={`M50 ${62 + i * 34} l4 4 l8 -9`}
-            stroke={ACCENT(0.9)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
+            stroke={GREEN(0.9)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
           />
           <text x={72} y={66 + i * 34} style={{ fontFamily: MONO, fontSize: 11.5 }} fill={ACCENT(1)}>
             {c.label}
@@ -90,7 +90,7 @@ export default function QualityScene({ active = false }: { active?: boolean }) {
         transition={{ duration: 0.4, ease: EASE, delay: at(0.95) }}
         style={{ transformOrigin: '310px 148px' }}
       >
-        <rect x={228} y={134} width={164} height={26} rx={13} fill="var(--panel-2)" stroke={INK(0.14)} strokeWidth={1} />
+        <rect x={228} y={134} width={164} height={26} rx={13} fill="var(--surface-solid)" stroke={INK(0.14)} strokeWidth={1} />
         <text x={310} y={151} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 10.5 }} fill={INK(0.66)}>
           answer written
         </text>
@@ -117,7 +117,7 @@ export default function QualityScene({ active = false }: { active?: boolean }) {
           ) : (
             <path
               d={`M50 ${220 + i * 34} l4 4 l8 -9`}
-              stroke={ACCENT(0.9)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
+              stroke={GREEN(0.9)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
             />
           )}
           <text x={72} y={224 + i * 34} style={{ fontFamily: MONO, fontSize: 11.5 }} fill={ACCENT(1)}>

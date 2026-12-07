@@ -64,7 +64,7 @@ const EXTRA_CSS = `
   margin-bottom: 7px;
 }
 .radar .layer .lh b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 400;
   line-height: 1;
@@ -76,7 +76,7 @@ const EXTRA_CSS = `
 .radar .layer .lh em {
   font-style: normal;
   margin-left: auto;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.12em;
@@ -119,7 +119,7 @@ export default function CareerRadarPage() {
   ])
 
   return (
-    <CaseStudyShell subtitle="Career Radar · Labor Market Intelligence" pageClass="radar" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="radar" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Full-Stack AI</Eyebrow>

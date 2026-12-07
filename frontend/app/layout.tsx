@@ -1,35 +1,36 @@
 import type { Metadata } from 'next'
-import { Instrument_Serif } from 'next/font/google'
+import { Inter } from 'next/font/google'
+import { GeistMono } from 'geist/font/mono'
 import './globals.css'
-import ConditionalSidebar from '@/components/ConditionalSidebar'
+import TopPillNav from '@/components/TopPillNav'
 
-const instrumentSerif = Instrument_Serif({
+// Inter is the fallback under General Sans (see --font-sans in globals.css).
+const inter = Inter({
   subsets: ['latin'],
-  style: 'italic',
-  weight: '400',
-  variable: '--font-instrument-serif',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'Career Architect AI',
+  title: 'Chase Sinclair · Career Intelligence',
   description: 'AI-powered career intelligence for recruiters',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={instrumentSerif.variable}>
+    <html lang="en" className={`${inter.variable} ${GeistMono.variable}`}>
       <head>
+        {/* General Sans, served by Fontshare until the .woff2 files are
+            self-hosted under public/fonts/ via next/font/local. */}
+        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="font-body selection:bg-primary-container selection:text-on-primary-container">
-        <ConditionalSidebar />
+      <body className="font-body">
+        <TopPillNav />
         {children}
       </body>
     </html>

@@ -102,7 +102,7 @@ export const KB_PROBLEM_CSS = `
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.5;
   letter-spacing: 0.08em;

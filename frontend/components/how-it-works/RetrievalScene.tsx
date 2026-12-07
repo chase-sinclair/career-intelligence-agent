@@ -157,12 +157,12 @@ export default function RetrievalScene({ active = false }: { active?: boolean })
 
       <style jsx>{`
         .hiw-scene :global(.hiw-panel) {
-          fill: var(--panel-2);
+          fill: var(--surface-solid);
           stroke: rgba(var(--ink-rgb), 0.10);
           stroke-width: 1;
         }
         .hiw-scene :global(.hiw-label) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           letter-spacing: 0.12em;
           fill: rgba(var(--ink-rgb), 0.62);
@@ -174,7 +174,7 @@ export default function RetrievalScene({ active = false }: { active?: boolean })
           transition: fill 320ms ease, stroke 320ms ease;
         }
         .hiw-scene :global(.hiw-chunk text) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           fill: rgba(var(--ink-rgb), 0.62);
           transition: fill 320ms ease;
@@ -207,7 +207,7 @@ export default function RetrievalScene({ active = false }: { active?: boolean })
           opacity: 0;
         }
         .hiw-scene :global(.hiw-select) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           fill: rgba(var(--ink-rgb), 0.60);
         }
@@ -223,18 +223,18 @@ export default function RetrievalScene({ active = false }: { active?: boolean })
           stroke-width: 1;
         }
         .hiw-scene :global(.hiw-rank) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           font-weight: 500;
           fill: var(--accent);
         }
         .hiw-scene :global(.hiw-more) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 10px;
           fill: rgba(var(--ink-rgb), 0.60);
         }
         .hiw-scene :global(.hiw-status) {
-          font-family: 'JetBrains Mono', monospace;
+          font-family: var(--font-mono);
           font-size: 11px;
           fill: rgba(var(--ink-rgb), 0.62);
         }

@@ -320,7 +320,7 @@ export const KB_WALKTHROUGH_CSS = `
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1;
   letter-spacing: 0.11em;
