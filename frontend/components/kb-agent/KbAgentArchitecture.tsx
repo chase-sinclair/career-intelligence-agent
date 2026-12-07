@@ -550,7 +550,7 @@ export const KB_ARCH_CSS = `
   gap: 7px;
   padding: 7px 11px;
   border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
   line-height: 1.2;
@@ -585,7 +585,7 @@ export const KB_ARCH_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   font-weight: 500;
   line-height: 1.25;
@@ -613,7 +613,7 @@ export const KB_ARCH_CSS = `
 .kb-agent .kar-map p { margin-top: 5px; font-size: 13.5px; line-height: 1.45; color: rgba(var(--ink-rgb), 0.68); text-wrap: pretty; }
 .kb-agent .kar-map code,
 .kb-agent .kar-handoff code,
-.kb-agent .kar-citation { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.kb-agent .kar-citation { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .kb-agent .kar-map p code { font-size: 11.5px; color: rgba(var(--ink-rgb), 0.78); }
 .kb-agent .kar-map small { display: block; margin-top: 5px; font-size: 11.5px; line-height: 1.35; color: rgba(var(--ink-rgb), 0.6); }
 
@@ -700,7 +700,7 @@ export const KB_ARCH_CSS = `
   display: grid;
   gap: 4px;
   text-align: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   line-height: 1.3;
   color: var(--accent);
@@ -779,7 +779,7 @@ export const KB_ARCH_CSS = `
   margin-top: 10px;
   padding-top: 7px;
   border-top: 0.5px solid rgba(var(--ink-rgb), 0.14);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.4;
   color: var(--kar-amber-ink);

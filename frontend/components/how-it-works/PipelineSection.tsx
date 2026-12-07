@@ -140,7 +140,7 @@ export default function PipelineSection({ steps }: { steps: readonly PipelineSte
                   aria-label={`Show stage ${step.index}, ${step.title}`}
                   className="absolute left-0 top-1 w-8 h-8 rounded-full flex items-center justify-center transition-colors duration-300 cursor-pointer"
                   style={{
-                    background: isActive ? ACCENT(0.14) : 'var(--panel-2)',
+                    background: isActive ? ACCENT(0.14) : 'var(--surface)',
                     border: `1px solid ${isActive ? ACCENT(0.55) : INK(0.12)}`,
                   }}
                 >
@@ -223,7 +223,7 @@ export default function PipelineSection({ steps }: { steps: readonly PipelineSte
       <div className="hidden lg:block sticky top-28">
         <div
           className="rounded-2xl p-5"
-          style={{ background: 'var(--panel)', border: `1px solid ${INK(0.1)}` }}
+          style={{ background: 'var(--surface)', border: '1px solid var(--rule-soft)' }}
         >
           <p className="text-[10px] mb-3" style={{ fontFamily: MONO, letterSpacing: '0.14em', color: INK(0.6) }}>
             STAGE {steps[activeStep]?.index} · {steps[activeStep]?.title.toUpperCase()}

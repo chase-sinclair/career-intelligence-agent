@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import SceneFrame, { SceneLabel, ScenePanel, INK, ACCENT, MONO, EASE } from './SceneFrame'
+import SceneFrame, { SceneLabel, ScenePanel, INK, ACCENT, GREEN, MONO, EASE } from './SceneFrame'
 
 /**
  * Stage 05 — Answer Evaluation.
@@ -52,9 +52,9 @@ export default function EvaluationScene({ active = false }: { active?: boolean }
         transition={{ duration: 0.45, ease: EASE, delay: reduce ? 0 : 0.45 }}
         style={{ transformOrigin: '258px 96px' }}
       >
-        <rect x={218} y={62} width={80} height={68} rx={10} fill={ACCENT(0.08)} stroke={ACCENT(0.45)} strokeWidth={1.2} />
-        <rect x={238} y={74} width={40} height={44} rx={5} fill={ACCENT(0.14)} stroke={ACCENT(0.5)} strokeWidth={1} />
-        <path d="M246 92 l6 6 l12 -14" stroke={ACCENT(1)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={218} y={62} width={80} height={68} rx={10} fill={GREEN(0.08)} stroke={GREEN(0.45)} strokeWidth={1.2} />
+        <rect x={238} y={74} width={40} height={44} rx={5} fill={GREEN(0.14)} stroke={GREEN(0.5)} strokeWidth={1} />
+        <path d="M246 92 l6 6 l12 -14" stroke={GREEN(1)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <text x={258} y={146} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 11 }} fill={INK(0.72)}>
           judge
         </text>
@@ -84,7 +84,7 @@ export default function EvaluationScene({ active = false }: { active?: boolean }
           ) : (
             <path
               d={`M578 ${64 + i * 62} l5 5 l10 -11`}
-              stroke={ACCENT(0.8)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
+              stroke={GREEN(0.9)} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"
             />
           )}
         </motion.g>

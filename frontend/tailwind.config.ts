@@ -61,12 +61,15 @@ const config: Config = {
         'on-background': 'var(--ink)',
         'surface-variant': 'rgba(var(--ink-rgb), 0.06)',
       },
+      // Warm Paper type: General Sans for display/UI/body, Geist Mono for
+      // metadata. The stacks live in globals.css (--font-sans / --font-mono);
+      // headline/body/label are kept as aliases so existing classes resolve.
       fontFamily: {
-        serif: ['var(--font-instrument-serif)', '"Instrument Serif"', 'serif'],
-        headline: ['Inter', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
-        label: ['Space Grotesk', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['var(--font-sans)'],
+        headline: ['var(--font-sans)'],
+        body: ['var(--font-sans)'],
+        label: ['var(--font-sans)'],
+        mono: ['var(--font-mono)'],
       },
       borderRadius: {
         DEFAULT: '0.125rem',

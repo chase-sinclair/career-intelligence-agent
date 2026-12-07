@@ -296,7 +296,7 @@ export const KB_HERO_CSS = `
   align-items: center;
   gap: 9px;
   white-space: nowrap;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
   letter-spacing: 0.11em;
@@ -373,7 +373,7 @@ export const KB_HERO_CSS = `
 }
 .kb-agent .kb-prev-hd em {
   font-style: normal;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8px;
   line-height: 1;
   letter-spacing: 0.14em;
@@ -385,7 +385,7 @@ export const KB_HERO_CSS = `
 }
 .kb-agent .kb-count {
   margin-left: auto;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.12em;
@@ -397,7 +397,7 @@ export const KB_HERO_CSS = `
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -417,7 +417,7 @@ export const KB_HERO_CSS = `
 
 .kb-agent .kb-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 13px 16px 0; }
 .kb-agent .kb-tab {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   line-height: 1.2;
@@ -486,7 +486,7 @@ export const KB_HERO_CSS = `
   margin-bottom: 11px;
   padding: 6px 9px;
   border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1;
   letter-spacing: 0.13em;
@@ -511,7 +511,7 @@ export const KB_HERO_CSS = `
 }
 .kb-agent .kb-cmd code {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   line-height: 1.6;
   color: var(--accent);
@@ -541,7 +541,7 @@ export const KB_HERO_CSS = `
 
 .kb-agent .kb-disc {
   padding: 0 16px 14px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1.5;
   letter-spacing: 0.11em;

@@ -44,7 +44,7 @@ const EXTRA_CSS = `
 }
 .ossrisk .hop .hh { display: flex; align-items: baseline; gap: 9px; margin-bottom: 6px; }
 .ossrisk .hop .hh b {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -55,7 +55,7 @@ const EXTRA_CSS = `
 .ossrisk .hop .hh em {
   font-style: normal;
   margin-left: auto;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.4;
   letter-spacing: 0.11em;
@@ -85,7 +85,7 @@ const EXTRA_CSS = `
   margin-bottom: 5px;
 }
 .ossrisk .sig .snm {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -93,7 +93,7 @@ const EXTRA_CSS = `
   color: rgba(var(--ink-rgb), 0.78);
 }
 .ossrisk .sig .sfrom {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 8.5px;
   line-height: 1.4;
   letter-spacing: 0.1em;
@@ -120,7 +120,7 @@ const EXTRA_CSS = `
   margin-top: 14px;
   padding-top: 12px;
   border-top: 0.5px solid rgba(var(--ink-rgb), 0.09);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1.6;
   letter-spacing: 0.08em;
@@ -147,7 +147,7 @@ export default function OssRiskPage() {
   useTimeline(sigGo, SIGNALS.map((_, i) => ({ at: 220 + i * 130, run: () => setSigShown(i + 1) })))
 
   return (
-    <CaseStudyShell subtitle="OSS Dependency Risk Agent" pageClass="ossrisk" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="ossrisk" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Multi-Agent</Eyebrow>

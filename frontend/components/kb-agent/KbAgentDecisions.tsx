@@ -540,7 +540,7 @@ export const KB_DECISIONS_CSS = `
 .kb-agent .kde-tab[aria-selected="true"] { color: var(--ink); background: var(--panel-solid); }
 .kb-agent .kde-tab[aria-selected="true"]::after { transform: scaleX(1); }
 .kb-agent .kde-tab-num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.08em;
   color: rgba(var(--ink-rgb), 0.5);
@@ -617,7 +617,7 @@ export const KB_DECISIONS_CSS = `
   left: 0; top: 4px;
   width: 17px; height: 17px;
   border-radius: 999px;
-  font: 500 10px/17px 'JetBrains Mono', monospace;
+  font: 500 10px/17px var(--font-mono);
   text-align: center;
   color: rgba(var(--ink-rgb), 0.62);
   background: rgba(var(--ink-rgb), 0.06);
@@ -656,7 +656,7 @@ export const KB_DECISIONS_CSS = `
 .kb-agent .kde-row dd {
   flex: none;
   margin: 0;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
   color: rgba(var(--ink-rgb), 0.86);
@@ -694,7 +694,7 @@ export const KB_DECISIONS_CSS = `
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 22px;
   line-height: 1.15;
   letter-spacing: -0.02em;
@@ -705,7 +705,7 @@ export const KB_DECISIONS_CSS = `
 .kb-agent .kde-inline { display: flex; align-items: baseline; gap: 8px; margin-top: 9px; }
 .kb-agent .kde-figure-sm {
   flex: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -721,14 +721,14 @@ export const KB_DECISIONS_CSS = `
 .kb-agent .kde-art-cap { font-size: 13px; line-height: 1.45; color: rgba(var(--ink-rgb), 0.7); text-wrap: pretty; }
 .kb-agent .kde-art-tech {
   margin-top: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.02em;
   color: rgba(var(--ink-rgb), 0.52);
 }
 .kb-agent .kde-error {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   padding: 3px 7px;
   margin: 0;
@@ -781,7 +781,7 @@ export const KB_DECISIONS_CSS = `
   padding: 2px 0;
 }
 .kb-agent .kde-count-row dt {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -803,7 +803,7 @@ export const KB_DECISIONS_CSS = `
 .kb-agent .kde-strip-labels {
   display: flex;
   margin-top: 4px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.02em;
   color: rgba(var(--ink-rgb), 0.55);
@@ -888,7 +888,7 @@ export const KB_DECISIONS_CSS = `
 }
 .kb-agent .kde-dots > span.is-on { width: 20px; background: var(--accent); }
 .kb-agent .kde-count {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;

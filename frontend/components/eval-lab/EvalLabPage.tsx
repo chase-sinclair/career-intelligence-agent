@@ -53,7 +53,7 @@ const EXTRA_CSS = `
 .evallab .qcard:not(.d0):not(.gone) > * { visibility: hidden; }
 .evallab .qcard:not(.d0) { pointer-events: none; }
 .evallab .qtag {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9.5px;
   line-height: 1.3;
   letter-spacing: 0.12em;
@@ -81,7 +81,7 @@ const EXTRA_CSS = `
 .evallab .qvs span:last-child { border-color: rgba(var(--accent-rgb), 0.3); background: rgba(var(--accent-rgb), 0.06); }
 .evallab .qvs i {
   font-style: normal;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -128,7 +128,7 @@ const EXTRA_CSS = `
   text-align: left;
 }
 .evallab .qdot .num {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.08em;
   color: rgba(var(--ink-rgb), 0.38);
@@ -200,7 +200,7 @@ const EXTRA_CSS = `
 .evallab .xp.top .xp-num { color: var(--accent); }
 .evallab .xp-tag {
   display: block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.15em;
@@ -321,7 +321,7 @@ const EXTRA_CSS = `
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
   color: var(--accent-ink);
@@ -330,7 +330,7 @@ const EXTRA_CSS = `
 .evallab .vc-name { flex: 1; min-width: 0; font-size: 0.9688rem; line-height: 1.3; font-weight: 500; color: var(--ink); }
 .evallab .vc-score {
   flex: none;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
   color: var(--vc);
@@ -420,7 +420,7 @@ const EXTRA_CSS = `
 }
 .evallab .bars .lab + div .bgroup { margin-top: 0; }
 .evallab .brow .rd {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1;
   text-align: right;
@@ -452,7 +452,7 @@ const EXTRA_CSS = `
 .evallab .cs-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 .evallab .note {
   margin-top: 14px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1.6;
   letter-spacing: 0.08em;
@@ -484,7 +484,7 @@ const EXTRA_CSS = `
   margin: 10px 0 12px;
   padding: 9px 11px;
   border-radius: 7px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink);
@@ -769,7 +769,7 @@ export default function EvalLabPage() {
   }
 
   return (
-    <CaseStudyShell subtitle="AI Evaluation Lab · Three controlled experiments" pageClass="evallab" extraCss={EXTRA_CSS}>
+    <CaseStudyShell pageClass="evallab" extraCss={EXTRA_CSS}>
       {/* ── 1 Hero ──────────────────────────────────────────────────── */}
       <header>
         <Eyebrow>Evaluation Research</Eyebrow>

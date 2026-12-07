@@ -11,5 +11,5 @@ export default function ProjectSlugPage() {
     router.replace(`/projects?open=${params.slug}`)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div style={{ position: 'fixed', inset: 0, background: '#121315' }} />
+  return <div style={{ position: 'fixed', inset: 0, background: 'var(--paper)' }} />
 }

@@ -45,7 +45,6 @@ const KB_CLOSING = {
 export default function KbAgentPage() {
   return (
     <CaseStudyShell
-      subtitle="KB Agent · Proposal Intelligence"
       pageClass="kb-agent"
       extraCss={KB_HERO_CSS + KB_PROBLEM_CSS + KB_BUILD_CSS + KB_WALKTHROUGH_CSS + KB_ARCH_CSS + KB_DECISIONS_CSS + KB_REFLECTION_CSS + PROJECT_CLOSING_CSS}
     >

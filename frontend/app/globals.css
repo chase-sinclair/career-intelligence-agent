@@ -2,48 +2,104 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Warm Paper Editorial ─────────────────────────────────────────────────────
+   Source of truth: docs/redesign-handoff/DESIGN_SYSTEM.md. The first block is
+   the new vocabulary; the second keeps the legacy names every un-redesigned
+   page still reads (case studies, hidden routes), mapped onto the same palette
+   so those pages stay legible without being rewritten. */
 :root {
   /* Grounds */
-  --bg:            #DDE2E5;
-  --bg-rgb:        221, 226, 229;
-  --panel:         rgba(251, 253, 253, 0.91);  /* card/section background */
-  --panel-2:       rgba(251, 253, 253, 0.60);  /* nested panel, inset */
-  --panel-3:       rgba(251, 253, 253, 0.35);  /* faintest wash: featured bands */
-  --panel-solid:   #FBFDFD;                    /* opaque: SVG node fills, tooltips */
+  --paper:          #f4f4f2;
+  --paper-rgb:      244, 244, 242;
+  --surface:        rgba(255, 255, 255, 0.72);
+  --surface-solid:  #ffffff;
 
   /* Ink */
-  --ink:           #13171A;
-  --ink-rgb:       19, 23, 26;
+  --muted:          #6d6c66;
+  --lede:           #8a8983;
+  --rule:           #d6d5cf;
+  --rule-soft:      #e2e1dc;
 
-  /* Accent */
-  --accent:        #0A6059;
-  --accent-rgb:    10, 96, 89;
-  --accent-ink:    #F4FBFA;                    /* text ON an accent fill */
-  --accent-ink-rgb: 244, 251, 250;
+  /* Navigation pills */
+  --pill:           rgba(228, 228, 224, 0.62);
+  --pill-hover:     rgba(214, 214, 209, 0.80);
+  --pill-active:    rgba(18, 18, 17, 0.90);
 
-  /* Data-viz — career trajectory */
-  --viz-bah:        #5B4BA8;
-  --viz-bah-rgb:    91, 75, 168;
-  --viz-intern:     #2563A8;
-  --viz-intern-rgb: 37, 99, 168;
+  /* Semantic green */
+  --status-green:        #3f8a52;
+  --status-green-rgb:    63, 138, 82;
+  --status-green-text:   #276738;
+  --status-green-bg:     rgba(63, 138, 82, 0.12);
+  --status-green-border: rgba(63, 138, 82, 0.28);
 
-  /* Data-viz — skills constellation categories */
-  --sk-ai:         #0E7A72;
-  --sk-data:       #B4551F;
-  --sk-viz:        #1F5FA8;
-  --sk-lead:       rgba(19, 23, 26, 0.45);
-  --sk-platform:   #6B4A9E;
-  --sk-auto:       #A33A6B;
+  /* Layout + motion */
+  --gutter:         clamp(20px, 2.4vw, 32px);
+  --ease-out:       cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-micro:     cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* ── Legacy aliases (do not remove while any page still reads them) ───── */
+  --bg:             var(--paper);
+  --bg-rgb:         var(--paper-rgb);
+  --panel:          rgba(255, 255, 255, 0.72);
+  --panel-2:        rgba(255, 255, 255, 0.56);
+  --panel-3:        rgba(255, 255, 255, 0.36);
+  --panel-solid:    #ffffff;
+
+  --ink:            #121211;
+  --ink-rgb:        18, 18, 17;
+
+  /* Monochrome emphasis. --accent is dark, so text on an accent fill stays
+     var(--accent-ink), exactly as before. */
+  --accent:         #121211;
+  --accent-rgb:     18, 18, 17;
+  --accent-ink:     #f4f4f2;
+  --accent-ink-rgb: 244, 244, 242;
+
+  /* Data-viz: career trajectory */
+  --viz-intern:     #2f5d8c;
+  --viz-intern-rgb: 47, 93, 140;
+  --viz-bah:        #5a4b8a;
+  --viz-bah-rgb:    90, 75, 138;
+  --viz-next:       #3f8a52;
+
+  /* Data-viz: skills constellation clusters */
+  --sk-ai:          #2c6e49;
+  --sk-data:        #a85527;
+  --sk-viz:         #2f5d8c;
+  --sk-lead:        #6d6c66;
+  --sk-platform:    #5a4b8a;
+  --sk-auto:        #9a3f63;
+
+  /* Type stacks. --font-general-sans is a plain family name until the .woff2
+     files are self-hosted; --font-inter and --font-geist-mono come from
+     next/font in app/layout.tsx. */
+  --font-sans: "General Sans", var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+html {
+  background-color: var(--paper);
 }
 
 body {
-  background-color: var(--bg);
+  background-color: var(--paper);
   color: var(--ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(var(--ink-rgb), 0.9);
+  color: var(--paper);
+}
+
+/* Only the hidden internal routes still render Material Symbols; they load the
+   font themselves (components/MaterialSymbols.tsx). */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -55,4 +111,167 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: rgba(var(--ink-rgb), 0.22);
   border-radius: 10px;
+}
+
+/* ── Top pill navigation ─────────────────────────────────────────────────── */
+.st-header {
+  position: fixed;
+  top: 16px;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+  pointer-events: none;
+}
+/* Paper fade behind the pills, so scrolled content dissolves beneath them. */
+.st-header::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  background: linear-gradient(var(--paper) 30%, rgba(var(--paper-rgb), 0));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+.st-nav,
+.st-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+.st-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 99px;
+  border: none;
+  background: var(--pill);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 220ms var(--ease-micro),
+    color 220ms var(--ease-micro),
+    padding 240ms var(--ease-micro),
+    /* --st-delay staggers only the entrance, never the hover response */
+    opacity 550ms var(--ease-micro) var(--st-delay, 0ms),
+    transform 550ms var(--ease-micro) var(--st-delay, 0ms);
+}
+.st-pill:hover {
+  background: var(--pill-hover);
+  padding: 0 21px;
+}
+.st-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.st-pill[aria-current="page"] {
+  background: var(--pill-active);
+  color: var(--paper);
+}
+.st-pill[aria-current="page"]:hover {
+  background: var(--ink);
+}
+.st-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-green);
+  box-shadow: 0 0 0 3px rgba(var(--status-green-rgb), 0.18);
+  flex-shrink: 0;
+  animation: st-status-pulse 2.6s ease-in-out infinite;
+}
+@keyframes st-status-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(var(--status-green-rgb), 0.22); }
+  50%      { box-shadow: 0 0 0 6px rgba(var(--status-green-rgb), 0.06); }
+}
+
+/* One-shot staggered settle on first paint. The header lives in the root
+   layout, so it plays once per full load, never on client navigation. */
+.st-hr {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.st-entered .st-hr {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .st-work { display: none; }
+  .st-pill { height: 36px; padding: 0 13px; font-size: 13px; }
+  .st-pill:hover { padding: 0 15px; }
+}
+
+/* ── Shared CTA pills ────────────────────────────────────────────────────── */
+.cta-dark-pill,
+.cta-ghost-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 220ms var(--ease-micro),
+    border-color 220ms var(--ease-micro),
+    color 220ms var(--ease-micro),
+    transform 200ms var(--ease-micro);
+}
+.cta-dark-pill {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+.cta-dark-pill:hover {
+  background: #000;
+  transform: translateY(-1px);
+}
+.cta-ghost-pill {
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+.cta-ghost-pill:hover {
+  background: var(--surface-solid);
+  border-color: var(--ink);
+}
+.cta-dark-pill:focus-visible,
+.cta-ghost-pill:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-hr { transition: none; }
+  .st-dot { animation: none; }
 }

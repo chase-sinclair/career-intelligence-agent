@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import TopNav from '@/components/TopNav'
 import {
   applyJobSourcePack,
   getJobSources,
@@ -398,8 +397,7 @@ export default function TopFitJobsPage() {
   if (loading) {
     return (
       <>
-        <TopNav subtitle="Top Fit Jobs" />
-        <main className="pl-5 h-screen overflow-y-auto custom-scrollbar">
+        <main className="h-screen overflow-y-auto custom-scrollbar">
           <div className="p-10 flex items-center gap-2 text-on-surface-variant font-mono text-sm">
             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
             Loading ranked opportunities...
@@ -411,9 +409,8 @@ export default function TopFitJobsPage() {
 
   return (
     <>
-      <TopNav subtitle="Top Fit Jobs" />
 
-      <main className="ml-64 h-screen overflow-y-auto custom-scrollbar">
+      <main className="h-screen overflow-y-auto custom-scrollbar">
         <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.12),transparent_30%),radial-gradient(circle_at_top_right,rgba(68,226,205,0.07),transparent_22%),linear-gradient(180deg,#121315_0%,#141518_100%)] px-8 pb-16 pt-24">
           <div className="mx-auto max-w-6xl space-y-8">
             <section className="relative overflow-hidden rounded-[30px] border border-white/5 bg-surface-container-low p-8 shadow-[0_24px_80px_rgba(0,0,0,0.28)] lg:p-10">

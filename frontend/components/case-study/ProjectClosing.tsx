@@ -218,7 +218,7 @@ export const PROJECT_CLOSING_CSS = `
 .case-study .pc-ask {
   display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
   padding: 8px 14px; border-radius: 9px; cursor: pointer;
-  font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
   letter-spacing: 0.1em; text-transform: uppercase;
   background: var(--accent); color: var(--accent-ink); border: 0.5px solid var(--accent);
   transition: opacity 0.18s, background 0.18s;

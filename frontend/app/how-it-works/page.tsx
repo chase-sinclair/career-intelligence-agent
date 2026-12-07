@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import TopNav from '@/components/TopNav'
 import { useInView } from '@/hooks/useInView'
 import { Eyebrow, Heading2, Divider } from '@/components/shared/typography'
 import PipelineSection from '@/components/how-it-works/PipelineSection'
@@ -190,6 +189,21 @@ const STACK = [
 // standalone project pages can inherit the same system. Imported at the top of
 // this file; rendered output is unchanged.
 
+// ── Theme ──────────────────────────────────────────────────────────────────────
+// Theme-only Warm Paper pass (redesign Phase 5). Copy, structure and animation
+// are unchanged by design; the content redesign is a separate pass. Every rule
+// is scoped under .hiw-page so nothing reaches another route.
+
+const HIW_CSS = `
+.hiw-page .hiw-inner { padding-top: 112px; }
+.hiw-page h1,
+.hiw-page h2 { font-weight: 500; letter-spacing: -0.045em; }
+.hiw-page h3 { font-weight: 500; }
+@media (max-width: 560px) {
+  .hiw-page .hiw-inner { padding-top: 126px; }
+}
+`
+
 // ── Page ───────────────────────────────────────────────────────────────────────
 
 export default function HowItWorksPage() {
@@ -204,10 +218,10 @@ export default function HowItWorksPage() {
 
   return (
     <>
-      <TopNav subtitle="How It Works" />
 
-      <main className="pl-5">
-        <div className="px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]">
+      <style dangerouslySetInnerHTML={{ __html: HIW_CSS }} />
+      <main className="hiw-page">
+        <div className="hiw-inner px-6 md:px-10 pb-24 mx-auto w-full max-w-[1280px]">
 
           {/* ── §1 Under the hood ───────────────────────────────────────── */}
           <div ref={heroRef}>
@@ -321,8 +335,8 @@ export default function HowItWorksPage() {
                     key={label}
                     className={`rounded-xl p-4 transition-all duration-500 ease-out ${kbIn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                     style={{
-                      background: 'var(--panel-2)',
-                      border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--rule-soft)',
                       transitionDelay: kbIn ? `${i * 80}ms` : '0ms',
                     }}
                   >
@@ -346,8 +360,8 @@ export default function HowItWorksPage() {
               <div
                 className={`rounded-xl px-5 py-3 transition-all duration-600 ease-out ${kbIn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}`}
                 style={{
-                  background: 'var(--panel-2)',
-                  border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--rule-soft)',
                   transitionDelay: kbIn ? '320ms' : '0ms',
                 }}
               >
@@ -459,8 +473,8 @@ export default function HowItWorksPage() {
                     key={label}
                     className={`rounded-xl px-4 py-3 transition-all duration-500 ease-out ${metricsIn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                     style={{
-                      background: 'var(--panel-2)',
-                      border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--rule-soft)',
                       transitionDelay: metricsIn ? `${i * 100}ms` : '0ms',
                     }}
                   >
@@ -483,8 +497,8 @@ export default function HowItWorksPage() {
                                 color: 'var(--accent)',
                               }
                             : {
-                                background: 'var(--panel-2)',
-                                border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                                background: 'var(--paper)',
+                                border: '1px solid var(--rule-soft)',
                                 color: 'rgba(var(--ink-rgb),0.60)',
                               }
                         }
@@ -497,8 +511,8 @@ export default function HowItWorksPage() {
                       <span
                         className="font-mono text-[8px] px-2 py-0.5 rounded"
                         style={{
-                          background: 'var(--panel-2)',
-                          border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                          background: 'var(--paper)',
+                          border: '1px solid var(--rule-soft)',
                           color: 'rgba(var(--ink-rgb),0.60)',
                         }}
                       >
@@ -559,8 +573,8 @@ export default function HowItWorksPage() {
                     key={label}
                     className={`rounded-xl p-4 transition-all duration-500 ease-out ${stackIn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                     style={{
-                      background: 'var(--panel-2)',
-                      border: '0.5px solid rgba(var(--ink-rgb),0.10)',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--rule-soft)',
                       transitionDelay: stackIn ? `${i * 80}ms` : '0ms',
                     }}
                   >
@@ -594,12 +608,12 @@ export default function HowItWorksPage() {
                   style={{ maxWidth: 200, background: 'rgba(var(--accent-rgb),0.18)' }}
                 />
                 <p
-                  className="text-2xl md:text-3xl font-serif italic leading-snug"
-                  style={{ color: 'var(--accent)' }}
+                  className="text-2xl md:text-3xl font-medium tracking-[-0.035em] leading-snug"
+                  style={{ color: 'var(--ink)' }}
                 >
                   &ldquo;This profile is Chase&apos;s.
                   <br />
-                  The system is for anyone.&rdquo;
+                  <span style={{ color: 'var(--lede)' }}>The system is for anyone.&rdquo;</span>
                 </p>
                 <div
                   className="h-px mt-8 mx-auto"
@@ -650,46 +664,10 @@ export default function HowItWorksPage() {
                 className={`flex gap-3 flex-wrap transition-all duration-500 ease-out ${visionIn ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
                 style={{ transitionDelay: visionIn ? '360ms' : '0ms' }}
               >
-                <Link
-                  href="/knowledge-base"
-                  className="text-[11px] px-4 py-2 rounded-lg transition-all duration-200"
-                  style={{
-                    background: 'rgba(var(--accent-rgb),0.09)',
-                    border: '0.5px solid rgba(var(--accent-rgb),0.28)',
-                    color: 'var(--accent)',
-                  }}
-                  onMouseEnter={e => {
-                    ;(e.currentTarget as HTMLAnchorElement).style.background =
-                      'rgba(var(--accent-rgb),0.15)'
-                  }}
-                  onMouseLeave={e => {
-                    ;(e.currentTarget as HTMLAnchorElement).style.background =
-                      'rgba(var(--accent-rgb),0.09)'
-                  }}
-                >
+                <Link href="/#ask" className="cta-dark-pill">
                   Ask About Chase →
                 </Link>
-                <Link
-                  href="/projects"
-                  className="text-[11px] px-4 py-2 rounded-lg transition-all duration-200"
-                  style={{
-                    background: 'var(--panel-2)',
-                    border: '0.5px solid rgba(var(--ink-rgb),0.16)',
-                    color: 'rgba(var(--ink-rgb),0.60)',
-                  }}
-                  onMouseEnter={e => {
-                    ;(e.currentTarget as HTMLAnchorElement).style.background =
-                      'var(--panel)'
-                    ;(e.currentTarget as HTMLAnchorElement).style.color =
-                      'rgba(var(--ink-rgb),0.75)'
-                  }}
-                  onMouseLeave={e => {
-                    ;(e.currentTarget as HTMLAnchorElement).style.background =
-                      'var(--panel-2)'
-                    ;(e.currentTarget as HTMLAnchorElement).style.color =
-                      'rgba(var(--ink-rgb),0.60)'
-                  }}
-                >
+                <Link href="/projects" className="cta-ghost-pill">
                   View Projects →
                 </Link>
               </div>
