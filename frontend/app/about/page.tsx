@@ -408,6 +408,7 @@ function TrajectorySection() {
     `
 
     const pointsG = svg.querySelector('#traj-pts')!
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     TRAJ.forEach((m, i) => {
       const isNext   = m.type === 'next'
@@ -422,6 +423,13 @@ function TrajectorySection() {
       g.style.cursor    = 'pointer'
       g.style.opacity   = '0'
       g.style.animation = `traj-fadein 0.5s ease ${0.4 + i * 0.1}s forwards`
+
+      // Circles live in their own group so hover can scale them about the
+      // node's center without touching the label or the outer translate.
+      const body = document.createElementNS(ns, 'g')
+      body.style.transformOrigin = '0 0'
+      if (!reduceMotion) body.style.transition = 'transform .25s cubic-bezier(0.16, 1, 0.3, 1)'
+      g.appendChild(body)
 
       // pulse ring
       const pulse = document.createElementNS(ns, 'circle')
@@ -443,7 +451,7 @@ function TrajectorySection() {
       aO.setAttribute('to',   '0')
       aO.setAttribute('dur', dur); aO.setAttribute('begin', begin); aO.setAttribute('repeatCount', 'indefinite')
       pulse.appendChild(aR); pulse.appendChild(aO)
-      g.appendChild(pulse)
+      body.appendChild(pulse)
 
       // halo
       const halo = document.createElementNS(ns, 'circle')
@@ -451,7 +459,7 @@ function TrajectorySection() {
       halo.setAttribute('fill', color)
       halo.setAttribute('opacity', isNext ? '0.18' : '0')
       if (isNext) halo.setAttribute('filter', 'url(#fGlow)')
-      g.appendChild(halo)
+      body.appendChild(halo)
 
       // ring
       const ring = document.createElementNS(ns, 'circle')
@@ -459,13 +467,13 @@ function TrajectorySection() {
       ring.setAttribute('fill', 'var(--panel-solid)')
       ring.setAttribute('stroke', color)
       ring.setAttribute('stroke-width', isNext ? '1.5' : '1.2')
-      g.appendChild(ring)
+      body.appendChild(ring)
 
       // dot
       const dot = document.createElementNS(ns, 'circle')
       dot.setAttribute('r', String(dotR))
       dot.setAttribute('fill', color)
-      g.appendChild(dot)
+      body.appendChild(dot)
 
       // label
       const lbl = document.createElementNS(ns, 'text')
@@ -480,10 +488,12 @@ function TrajectorySection() {
 
       g.addEventListener('mouseenter', () => {
         halo.setAttribute('opacity', '0.32')
+        body.style.transform = 'scale(1.25)'
         showTip(m, m.x, m.y)
       })
       g.addEventListener('mouseleave', () => {
         halo.setAttribute('opacity', isNext ? '0.18' : '0')
+        body.style.transform = ''
         tip.classList.remove('traj-tip-show')
       })
 
@@ -693,14 +703,23 @@ function ExperienceSection() {
 
 // ─── Constellation Section ────────────────────────────────────────────────────
 
+// Every node renders at one radius; `size` in SKILLS now only pads the focus zoom.
+const NODE_R      = 7
+const HOVER_SCALE = 1.35
+// Pointer interaction, in viewBox units.
+const PULL_RADIUS = 120  // nodes inside this lean toward the cursor
+const PULL_MAX    = 5    // how far they lean at most
+const PLUCK_RADIUS = 55  // strings inside this bow away from the cursor
+const PLUCK_MAX    = 9   // how far they bow at most
+
 function buildEdges() {
-  const out: { x1: number; y1: number; x2: number; y2: number
+  const out: { a: number; b: number; x1: number; y1: number; x2: number; y2: number
                stroke: string; op: number; catA: string; catB: string }[] = []
   SKILLS.forEach((a, i) => {
     SKILLS.forEach((b, j) => {
       if (j <= i) return
       const d = Math.hypot(a.cx - b.cx, a.cy - b.cy)
-      const base = { x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, catA: a.cat, catB: b.cat }
+      const base = { a: i, b: j, x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, catA: a.cat, catB: b.cat }
       if (a.cat === b.cat && d < 180) out.push({ ...base, stroke: SKILL_COLORS[a.cat], op: 0.18 })
       else if (d < 110)               out.push({ ...base, stroke: 'rgba(var(--ink-rgb),0.5)', op: 0.032 })
     })
@@ -741,8 +760,12 @@ function ConstellationSection() {
   const infoRef  = useRef<HTMLSpanElement>(null)
   const rafRef   = useRef<number>(0)
   const vbRef    = useRef<[number, number, number, number]>([...DEFAULT_VB])
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)
+  const hoverRef   = useRef<number>(-1)
+  const focusRef   = useRef<string | null>(null)
 
   const [focusCat, setFocusCat] = useState<string | null>(null)
+  focusRef.current = focusCat
   const [hoverCat, setHoverCat] = useState<string | null>(null)
 
   function toggleCat(cat: string) {
@@ -752,27 +775,98 @@ function ConstellationSection() {
   const restInfo = () =>
     focusCat ? 'Focused on ' + CAT_LABELS[focusCat] : 'Hover a node · click a category to focus'
 
-  // Drift loop — writes `transform` on the node groups. Kept separate from the
-  // viewBox tween below, which writes `viewBox` on the svg, so they compose
-  // instead of fighting over the same attribute.
+  // Motion loop: drift, cursor pull on nodes, hover swell, and string bowing.
+  // Writes `transform` on node groups, `r`/`y` on their children and `d` on the
+  // edge paths. Kept separate from the viewBox tween below, which writes
+  // `viewBox` on the svg, so they compose instead of fighting over an attribute.
   useEffect(() => {
     if (!svgRef.current) return
     const svg = svgRef.current as SVGSVGElement
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const n = SKILLS.length
+    const ox = new Float32Array(n), oy = new Float32Array(n)          // eased cursor pull
+    const sc = new Float32Array(n).fill(1)                             // eased hover scale
+    const px = new Float32Array(n), py = new Float32Array(n)          // this frame's positions
+    const bend = new Float32Array(EDGES.length), vel = new Float32Array(EDGES.length)
     let t = 0
+
     function tick() {
       t += 0.005
-      const gs = svg.querySelectorAll('[data-si]')
+      const p = reduce ? null : pointerRef.current
+      const focus = focusRef.current
+      const gs = svg.querySelectorAll<SVGGElement>('[data-si]')
+
       gs.forEach((g, i) => {
         const s = SKILLS[i]; if (!s) return
-        const dx = Math.sin(t + i) * 1.2
-        const dy = Math.cos(t + i * 0.7) * 1.2
-        ;(g as SVGGElement).setAttribute('transform', 'translate(' + (s.cx + dx) + ' ' + (s.cy + dy) + ')')
+        let tx = 0, ty = 0
+        if (p && (!focus || s.cat === focus)) {
+          const dx = p.x - s.cx, dy = p.y - s.cy
+          const d = Math.hypot(dx, dy)
+          if (d > 0.001 && d < PULL_RADIUS) {
+            const f = Math.min(PULL_MAX * (1 - d / PULL_RADIUS) ** 2, d * 0.35)
+            tx = (dx / d) * f; ty = (dy / d) * f
+          }
+        }
+        ox[i] += (tx - ox[i]) * 0.12
+        oy[i] += (ty - oy[i]) * 0.12
+        const driftX = reduce ? 0 : Math.sin(t + i) * 1.2
+        const driftY = reduce ? 0 : Math.cos(t + i * 0.7) * 1.2
+        px[i] = s.cx + driftX + ox[i]
+        py[i] = s.cy + driftY + oy[i]
+        g.setAttribute('transform', 'translate(' + px[i] + ' ' + py[i] + ')')
+
+        const target = hoverRef.current === i ? HOVER_SCALE : 1
+        const prev = sc[i]
+        sc[i] = reduce ? target : prev + (target - prev) * 0.2
+        if (Math.abs(sc[i] - prev) > 0.0005 || reduce) {
+          const r = NODE_R * sc[i]
+          const ch = g.children
+          ;(ch[0] as SVGCircleElement).setAttribute('r', String(r + 10))
+          ;(ch[1] as SVGCircleElement).setAttribute('r', String(r))
+          ;(ch[2] as SVGTextElement).setAttribute('y', String(r + 13))
+        }
       })
+
+      // Strings follow their nodes and bow away from a nearby cursor on a
+      // light spring, so they wobble back into place after it passes.
+      const paths = svg.querySelectorAll<SVGPathElement>('[data-ei]')
+      paths.forEach((path, k) => {
+        const e = EDGES[k]; if (!e) return
+        const x1 = px[e.a], y1 = py[e.a], x2 = px[e.b], y2 = py[e.b]
+        const ex = x2 - x1, ey = y2 - y1
+        const len = Math.hypot(ex, ey) || 1
+        const nx = -ey / len, ny = ex / len
+        let target = 0
+        if (p) {
+          const u = Math.max(0, Math.min(1, ((p.x - x1) * ex + (p.y - y1) * ey) / (len * len)))
+          const cx = x1 + ex * u, cy = y1 + ey * u
+          const d = Math.hypot(p.x - cx, p.y - cy)
+          if (d < PLUCK_RADIUS) {
+            const side = (p.x - cx) * nx + (p.y - cy) * ny > 0 ? -1 : 1
+            // Strongest mid-string, fading to nothing at the anchored ends.
+            target = side * PLUCK_MAX * (1 - d / PLUCK_RADIUS) * Math.sin(Math.PI * u)
+          }
+        }
+        vel[k] = (vel[k] + (target - bend[k]) * 0.1) * 0.82
+        bend[k] += vel[k]
+        const qx = (x1 + x2) / 2 + nx * bend[k] * 2
+        const qy = (y1 + y2) / 2 + ny * bend[k] * 2
+        path.setAttribute('d', 'M' + x1 + ' ' + y1 + 'Q' + qx + ' ' + qy + ' ' + x2 + ' ' + y2)
+      })
+
       rafRef.current = requestAnimationFrame(tick)
     }
     rafRef.current = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafRef.current)
   }, [])
+
+  function trackPointer(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.pointerType !== 'mouse') return
+    const ctm = e.currentTarget.getScreenCTM()
+    if (!ctm) return
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse())
+    pointerRef.current = { x: pt.x, y: pt.y }
+  }
 
   // viewBox is not CSS-animatable, so tween the four numbers on rAF.
   // Each run owns its frame id and cancelled flag rather than sharing a ref:
@@ -835,12 +929,14 @@ function ConstellationSection() {
         </div>
 
         <svg ref={svgRef} viewBox={DEFAULT_VB.join(' ')} preserveAspectRatio="xMidYMid meet"
-          style={{ width: '100%', height: 420, cursor: 'default', display: 'block' }}>
+          style={{ width: '100%', height: 420, cursor: 'default', display: 'block' }}
+          onPointerMove={trackPointer}
+          onPointerLeave={() => { pointerRef.current = null }}>
           {EDGES.map((e, i) => {
             const on = !focusCat || (e.catA === focusCat && e.catB === focusCat)
             return (
-              <line key={i} x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
-                data-cat-a={e.catA} data-cat-b={e.catB}
+              <path key={i} data-ei={i} d={'M' + e.x1 + ' ' + e.y1 + 'L' + e.x2 + ' ' + e.y2}
+                data-cat-a={e.catA} data-cat-b={e.catB} fill="none"
                 stroke={e.stroke} strokeWidth="0.5" strokeOpacity={on ? e.op : 0}
                 style={{ transition: 'stroke-opacity .55s cubic-bezier(0.16, 1, 0.3, 1)' }} />
             )
@@ -856,6 +952,7 @@ function ConstellationSection() {
                   transition: 'opacity .55s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
                 onMouseEnter={e => {
+                  hoverRef.current = i
                   const ch = e.currentTarget.children
                   ;(ch[0] as SVGCircleElement).setAttribute('opacity', '0.16')
                   ;(ch[1] as SVGCircleElement).setAttribute('fill-opacity', '0.55')
@@ -867,16 +964,18 @@ function ConstellationSection() {
                   }
                 }}
                 onMouseLeave={e => {
+                  if (hoverRef.current === i) hoverRef.current = -1
                   const ch = e.currentTarget.children
                   ;(ch[0] as SVGCircleElement).setAttribute('opacity', '0')
                   ;(ch[1] as SVGCircleElement).setAttribute('fill-opacity', '0.25')
                   ;(ch[2] as SVGTextElement).setAttribute('fill', 'rgba(var(--ink-rgb),0.60)')
                   if (infoRef.current) infoRef.current.textContent = restInfo()
                 }}>
-                <circle r={s.size + 6} fill={SKILL_COLORS[s.cat]} opacity={0} />
-                <circle r={s.size / 2} fill={SKILL_COLORS[s.cat]} fillOpacity={0.25}
+                <circle r={NODE_R + 10} fill={SKILL_COLORS[s.cat]} opacity={0}
+                  style={{ transition: 'opacity .2s ease' }} />
+                <circle r={NODE_R} fill={SKILL_COLORS[s.cat]} fillOpacity={0.25}
                   stroke={SKILL_COLORS[s.cat]} strokeWidth={1} strokeOpacity={0.85} />
-                <text x={0} y={s.size / 2 + 13} textAnchor="middle"
+                <text x={0} y={NODE_R + 13} textAnchor="middle"
                   fill="rgba(var(--ink-rgb),0.60)" fontFamily="JetBrains Mono, monospace" fontSize={11}>
                   {s.name}
                 </text>
