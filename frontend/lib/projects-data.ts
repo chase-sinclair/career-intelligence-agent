@@ -11,6 +11,7 @@
 import { PROJECT_DETAILS, type ProjectStat } from '@/lib/project-details'
 import { DEAL_LENS_REPO } from '@/lib/deallens-data'
 import { BOOK } from '@/lib/peai-book-data'
+import { MP_LINKS } from '@/lib/modelpilot-data'
 
 export type ProjectTier = 'featured' | 'selected'
 export type FilterGroup = 'agents-rag' | 'fullstack-auto' | 'published'
@@ -26,6 +27,8 @@ interface ProjectConfig {
   tagline: string
   statusLabel: string
   statusDot: StatusDot
+  /** Optional chip tint. `accent` is the ModelPilot slate-blue. */
+  statusTone?: 'accent'
   /** Featured only: the five step "How it runs" strip. */
   nodes?: string[]
   /** Selected only: the one line architecture and proof callout. */
@@ -48,6 +51,7 @@ export interface Project extends Required<Pick<ProjectConfig,
   stack: string[]
   nodes?: string[]
   proof?: string
+  statusTone?: ProjectConfig['statusTone']
   source?: ProjectConfig['source']
 }
 
@@ -99,6 +103,23 @@ const CONFIG: ProjectConfig[] = [
     ctaLabel: 'Walk through the pipeline',
     askPrompt: 'How does the DealLens workflow automate first pass private equity CIM review?',
     source: { label: 'Source', href: DEAL_LENS_REPO, kind: 'repo' },
+  },
+  {
+    slug: 'modelpilot',
+    tier: 'selected',
+    group: 'agents-rag',
+    title: 'ModelPilot',
+    descriptor: 'An AI Agent Skill for Claude Code & Codex',
+    category: 'AI Developer Tool',
+    tagline: 'Recommends a task-appropriate model and reasoning effort from inside the coding session.',
+    statusLabel: 'Personal V1',
+    statusDot: 'none',
+    statusTone: 'accent',
+    proof: 'Matched 4-case comparative study (12.50s vs 35.75s mean) · 17 offline tests · 3 native clients validated',
+    stack: ['Agent Skills', 'Node.js', 'JavaScript', 'Claude Code', 'Codex'],
+    ctaLabel: 'Explore case study',
+    askPrompt: 'Tell me about ModelPilot, how it works as an agent skill, and what the comparative evaluation showed.',
+    source: { label: 'Source', href: MP_LINKS.repo, kind: 'repo' },
   },
   {
     slug: 'oss-dependency-risk-agent',

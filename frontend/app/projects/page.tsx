@@ -36,6 +36,7 @@ const STANDALONE_ROUTES = new Set([
   'ai-venture-architect',
   'career-radar',
   'oss-dependency-risk-agent',
+  'modelpilot',
 ])
 
 const ALL_SLUGS = PROJECTS.map(p => p.slug)

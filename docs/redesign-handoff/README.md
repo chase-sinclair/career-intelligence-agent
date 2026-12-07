@@ -15,8 +15,9 @@ This folder contains the finalized design specifications and interactive HTML re
 | 02 | `/about` (Profile) | [`pages/02-profile.md`](./pages/02-profile.md) | [`prototypes/02-profile.html`](./prototypes/02-profile.html) | **Approved** |
 | 03 | `/projects` (Projects Index) | [`pages/03-projects.md`](./pages/03-projects.md) | [`prototypes/03-projects.html`](./prototypes/03-projects.html) | **Approved** |
 | 04 | `/how-it-works` (How It Works) | [`pages/04-how-it-works.md`](./pages/04-how-it-works.md) | *N/A (theme-only conversion)* | **Approved (Theme-Only)** |
+| 05 | `/projects/modelpilot` (ModelPilot Case Study + `/projects` Card) | [`pages/05-modelpilot.md`](./pages/05-modelpilot.md) | [`prototypes/05-modelpilot.html`](./prototypes/05-modelpilot.html) | **Approved** |
 
 ## Non-Negotiable Guardrails
-* Do **not** port the floating `⚙ Tune Prototype` drawer (`#protoPanel` / `.proto-fab`) or alternative prototype toggles (`Slide Curtain`, `White Card`) into production Next.js code.
+* Do **not** port the floating `⚙ Tune Prototype` drawer (`#protoPanel` / `.proto-fab`), prototype review-notes overlay (`.rn-*`), or alternative prototype toggles (`Slide Curtain`, `White Card`) into production Next.js code.
 * Keep all live FastAPI integrations (`POST /chat`, `sessionStorage` logging for `/diagnostics`, etc.) intact.
-* Keep all 8 standalone project case-study routes and 4 hidden routes (`/diagnostics`, `/admin`, `/job-preferences`, `/top-fit-jobs`) functional.
+* Keep all 9 standalone project case-study routes (existing 8 + new `/projects/modelpilot`) and 4 hidden routes (`/diagnostics`, `/admin`, `/job-preferences`, `/top-fit-jobs`) functional.

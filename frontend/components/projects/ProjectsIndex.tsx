@@ -34,7 +34,7 @@ function GitHubIcon() {
 
 function StatusChip({ p }: { p: Project }) {
   return (
-    <span className={`pv-status${p.statusDot === 'filled' ? ' is-live' : ''}`}>
+    <span className={`pv-status${p.statusDot === 'filled' ? ' is-live' : ''}${p.statusTone === 'accent' ? ' is-accent' : ''}`}>
       {p.statusDot !== 'none' && <span className={`sdot ${p.statusDot}`} aria-hidden="true" />}
       {p.statusLabel}
     </span>
