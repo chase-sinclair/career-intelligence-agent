@@ -52,7 +52,7 @@
     "id": "q008",
     "question": "Has Chase deployed anything to production?",
     "must_mention": ["production"],
-    "should_mention": ["PEAI Chat Assistant", "AI Operating Partners", "live"],
+    "should_mention": ["PEAI Chat Assistant", "AI Operating Partners", "live", "prototype"],
     "source_types": ["project_doc", "resume"]
   },
   {
@@ -82,5 +82,47 @@
     "must_mention": ["Pinecone"],
     "should_mention": ["Assistant", "metadata filtering", "two-pass", "vector"],
     "source_types": ["project_doc"]
+  },
+  {
+    "id": "q013",
+    "question": "Is KB Agent in production?",
+    "must_mention": ["prototype"],
+    "should_mention": ["Booz Allen Hamilton", "synthetic", "use case review", "not"],
+    "source_types": ["project_doc"]
+  },
+  {
+    "id": "q014",
+    "question": "How did Chase measure whether KB Agent's reranker helped?",
+    "must_mention": ["95.5"],
+    "should_mention": ["91.0", "control", "composite", "baseline", "0.8"],
+    "source_types": ["project_doc"]
+  },
+  {
+    "id": "q015",
+    "question": "How does KB Agent's hybrid retrieval work?",
+    "must_mention": ["dense", "sparse"],
+    "should_mention": ["Reciprocal Rank Fusion", "k=60", "Qdrant", "application code"],
+    "source_types": ["project_doc"]
+  },
+  {
+    "id": "q016",
+    "question": "What does DealLens do?",
+    "must_mention": ["CIM"],
+    "should_mention": ["Zapier", "Airtable", "memo", "Slack", "fit score"],
+    "source_types": ["project_doc"]
+  },
+  {
+    "id": "q017",
+    "question": "How was DealLens tested?",
+    "must_mention": ["synthetic"],
+    "should_mention": ["three", "recommendation", "routing", "investment judgment"],
+    "source_types": ["project_doc"]
+  },
+  {
+    "id": "q018",
+    "question": "Has Chase used MCP in a project?",
+    "must_mention": ["MCP"],
+    "should_mention": ["FastMCP", "KB Agent", "orchestrator", "prototype"],
+    "source_types": ["project_doc", "case_study"]
   }
 ]

@@ -48,17 +48,17 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     title: 'KB Agent — Proposal Intelligence Platform',
     category: 'Agentic RAG',
     categoryTag: 'rag',
-    tags: ['Python', 'Qdrant', 'Claude Opus', 'FastMCP', 'Slack Bolt SDK', 'MS Graph API'],
+    tags: ['Python', 'Claude', 'Qdrant', 'FastMCP', 'Slack', 'OneDrive', 'Notion'],
     summary:
-      'A Slack bot that turns a watched folder tree, local or OneDrive, into a queryable proposal intelligence system. Automated ingestion, hybrid dense and sparse retrieval, and six purpose built workflows for government proposal teams: ask, agent, score, gaps, draft, and compare.',
+      'Built independently from firsthand experience supporting federal bids, KB Agent turns a changing library of proposal documents into an AI assistant inside Slack. Instead of hunting through folders, teams can investigate prior work, compare claims against evidence, identify missing information, and draft source-grounded responses, all using documents they already maintain.',
     stats: [
-      { label: 'Analytical workflows', value: '6' },
-      { label: 'Search architecture', value: 'Hybrid RRF' },
+      { label: 'Core AI workflows', value: '6' },
+      { label: 'Dense + Sparse · RRF k=60', value: 'Hybrid Search' },
     ],
     problem: {
       heading: 'Proposal research takes hours that teams do not have',
       body: [
-        'Government proposal teams operate under brutal time pressure. An RFP drops with a two-week deadline and the first question is always the same: what have we done before that is relevant to this? Finding that answer means manually searching through SharePoint folders, pinging subject matter experts, and piecing together fragments from prior proposals — a process that routinely consumes half a day.',
+        'Government proposal teams operate under brutal time pressure. An RFP drops with a deadline days or weeks away and the first question is always the same: what have we done before that is relevant to this? Finding that answer means searching shared folders one document at a time, pinging subject matter experts, and piecing together fragments from prior proposals.',
         'The document library exists. The institutional knowledge is in there. But it is locked in unstructured files with no retrieval layer that understands proposal domain terminology. Traditional keyword search returns noise and misses anything phrased differently.',
         'Teams need a way to ask the question directly — in plain English — and get a grounded, evidence-backed answer drawn from the actual document library, not from general LLM training data.',
       ],
@@ -78,14 +78,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
             'Generates draft proposal sections grounded in retrieved evidence, with explicit [EVIDENCE MISSING] flags wherever the document library does not support a required claim.',
         },
         {
-          title: 'RFP Gap Analysis',
+          title: 'Evidence Gap Analysis',
           description:
-            'Compares an uploaded RFP against the document library to identify capability gaps — requirements the team has not demonstrated in prior work.',
+            'Separates hard gaps (absent from the documents) from soft gaps (mentioned but thin) on a topic, suggests content to fill each, and ends with a priority recommendation.',
         },
         {
-          title: 'RFP Relevance Scoring',
+          title: 'Requirement Readiness Scoring',
           description:
-            'Scores a new RFP against prior work, win themes, and core competencies to give leadership a fast fit signal before investing in full bid pursuit.',
+            'Scores readiness against an RFP requirement on a federal adjectival scale: the requirement is split into criteria, each is scored, and every strength and weakness cites a source file.',
         },
         {
           title: 'Thread-Aware Conversation',
@@ -95,7 +95,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         {
           title: 'Fault-Tolerant Ingestion',
           description:
-            'Typed quarantine system with LOCKED_FILE, CORRUPT_FILE, and TRANSIENT_ERROR categories. SHA-256 change detection skips unchanged files on re-ingestion runs.',
+            'Typed quarantine system with five failure categories, including LOCKED_FILE, CORRUPT_FILE, and TRANSIENT_ERROR; only locked and transient failures retry on a backoff schedule. SHA-256 change detection skips unchanged files on re-ingestion runs.',
         },
       ],
     },
@@ -118,13 +118,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
           number: '03',
           title: 'RRF Merge',
           description:
-            'At query time, dense and sparse results are retrieved separately and merged using a manually implemented Reciprocal Rank Fusion formula — necessary after diagnosing a client-level serialization bug in Qdrant v1.17.1.',
+            'At query time, dense and sparse results are retrieved as two separate queries and merged with the standard Reciprocal Rank Fusion formula at k=60, run in application code after a serialization bug in Qdrant client v1.17.1 broke the server-side fusion path.',
         },
         {
           number: '04',
-          title: 'MCP Tool Dispatch',
+          title: 'MCP Tool Layer',
           description:
-            'A FastMCP server exposes each analytical workflow as a named tool. The Slack Bolt SDK routes incoming messages to the correct tool based on intent detection.',
+            'FastMCP tool servers for the filesystem, OneDrive, and the vector database are routed through a single orchestrator. Each workflow is a Slack slash command with its own Claude system prompt.',
         },
         {
           number: '05',
@@ -138,11 +138,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     impact: {
       stats: [
         { label: 'Unsupported claims', value: 'Flagged, not filled' },
-        { label: 'Bug fix', value: 'Qdrant RRF patch' },
+        { label: 'Bug workaround', value: 'RRF in app code' },
         { label: 'Status', value: 'Prototype' },
       ],
       takeaway:
-        'KB Agent demonstrates end to end AI engineering: identifying a retrieval architecture limitation, diagnosing a bug in the client library, implementing a custom fix, and building a working tool on top of it.',
+        'KB Agent demonstrates end to end AI engineering: identifying a retrieval architecture limitation, diagnosing a bug in the client library, moving the fusion step into application code, and building a working tool on top of it.',
     },
   },
 
@@ -460,12 +460,12 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     title: 'DealLens — PE CIM Intelligence Workflow',
     category: 'AI Automation',
     categoryTag: 'automation',
-    tags: ['Zapier', 'OpenAI API', 'Airtable', 'PDF.co', 'Google Drive', 'Slack'],
+    tags: ['Zapier', 'OpenAI API', 'Airtable', 'PDF.co', 'Google Drive', 'Google Docs', 'Slack'],
     summary:
-      'A fully automated private equity CIM intake pipeline. A PDF upload triggers structured extraction, risk flagging, diligence question generation, IC memo drafting, and a Slack alert, with an Airtable deal operating system as the analyst facing review surface.',
+      'Before a private equity firm can evaluate an acquisition, analysts have to organize financials, identify risks, and prepare an initial review from lengthy company-sale documents. I built DealLens to automate that groundwork. Drop a confidential information memorandum (CIM) into Google Drive, and the workflow assembles a connected Airtable deal record with extracted financials, an initial fit assessment, flagged risks, seller follow-up questions, and a draft investment memo—all ready for analyst review.',
     stats: [
-      { label: 'Automation workflows', value: '3 Zaps' },
-      { label: 'Intake to IC memo', value: 'Minutes' },
+      { label: 'Independent automations', value: '3' },
+      { label: 'Structured extraction · Scoring', value: 'Schema-Driven AI' },
     ],
     problem: {
       heading: 'First-pass CIM review is manual, repetitive, and structured enough to automate',
@@ -864,6 +864,66 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
       ],
       takeaway:
         "The ML Model Matrix demonstrates the ability to translate complex ML concepts into structured, decision-ready frameworks for non-technical stakeholders — a skill as valuable in enterprise AI strategy as technical engineering. Available in The Private Equity AI Operating Partner at aioperatingpartners.ai/peai-book.",
+    },
+  },
+  // Figures from the Lab's committed record. See lib/eval-lab-data.ts for the
+  // wording rules (no "human-graded" claim, usage-priced costs only).
+  'ai-evaluation-lab': {
+    slug: 'ai-evaluation-lab',
+    title: 'AI Evaluation Lab · Three Controlled AI Experiments',
+    category: 'Evaluation Research',
+    categoryTag: 'evaluation',
+    tags: ['Python', 'DuckDB', 'Docker', 'pytest', 'Paired Evaluation'],
+    summary:
+      'Three controlled studies compare recovery after a failed action, ways to supply business context for finance SQL, and model tier versus curated definitions on GPT and Claude.',
+    stats: [
+      { label: 'Draws where a cheap model with context beat a 20× pricier one', value: '6 of 6' },
+      { label: 'Retries across every live run', value: '0' },
+    ],
+    problem: {
+      heading: 'Teams add AI layers without measuring whether they help',
+      body: [
+        'Teams need to know whether business definitions improve financial answers, when a larger model is worth its cost, and whether a recovery step can safely complete a failed task.',
+        'SQL that runs can still count the wrong transactions. A recovery response can leave a user unsure about an action the system already completed.',
+      ],
+    },
+    solution: {
+      heading: 'One question per experiment, graded on the same cases',
+      body: 'Each experiment compares a baseline with one or more alternatives on an identical workload, reports every result against the full denominator, and records cost and latency next to correctness. Grading is done by code wherever the answer allows it.',
+      features: [
+        {
+          title: 'Paired comparisons',
+          description: 'Every condition runs on the same cases, so gains and losses can be read case by case rather than as averages.',
+        },
+        {
+          title: 'Sandboxed SQL grading',
+          description: 'Submitted SQL runs in an offline, read-only DuckDB container and must return the expected result on two separate data snapshots.',
+        },
+        {
+          title: 'Run-once protocol',
+          description: 'Requests are frozen and approved with a spending cap, sent once with no retries, sealed, and audited offline before any interpretation.',
+        },
+      ],
+    },
+    architecture: {
+      heading: 'From frozen request set to audited result',
+      steps: [
+        { number: '01', title: 'Freeze', description: 'The exact requests are locked and fingerprinted before anything is sent.' },
+        { number: '02', title: 'Approve', description: 'The frozen set is signed off with a hard spending cap.' },
+        { number: '03', title: 'Run once', description: 'One pass with no retries, stopping on anything unexpected.' },
+        { number: '04', title: 'Seal', description: 'Response receipts are sealed so they cannot change afterward.' },
+        { number: '05', title: 'Audit', description: 'Results are graded offline and checked against the sealed receipts.' },
+      ],
+      stack: ['Python', 'DuckDB', 'Docker', 'SQLGlot', 'pytest', 'GitHub Actions'],
+    },
+    impact: {
+      stats: [
+        { label: 'Draws context beat a 20× model', value: '6 of 6' },
+        { label: 'Retries allowed', value: '0' },
+        { label: 'Live runs audited', value: 'All' },
+      ],
+      takeaway:
+        'Curated definitions raised the finance SQL assistant from 1 to 18 correct decisions out of 36. A budget model with those definitions beat a premium schema-only model in every GPT and Claude draw. Written rules matched the model on all 24 simulated recovery cases.',
     },
   },
 }
