@@ -50,15 +50,15 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     categoryTag: 'rag',
     tags: ['Python', 'Claude', 'Qdrant', 'FastMCP', 'Slack', 'OneDrive', 'Notion'],
     summary:
-      'Built independently from firsthand experience supporting federal bids, KB Agent turns a changing library of proposal documents into an AI assistant inside Slack. Instead of hunting through folders, teams can investigate prior work, compare claims against evidence, identify missing information, and draft source-grounded responses—all using documents they already maintain.',
+      'Built independently from firsthand experience supporting federal bids, KB Agent turns a changing library of proposal documents into an AI assistant inside Slack. Instead of hunting through folders, teams can investigate prior work, compare claims against evidence, identify missing information, and draft source-grounded responses, all using documents they already maintain.',
     stats: [
       { label: 'Core AI workflows', value: '6' },
-      { label: 'Dense + Sparse · Custom RRF', value: 'Hybrid Search' },
+      { label: 'Dense + Sparse · RRF k=60', value: 'Hybrid Search' },
     ],
     problem: {
       heading: 'Proposal research takes hours that teams do not have',
       body: [
-        'Government proposal teams operate under brutal time pressure. An RFP drops with a two-week deadline and the first question is always the same: what have we done before that is relevant to this? Finding that answer means manually searching through SharePoint folders, pinging subject matter experts, and piecing together fragments from prior proposals — a process that routinely consumes half a day.',
+        'Government proposal teams operate under brutal time pressure. An RFP drops with a deadline days or weeks away and the first question is always the same: what have we done before that is relevant to this? Finding that answer means searching shared folders one document at a time, pinging subject matter experts, and piecing together fragments from prior proposals.',
         'The document library exists. The institutional knowledge is in there. But it is locked in unstructured files with no retrieval layer that understands proposal domain terminology. Traditional keyword search returns noise and misses anything phrased differently.',
         'Teams need a way to ask the question directly — in plain English — and get a grounded, evidence-backed answer drawn from the actual document library, not from general LLM training data.',
       ],
@@ -78,14 +78,14 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
             'Generates draft proposal sections grounded in retrieved evidence, with explicit [EVIDENCE MISSING] flags wherever the document library does not support a required claim.',
         },
         {
-          title: 'RFP Gap Analysis',
+          title: 'Evidence Gap Analysis',
           description:
-            'Compares an uploaded RFP against the document library to identify capability gaps — requirements the team has not demonstrated in prior work.',
+            'Separates hard gaps (absent from the documents) from soft gaps (mentioned but thin) on a topic, suggests content to fill each, and ends with a priority recommendation.',
         },
         {
-          title: 'RFP Relevance Scoring',
+          title: 'Requirement Readiness Scoring',
           description:
-            'Scores a new RFP against prior work, win themes, and core competencies to give leadership a fast fit signal before investing in full bid pursuit.',
+            'Scores readiness against an RFP requirement on a federal adjectival scale: the requirement is split into criteria, each is scored, and every strength and weakness cites a source file.',
         },
         {
           title: 'Thread-Aware Conversation',
@@ -95,7 +95,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         {
           title: 'Fault-Tolerant Ingestion',
           description:
-            'Typed quarantine system with LOCKED_FILE, CORRUPT_FILE, and TRANSIENT_ERROR categories. SHA-256 change detection skips unchanged files on re-ingestion runs.',
+            'Typed quarantine system with five failure categories, including LOCKED_FILE, CORRUPT_FILE, and TRANSIENT_ERROR; only locked and transient failures retry on a backoff schedule. SHA-256 change detection skips unchanged files on re-ingestion runs.',
         },
       ],
     },
@@ -118,13 +118,13 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
           number: '03',
           title: 'RRF Merge',
           description:
-            'At query time, dense and sparse results are retrieved separately and merged using a manually implemented Reciprocal Rank Fusion formula — necessary after diagnosing a client-level serialization bug in Qdrant v1.17.1.',
+            'At query time, dense and sparse results are retrieved as two separate queries and merged with the standard Reciprocal Rank Fusion formula at k=60, run in application code after a serialization bug in Qdrant client v1.17.1 broke the server-side fusion path.',
         },
         {
           number: '04',
-          title: 'MCP Tool Dispatch',
+          title: 'MCP Tool Layer',
           description:
-            'A FastMCP server exposes each analytical workflow as a named tool. The Slack Bolt SDK routes incoming messages to the correct tool based on intent detection.',
+            'FastMCP tool servers for the filesystem, OneDrive, and the vector database are routed through a single orchestrator. Each workflow is a Slack slash command with its own Claude system prompt.',
         },
         {
           number: '05',
@@ -138,11 +138,11 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     impact: {
       stats: [
         { label: 'Unsupported claims', value: 'Flagged, not filled' },
-        { label: 'Bug fix', value: 'Qdrant RRF patch' },
+        { label: 'Bug workaround', value: 'RRF in app code' },
         { label: 'Status', value: 'Prototype' },
       ],
       takeaway:
-        'KB Agent demonstrates end to end AI engineering: identifying a retrieval architecture limitation, diagnosing a bug in the client library, implementing a custom fix, and building a working tool on top of it.',
+        'KB Agent demonstrates end to end AI engineering: identifying a retrieval architecture limitation, diagnosing a bug in the client library, moving the fusion step into application code, and building a working tool on top of it.',
     },
   },
 

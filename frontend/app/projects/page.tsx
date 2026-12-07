@@ -60,7 +60,7 @@ const FEATURED: FeaturedEntry[] = [
     name: 'KB Agent',
     descriptor: 'Slack-Native Proposal Intelligence',
     contextParagraph:
-      'Local and OneDrive watchers keep the knowledge base indexed as files change. Hybrid dense and sparse retrieval with custom RRF powers Claude’s MCP-enabled analysis, while version tracking explains document revisions. Unsupported claims are flagged with [EVIDENCE MISSING], and unresolved issues can become assigned Notion tasks after human review.',
+      'Local and OneDrive watchers keep the knowledge base indexed as files change. Hybrid dense and sparse retrieval, merged with RRF at k=60, powers Claude’s MCP-enabled analysis, while version tracking explains document revisions. Unsupported claims are flagged with [EVIDENCE MISSING], and unresolved issues can become assigned Notion tasks after human review.',
     statusLabel: 'Working prototype',
     statusDot: 'hollow',
     nodes: [
