@@ -11,10 +11,11 @@
 import { PROJECT_DETAILS, type ProjectStat } from '@/lib/project-details'
 import { DEAL_LENS_REPO } from '@/lib/deallens-data'
 import { BOOK } from '@/lib/peai-book-data'
+import { REPO_URL } from '@/lib/eval-lab-data'
 import { MP_LINKS } from '@/lib/modelpilot-data'
 
 export type ProjectTier = 'featured' | 'selected'
-export type FilterGroup = 'agents-rag' | 'fullstack-auto' | 'published'
+export type FilterGroup = 'agents-rag' | 'fullstack-auto' | 'evaluation' | 'published'
 export type StatusDot = 'filled' | 'hollow' | 'none'
 
 interface ProjectConfig {
@@ -70,7 +71,7 @@ const CONFIG: ProjectConfig[] = [
     statusLabel: 'Working prototype',
     statusDot: 'hollow',
     summary:
-      'Proposal teams lose half a day finding what the firm has already written. Retrieval merges a dense vector query and a BM25 style sparse query with Reciprocal Rank Fusion at k=60, implemented in application code after a serialization bug in the vector database client broke its server side fusion path. Drafting is the workflow that earns the architecture: it marks every requirement the corpus cannot support [EVIDENCE MISSING] inline rather than writing around the gap.',
+      'Proposal teams spend hours finding what the firm has already written. Retrieval merges a dense vector query and a BM25 style sparse query with Reciprocal Rank Fusion at k=60, implemented in application code after a serialization bug in the vector database client broke its server side fusion path. Drafting is the workflow that earns the architecture: it marks every requirement the corpus cannot support [EVIDENCE MISSING] inline rather than writing around the gap.',
     nodes: [
       'Folder tree ingestion',
       'Hybrid indexing',
@@ -86,23 +87,40 @@ const CONFIG: ProjectConfig[] = [
     tier: 'featured',
     group: 'fullstack-auto',
     title: 'DealLens',
-    descriptor: 'PE CIM Intelligence Workflow',
+    descriptor: 'Automated Private Equity Deal Screening',
     category: 'AI Automation',
     tagline: 'Private equity CIM intake, from a PDF drop to an Airtable deal record, risk flags, an IC memo and a Slack alert.',
-    statusLabel: 'Interactive walkthrough',
-    statusDot: 'none',
+    statusLabel: 'Working prototype',
+    statusDot: 'hollow',
     summary:
-      'First pass CIM review is manual, repetitive, and structured enough to automate. Three independently triggered workflows keep the system maintainable, and a synthetic validation set across three deal outcomes shows it generalizes without any CIM specific logic.',
+      'PDF.co extracts document text, while an OpenAI model uses a defined JSON schema to structure financials, score the opportunity, and flag missing information. Three independently triggered Zapier workflows populate seven linked Airtable tables, generate Google Docs memos and Slack alerts, and create diligence questions and investment criteria. It was tested end to end on three synthetic CIMs.',
     nodes: [
       'CIM intake trigger',
       'Structured extraction',
-      'Airtable records, 5 tables',
+      'Airtable records, 7 tables',
       'Diligence and criteria Zaps',
       'IC memo and Slack alert',
     ],
     ctaLabel: 'Walk through the pipeline',
     askPrompt: 'How does the DealLens workflow automate first pass private equity CIM review?',
     source: { label: 'Source', href: DEAL_LENS_REPO, kind: 'repo' },
+  },
+  {
+    slug: 'ai-evaluation-lab',
+    tier: 'featured',
+    group: 'evaluation',
+    title: 'AI Evaluation Lab',
+    descriptor: 'Three Controlled AI Experiments',
+    category: 'Evaluation Research',
+    tagline: 'Controlled experiments that measure whether an AI design choice actually helps, graded by code on identical cases.',
+    statusLabel: 'Complete',
+    statusDot: 'none',
+    summary:
+      'Curated business definitions raised a finance SQL assistant from 1 to 18 correct decisions out of 36. With those definitions, a budget model beat a premium model given only the schema in every GPT and Claude draw, at 23 to 29% of the estimated inference cost. In a recovery study, written rules matched the AI on all 24 simulated failures.',
+    proof: 'Frozen, cost-capped request sets run once with no retries, sealed, and graded offline in a read-only DuckDB sandbox',
+    ctaLabel: 'See the scorecard',
+    askPrompt: 'What did Chase learn from the AI Evaluation Lab experiments?',
+    source: { label: 'Source', href: REPO_URL, kind: 'repo' },
   },
   {
     slug: 'modelpilot',
@@ -234,6 +252,7 @@ export const FILTERS: { id: FilterId; label: string }[] = [
   { id: 'featured', label: 'Featured' },
   { id: 'agents-rag', label: 'Agents & RAG' },
   { id: 'fullstack-auto', label: 'Full-Stack & Auto' },
+  { id: 'evaluation', label: 'Evaluation' },
   { id: 'published', label: 'Published' },
 ]
 

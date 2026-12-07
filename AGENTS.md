@@ -177,3 +177,23 @@ Session8 completion:
 - Fixed parent background handler resetting scene selections; scene-level motion still settles safely. Adjusted short-desktop sticky threshold to1280×800 after rendering1200×800; complete inline fallback retained for short laptops.
 - Final production build/TypeScript passed; isolated Next lint0 errors/warnings (native repo lint unconfigured).190 Chrome checks across regression/third-pass/background/layout suites passed; axe0 tested desktop/mobile/modal; Edge, reduced motion, no-JS narrative and emulated touch verified. QA evidence outside repo in .codex/visualizations/deallens-third-pass.
 - External bad memo EBITDA/date still gated; no live automation changes, push or deployment. IMPLEMENTATION_PROGRESS.md records acceptance, limitations and commit checkpoint. Local production preview port3000.
+
+### DealLens knowledge-base update — 2026-11-18
+- Filled all 13 sections of `backend/uploads/deallens.md` from the prior context file, the DealLens repository, and the current portfolio case study. Distinguished synthetic results, illustrative walkthrough elements, and unresolved memo and capture issues.
+- Verified exact front matter, zero HTML comments, and nine chunks with DealLens metadata using the portfolio ingestion code. The updated file is ready for owner review before rebuilding the index.
+- Applied the review findings on supplied screening recommendations, preset time estimates, self-clearing Airtable views, scoring thresholds, financial formats, and the unpopulated Review Notes table. Rechecked exact front matter and all 13 sections. The revised file parses into 10 chunks. The index has not been rebuilt.
+- Added the supplied design decisions and trade-offs section. Cross-checked deal statuses, score comparisons, and the captured 45-minute intake and 25-minute diligence estimates against the prototype evidence. Ingestion validation passed for 14 sections and 17 chunks with the original front matter and no HTML comments. The index has not been rebuilt.
+
+### Microsoft Foundry lab research — 2026-11-24
+- Verified the Document Intelligence F0 allowance and recommended a standalone DealLens lab that extracts and validates financial fields from synthetic CIM PDFs. Next step for the lab is provisioning an F0 resource and testing the Layout model in Document Intelligence Studio.
+
+### Portfolio landing page discussion — 2026-11-25
+
+- Reviewed Lucas Lima’s portfolio alongside the current home, Projects, and Ask About Chase pages. Proposed visible top navigation, a smaller personal introduction paired with a DealLens preview, and a first scroll into the existing chat experience.
+- The layout is a proposal for review. The next design decision is which introduction and project to feature together.
+
+### AI Evaluation Lab portfolio selection
+
+- Commit `9fc4bd6` on `feat/ai-evaluation-lab-page` features Experiments 004, 005, and 006 under their original numbers. The Projects card and Lab page feature 005 first. Portfolio copy and examples use these three studies.
+- The production build and targeted ESLint passed. Browser checks verified the Projects link, carousel, scorecards, and case-study destinations. The three-digit labels fit at 427 and 1440 px. The build reported lint warnings in unrelated files.
+- Preview at `http://127.0.0.1:3100/projects/ai-evaluation-lab`. The commit is local. Source routing remains an offline pilot in the research repository and is excluded from the portfolio page while in progress.

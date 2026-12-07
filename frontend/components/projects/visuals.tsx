@@ -1,11 +1,13 @@
 import Image from 'next/image'
 import { ABILITIES } from '@/lib/peai-book-data'
+import { EXPERIMENTS } from '@/lib/eval-lab-data'
 
 /**
  * The preview well for each project. Two real captures where they read well
  * on paper (DealLens's Airtable dashboard, the live PEAI chat homepage); the
- * rest are schematic plates drawn on tokens. Every plate is illustrative:
- * no numbers here are results, and the classes (`pl-*`, `t-*`, `ln-*`) are
+ * rest are schematic plates drawn on tokens. Every plate is illustrative
+ * except the AI Evaluation Lab's, which draws the featured study's scored
+ * result straight from lib/eval-lab-data.ts. No other number here is a result, and the classes (`pl-*`, `t-*`, `ln-*`) are
  * defined in projects-css.ts so the plates carry no colour literals.
  *
  * Replace an entry with an `img` once a real screenshot exists.
@@ -218,6 +220,32 @@ function ModelMatrixPlate() {
   )
 }
 
+/** Real scored result, drawn from the Lab data so the plate cannot drift. */
+function EvalLabPlate() {
+  const study = EXPERIMENTS[0]
+  const x0 = 186
+  const span = 270
+  return (
+    <Plate label={`AI Evaluation Lab, Experiment ${study.number}: ${study.measure.toLowerCase()} for four context versions`}>
+      <rect className="pl-card-strong" x="26" y="22" width="468" height="196" rx="10" />
+      <text className="t-mono t-ink" x="44" y="46" fontSize="9" fontWeight="600">EXPERIMENT {study.number} · FINANCE SQL</text>
+      <text className="t-mono t-lede" x="476" y="46" fontSize="9" textAnchor="end">{study.measure.toUpperCase()}</text>
+      {study.bars.map((b, i) => {
+        const y = 66 + i * 36
+        const w = Math.max(4, (b.value / b.max) * span)
+        return (
+          <g key={b.label}>
+            <text className={`t-sans ${b.best ? 't-ink' : 't-body'}`} x="44" y={y + 15} fontSize="11" fontWeight={b.best ? 600 : 400}>{b.label}</text>
+            <rect className="pl-rule" x={x0} y={y + 4} width={span} height="16" rx="4" />
+            <rect className={b.best ? 'pl-bar-green' : 'pl-bar-ink-72'} x={x0} y={y + 4} width={w} height="16" rx="4" />
+            <text className={`t-mono ${b.best ? 't-green' : 't-muted'}`} x={x0 + span + 8} y={y + 16} fontSize="9.5">{b.readout}</text>
+          </g>
+        )
+      })}
+    </Plate>
+  )
+}
+
 function Shot({ src, alt, position }: { src: string; alt: string; position: string }) {
   return (
     <Image
@@ -245,6 +273,7 @@ export function ProjectVisual({ slug }: { slug: string }) {
     case 'ai-venture-architect': return <VenturePlate />
     case 'career-radar': return <CareerRadarPlate />
     case 'peai-book-ml-model-matrix': return <ModelMatrixPlate />
+    case 'ai-evaluation-lab': return <EvalLabPlate />
     default: return null
   }
 }

@@ -36,6 +36,7 @@ const STANDALONE_ROUTES = new Set([
   'ai-venture-architect',
   'career-radar',
   'oss-dependency-risk-agent',
+  'ai-evaluation-lab',
   'modelpilot',
 ])
 
