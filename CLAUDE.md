@@ -60,80 +60,104 @@ PUT  /jobs/{id}/shortlist   → Update shortlist status
 - backend/uploads/ — Raw uploaded files
 
 ## Frontend Pages (Current)
-Public recruiter-facing routes (in sidebar nav):
-- /                       → Landing page (ConstellationCanvas hero, 6 entry cards, no sidebar)
-- /about                  → Architect Profile (structured resume view)
-- /knowledge-base         → Ask About Chase (RAG chat + right panel: evidence check + answer quality + sources)
-- /projects               → Two-tier project index: 2 featured bands + 6 selected cards, no filters
+The whole public site uses the **Warm Paper** design (merged in PR #8, December 2026). See
+"Warm Paper Design System" below. Navigation is one global `TopPillNav`; there is no sidebar.
+
+Public recruiter-facing routes (in the top pill nav):
+- /                       → Overview + Ask About Chase: a two-section scroll-snap deck
+                            (`components/home/HomeDeck.tsx`), `#overview` above `#ask`
+- /knowledge-base         → The same `AskAboutChase` component on its own route, kept for bookmarks
+                            and `?q=` links (`app/knowledge-base/KnowledgeBaseClient.tsx`)
+- /about                  → Profile: editorial resume view (`components/profile/`, data in `lib/profile-data.ts`)
+- /projects               → Filterable split index with a sticky dossier (see "Project Index System")
 - /projects/[slug]        → Catch-all for slugs with no standalone page; redirects to /projects?open=<slug>
-- /projects/deallens      → Dedicated full-screen product demo page (8 story sections, interactive hotspots, gallery, CTA)
-- /projects/kb-agent      → Standalone case study (shared case-study chrome)
-- /projects/rentalshield-nyc          → Standalone case study (shared case-study chrome)
-- /projects/ai-venture-architect      → Standalone case study (shared case-study chrome)
-- /projects/career-radar              → Standalone case study (shared case-study chrome)
-- /projects/oss-dependency-risk-agent → Standalone case study (shared case-study chrome)
+- /projects/deallens      → DealLens case study (own implementation, not the shared chrome)
+- /projects/kb-agent      → Case study on the shared chrome, rebuilt in PR #6 (sections 01–06, reflection, closing CTA)
+- /projects/ai-evaluation-lab         → Case study on the shared chrome: a scorecard of three experiments
+- /projects/rentalshield-nyc          → Case study on the shared chrome (preliminary, placeholder hero)
+- /projects/ai-venture-architect      → Case study on the shared chrome (preliminary, placeholder hero)
+- /projects/career-radar              → Case study on the shared chrome (preliminary, placeholder hero)
+- /projects/oss-dependency-risk-agent → Case study on the shared chrome (preliminary, placeholder hero)
 - /projects/peai-chat-assistant       → Standalone case study (8 sections, per-section graphics, expandable citations)
 - /projects/peai-book-ml-model-matrix → Standalone case study (7 sections, one sticky AbilityGrid in 3 modes)
-- /how-it-works           → How It Works (pipeline explanation, tech stack, product vision)
+- /how-it-works           → How It Works (theme-only Warm Paper pass; content redesign deferred)
 
-Hidden routes (functional, not in nav):
-- /diagnostics            → Answer Quality Check (session-based eval, linked from knowledge-base panel)
+`?q=<question>` on `/`, `/#ask` or `/knowledge-base` prefills the Ask composer and focuses it.
+It never sends on its own. Case studies and project dossiers link into it.
+
+Hidden routes (functional, not in nav, still reachable by URL; see Phase 16):
+- /diagnostics            → Answer Quality Check (session-based eval, reads sessionStorage
+                            `career-architect-answer-quality-session`)
 - /job-preferences        → Job preferences editor
 - /top-fit-jobs           → Ranked jobs with fit scoring and shortlist
 - /admin                  → Demo Lab (upload, rebuild, regenerate)
 
+## Warm Paper Design System
+Built from the approved handoff in `docs/redesign-handoff/` (`DESIGN_SYSTEM.md`,
+`IMPLEMENTATION_NOTES.md`, per-page specs and HTML prototypes). Read those before restyling a page.
+- **Tokens** (`app/globals.css`): paper `--paper` `#f4f4f2`, ink `--ink` `#121211`, translucent
+  white panels `--panel` / `--panel-2` / `--panel-3`, `--panel-solid` `#ffffff`. The legacy names
+  the older pages use (`--bg`, `--ink-rgb`, `--accent`, `--accent-ink`, `--accent-rgb`) are aliased
+  onto the new palette, so pages that were never restyled stay legible. `--accent` is now ink, so
+  text on an accent fill is still `var(--accent-ink)`.
+- **Type**: `--font-sans` is General Sans (loaded from Fontshare in `app/layout.tsx`, with Inter
+  as fallback); `--font-mono` is Geist Mono (`geist` package). Use `var(--font-mono)` in page CSS,
+  never a `'JetBrains Mono'` literal.
+- **Nav**: `components/TopPillNav.tsx`, rendered once in the root layout. On `/` it highlights
+  Overview or Ask from scroll position; elsewhere "Ask About Chase" goes to `/#ask`.
+- **Ask**: `components/AskAboutChase.tsx`, with `components/ask/` (`AnswerMarkdown`,
+  `QualityDrawer`, `ask-data.ts`). Answers render as safe Markdown with clickable `[n]` citations.
+- `ConstellationCanvas` is shared by the home deck, `/knowledge-base`, `/about` and `/projects`.
+- No longer imported anywhere since the redesign, kept but dead: `FeaturedProject`, `ProjectCard`,
+  `GlassCard`, `AnimatedReveal`. Delete them in a cleanup pass rather than reviving them.
+
 ## Project Index System
-`frontend/app/projects/page.tsx` holds two tiers, both in display order. Every slug in both
-tiers has a standalone page.
+`app/projects/page.tsx` owns routing and the overlay; the index itself is
+`components/projects/ProjectsIndex.tsx`. The left column lists every project; the right column is
+a sticky dossier for the active one (hover, focus or ↑/↓ changes it, a click opens the page). At
+1020px and below the dossier opens inline under the tapped row.
 
-`FEATURED` — rendered by `components/FeaturedProject.tsx` (context paragraph, status dot, node list):
-1. KB Agent — Proposal Intelligence Platform
-2. DealLens — PE CIM Intelligence Workflow
+Data: `lib/projects-data.ts` holds only what the index needs (order, tier, filter group, status,
+row copy, pipeline `nodes` or `proof` line, CTA label, Ask prompt, source link). Summaries fall
+back to, and stats and featured stacks always come from, `PROJECT_DETAILS` in
+`lib/project-details.ts`, which stays the content source of record. Preview images are mapped per
+slug in `components/projects/visuals.tsx`: two real captures (DealLens, PEAI Chat), a plate drawn
+from real data for the Lab, and illustrative SVG plates for the rest.
 
-`SELECTED` — rendered by `components/ProjectCard.tsx`:
-3. OSS Dependency Risk Agent
-4. PEAI Chat Assistant
-5. RentalShield NYC
-6. AI Venture Architect
-7. Career Radar
-8. PEAI Book — ML Model Matrix
+Order and tiers:
+- Featured: 01 KB Agent, 02 DealLens, 03 AI Evaluation Lab
+- Selected: 04 OSS Dependency Risk Agent, 05 PEAI Chat Assistant, 06 RentalShield NYC,
+  07 AI Venture Architect, 08 Career Radar, 09 ML Model Matrix (PEAI Book)
 
-There are no filter pills and no `bgImage` prop; both were removed in the Phase 17 redesign.
+Filters: All, Featured, Agents & RAG, Full-Stack & Auto, Evaluation, Published.
 
-Cards open the deep-dive overlay (`ProjectDeepDive`) **unless** their slug is in the
-`STANDALONE_ROUTES` set at the top of `projects/page.tsx`. Those slugs own a full page under
-`app/projects/<slug>/` and the card click calls `router.push('/projects/<slug>')` instead.
-A hand-written `?open=<slug>` for a standalone slug also redirects to the real page.
-Currently **all eight** cards: `deallens`, `peai-chat-assistant`, `peai-book-ml-model-matrix`,
-`kb-agent`, `rentalshield-nyc`, `ai-venture-architect`, `career-radar`,
-`oss-dependency-risk-agent`. The overlay therefore has no live path into it; see the note on
-`STANDALONE_ROUTES` in `projects/page.tsx` for why `ProjectDeepDive` is kept anyway.
+Rows open the deep-dive overlay (`ProjectDeepDive`) **unless** their slug is in
+`STANDALONE_ROUTES` at the top of `projects/page.tsx`; those route to `/projects/<slug>`. A
+hand-written `?open=<slug>` for a standalone slug also redirects to the real page. All **nine**
+slugs are in the set, so the overlay has no live path into it; it is kept as the fallback for a
+project added before its page exists.
 
 **Route precedence:** a static segment beats the dynamic `[slug]` catch-all in the App Router,
 so standalone pages are authoritative automatically. `[slug]/page.tsx` needs no change when
 adding one.
 
-Deep-dive overlay content lives in `frontend/lib/project-details.ts`.
-
 ## DealLens Product Demo Page
-`frontend/app/projects/deallens/page.tsx` — self-contained, full-screen (position: fixed, z-index: 60).
-- Sticky scroll progress bar (gold gradient)
-- Sticky back nav ("← Back to Projects")
-- 8 story sections with useInView scroll animations (split and full-width alternating)
-- Section 3: Zapier workflow diagram with 13 interactive pulsing hotspots
-- Section 4: Airtable workspace with 8 interactive pulsing hotspots
-- Section 7: Slack/memo image with 3 annotation pill overlays
-- Section 8: closing attribution strip
-- Section 9: gallery (14 screenshots, thumbnail strip with prev/next, click-to-select)
-- Section 10: CTA (GitHub link + scroll-to-top)
-
-Image assets live in `frontend/public/images/deallens/` (8 section images) and
-`frontend/public/images/deallens/gallery/` (14 gallery images). All placed and committed.
+`frontend/app/projects/deallens/page.tsx` is a server component with its own implementation (not
+the shared chrome). It is a normal scrolling page now, not the fixed full-screen overlay the
+Session 15 version was; it was rebuilt in the October 2026 second and third passes (see
+`IMPLEMENTATION_PROGRESS.md` and `AGENTS.md`).
+- Sections, in order: `DealLensHero`, `DealLensJourney` (animated scenes, motion in
+  `useSceneMotion.ts`), `DealDataModel`, `ProjectEvidence`, then a reflection section and CTA.
+  All in `components/deallens/`, with shared primitives in `Primitives.tsx`.
+- Copy lives in `lib/deallens-copy.ts`; facts and the repo link in `lib/deallens-data.ts`.
+- Images live in `frontend/public/images/deallens/` (section images, `gallery/`, `proof/`).
+- A Warm Paper redesign of this page exists only as an HTML prototype on the local branch
+  `feat/deallens-page-redesign`.
 
 ## PEAI Standalone Case Study Pages
-Both follow the DealLens routing precedent and the How It Works visual system. Server
-component exporting `metadata`, rendering one client component. Page shell is `main.pl-5`
-with an inner `px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]`. CSS is scoped
+Both follow the DealLens routing precedent. They predate Warm Paper and were restyled only
+through the shared tokens and `--font-mono`. Server component exporting `metadata`, rendering
+one client component. Page shell is a page-root `div` wrapping `<main>`, with an inner `px-6 md:px-10 pb-24 pt-24 mx-auto w-full max-w-[1280px]`. CSS is scoped
 `<style jsx global>` under a page-root class (`.peai-chat`, `.peai-book`), so nothing leaks
 to other routes.
 
@@ -172,13 +196,15 @@ from the book (no RNNs, ARIMA, GPT or few-shot). The author-is-Chase's-father li
 **exactly once**, inside §2 "The background".
 
 ## Standalone Case Study Pages (the shared family)
-Five pages share one chrome: KB Agent, RentalShield NYC, AI Venture Architect, Career Radar and
-OSS Dependency Risk Agent. DealLens and the two PEAI pages predate it and keep their own
+Six pages share one chrome: KB Agent, AI Evaluation Lab, RentalShield NYC, AI Venture Architect,
+Career Radar and OSS Dependency Risk Agent. DealLens and the two PEAI pages predate it and keep their own
 self-contained implementations. **Do not migrate them** without being asked; they were signed
 off as they are.
 
 `components/case-study/chrome.tsx` holds the whole system:
-- **Shell**: `CaseStudyShell` (TopNav, the measured content column, back link, stylesheet).
+- **Shell**: `CaseStudyShell` (the measured content column, back link, stylesheet). Since the
+  redesign it renders no nav of its own and takes no `subtitle` prop; the global `TopPillNav`
+  covers every page.
 - **Atoms**: `Figure`, `Chips`, `HeroPlaceholder`, `TwoUp`, `ContrastPair`, `ProblemFixCards`,
   `PipelineList`, `CapabilityPicker`, `CloseStrip`, `Glyph`.
 - **Hooks**: `useOnceInView`, `useTimeline`, `reveal`.
@@ -193,22 +219,26 @@ Two things here differ from the older pages on purpose:
   pages render with no `.case-study` element present.
 
 Each page keeps **one bespoke figure** in its own `extraCss`, scoped under its own page class
-(`.kb-agent`, `.rentalshield`, `.venture`, `.radar`, `.ossrisk`).
+(`.kb-agent`, `.evallab`, `.rentalshield`, `.venture`, `.radar`, `.ossrisk`). KB Agent and the Lab
+have since outgrown that: KB Agent is six section modules plus a reflection and the shared
+`ProjectClosing` CTA (`components/case-study/ProjectClosing.tsx`), and the Lab is an expandable
+scorecard with all copy in `lib/eval-lab-data.ts`.
 
-All five follow the same eight-section arc: hero, what I built, the problem, the foundation,
+The four preliminary pages (RentalShield, AI Venture Architect, Career Radar, OSS) follow the
+same eight-section arc: hero, what I built, the problem, the foundation,
 the system, the hard part, in practice, close. **No sticky mechanic on any of them**, following
 the PEAI Chat precedent rather than the Book's.
 
-**Content is preliminary across all five and no visuals are finalized.** That is a blocker on
-Phase 16 and on any public deploy; see "Current Phase". Every fact is carried
-over from that project's entry in `lib/project-details.ts`; nothing is invented. Each hero uses
-a CSS placeholder frame rather than `next/image`, and every figure is drawn in CSS, so the five
-pages ship with **zero new image assets** and hold their aspect ratios for later captures.
+**Content is preliminary on those four and no visuals are finalized.** That is a blocker on
+any public deploy; see "Current Phase". Every fact is carried over from that project's entry in
+`lib/project-details.ts`; nothing is invented. Each hero uses `HeroPlaceholder`, a CSS frame
+rather than `next/image`, and every figure is drawn in CSS, so they ship with **zero image
+assets** and hold their aspect ratios for later captures.
 
 Open items, deliberately not resolved:
-- `project-details.ts` now names all six KB Agent workflows (ask, agent, score, gaps, draft,
-  compare). §7 of that page still shows six documented capabilities, which are not the same six.
-  Reconcile in the content pass.
+- `project-details.ts` names all six KB Agent workflows (ask, agent, score, gaps, draft,
+  compare). The pre-rebuild KB Agent page showed a different six; check the rebuilt page against
+  that list before calling it reconciled.
 - The OSS source gives both "800+ repos monitored" and "705 scored daily". Both appear on that
   page where each belongs rather than being reconciled into one number.
 - Signal-weight bars on the RentalShield and OSS pages are illustrative; the sources state the
@@ -234,30 +264,32 @@ Open items, deliberately not resolved:
 - [x] Phase 14: DealLens product demo page — dedicated /projects/deallens with 8 story sections, interactive hotspots, scroll progress, gallery
 - [x] Phase 15: PEAI standalone case study pages (Chat + Book), shared typography atoms
 - [ ] Phase 16: Public/private route separation (gate /admin, /top-fit-jobs, /job-preferences).
-      **Also blocks on the content pass for the five shared-chrome case studies** (see
-      "Current Phase") — they are themed but preliminary, and the first public deploy must
-      not ship placeholder heroes
+      WIP on the unpushed local branch `feat/phase-16-route-gating` (one commit, based on the
+      pre-redesign main, so expect to rebase it)
+- [x] Phase 17: /projects two-tier redesign (superseded by Warm Paper's split index)
+- [x] Phase 18: Warm Paper redesign of the whole public site, plus the AI Evaluation Lab case
+      study (PRs #7 and #8, merged 2026-12-07)
 
 ## Current Phase
-The /projects redesign (two tiers, no filters) and all eight standalone case study pages are in.
-Every project slug now owns a real page; the ProjectDeepDive overlay has no live path into it and
-is kept only as the fallback for a card added before its page exists.
+As of 2026-12-07, main has the Warm Paper redesign and all nine project pages. Nothing is
+deployed: there is no Vercel or Netlify project, no host config and no deployment checks on PRs.
 
-Next on these pages: the five shared-chrome case studies (KB Agent, RentalShield, AI Venture
-Architect, Career Radar, OSS Dependency Risk Agent) carry the PEAI theme but their content and
-visuals are preliminary by design, pending per-page design layouts. See the open items under
-"Standalone Case Study Pages".
+**Deploy blockers. Do not wire up a public host until all three are done:**
+1. **Route gating (Phase 16).** `/admin`, `/top-fit-jobs` and `/job-preferences` are hidden from
+   nav but reachable by URL, and `/admin` can trigger a paid ingestion run.
+2. **The four preliminary case studies** (RentalShield, AI Venture Architect, Career Radar, OSS)
+   show `HeroPlaceholder` frames where screenshots belong. Either finish their content pass or
+   pull their slugs out of `STANDALONE_ROUTES` so those rows fall back to `ProjectDeepDive`.
+3. **Mobile nav.** At 390px the `TopPillNav` wraps to two rows and crowds the case-study back link.
 
-**That is a deploy blocker, not a nice-to-have.** All five are reachable from the /projects
-cards, and each shows a CSS placeholder frame where a screenshot belongs. Landing them on main
-was safe only because nothing is deployed. Do not wire up a public host until either their
-content pass is done, or their slugs are pulled back out of `STANDALONE_ROUTES` so those cards
-fall back to the finished `ProjectDeepDive` content.
-
-Open: **public/private route separation** — `/admin`, `/top-fit-jobs` and `/job-preferences`
-are hidden from nav but still reachable by URL, and `/admin` can trigger ingestion. This
-matters before any public deployment. There is no Vercel or Netlify preview wired up to this
-repo as of November 2026 (no config, no GitHub App, no deployment checks on PRs).
+Work in flight outside main:
+- **ModelPilot** page: uncommitted work in the Antigravity worktree
+  (`~/.gemini/antigravity/worktrees/career-intelligence-agent/portfolio_frontend_redesign`, branch
+  `feat/modelpilot-page`). It also edits `/projects` files, so it will need a merge onto main.
+- **DealLens redesign**: one HTML prototype on the local branch `feat/deallens-page-redesign`.
+- **Knowledge-base context docs** (`backend/uploads/*.md`, gitignored, so they exist only on
+  disk): being rewritten to the KB Agent template, then one owner-approved rebuild. See the
+  `kb-rebuild-pending` memory.
 
 ## Run Commands
 Backend (run from backend/ dir, port 8765):
@@ -290,14 +322,16 @@ Backend venv uses Python 3.11.9 (not 3.13 — no pre-built numpy wheels exist fo
 - Chroma is the vector DB for MVP; Pinecone upgrade not planned for v1
 - OpenAI is the sole LLM provider for v1 — do not abstract for multi-provider until v2
 - Pin LangGraph at 0.2.28 — do not upgrade without explicit instruction
-- All pages with a fixed TopNav (h-16 = 64px) must have at least pt-16 top padding; use pt-24 for breathing room
-- Full-screen overlay pages (ProjectDeepDive, DealLens demo) use position: fixed, inset: 0, z-index: 60
+- The fixed `TopPillNav` floats over every page: content needs top padding to clear it. The
+  shared case-study shell uses `pt-24`; the index and profile pages set their own in scoped CSS
+- `ProjectDeepDive`, the only full-screen overlay left, uses position: fixed, inset: 0, z-index: 60
 - `Eyebrow`, `Heading2` and `Divider` live in `frontend/components/shared/typography.tsx` and are
   imported by how-it-works and both PEAI case study pages. Import them, never redefine them
 - Long-form editorial pages scope their CSS with `<style jsx global>` under a page-root class
   rather than adding to globals.css, so one page's rules cannot reach another route
-- No new color literals on editorial pages — use the existing tokens (`--accent`, `--accent-ink`,
-  `--panel`, `--panel-2`, `--panel-solid`, `--ink-rgb`, `--accent-rgb`)
+- No new color literals on editorial pages — use the existing tokens (`--ink`, `--ink-rgb`,
+  `--paper`, `--accent`, `--accent-ink`, `--accent-rgb`, `--panel`, `--panel-2`, `--panel-3`,
+  `--panel-solid`)
 - `--accent` is dark: text on an accent fill must be `var(--accent-ink)`, not ink
 - Scroll reveals are one shot. `useInView` never resets; for staged sequences use an observer
   that disconnects after firing. Nothing should replay on scroll back
@@ -474,3 +508,20 @@ from the Lab repo's `docs/portfolio/*.md`) and as the third featured band on /pr
   section links to the original GPT results and the Claude replication. The local source
   document uses the same label. The production build, targeted ESLint, and Playwright
   navigation and scorecard checks passed at 390 and 1440 px.
+
+### Session 22 — 2026-12-07
+Consolidated the parallel branches onto main.
+- PR #7 merged the AI Evaluation Lab branch, with the KB Agent copy fixes (RRF at k=60 in app
+  code, accurate gap-analysis and readiness-scoring copy), six new gold eval questions
+  (q013–q018) and `backend/scripts/retrieval_balance.py`.
+- PR #8 merged the Warm Paper redesign, which had been built in a separate Antigravity worktree
+  and never pushed. Where it replaced a page it won the conflict; the Lab was then carried into
+  the new index as featured row 03 under a new Evaluation filter.
+- Copy decided against the source docs, not either branch: DealLens has **seven** populated
+  Airtable tables and is a **working prototype** tested on three synthetic CIMs (the redesign
+  had five tables). The unsourced "half a day" KB Agent claim is gone.
+- Verified on a production build: typecheck, build, all routes, `?q=` prefill, `?open=`
+  redirect, no console errors, no horizontal overflow at an 800px pane and at 390px. Not checked
+  at 1440 or wider.
+- `.claude/launch.json` (untracked) starts `frontend-prod` on 3000 and `backend` on 8765 for the
+  browser pane. Run `npm run build` first; `next start` serves whatever build exists.
