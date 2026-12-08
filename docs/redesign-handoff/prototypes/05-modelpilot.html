@@ -1,0 +1,3363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ModelPilot — An AI Agent Skill for Claude Code &amp; Codex | Chase Sinclair</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background: #f4f4f2;
+      color: #121211;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .proto-root {
+      /* Warm Paper Editorial Design System */
+      --p-paper: #f4f4f2;
+      --p-paper-rgb: 244, 244, 242;
+      --p-stage: rgba(255, 255, 255, 0.72);
+      --p-surface-solid: #ffffff;
+      --p-ink: #121211;
+      --p-ink-rgb: 18, 18, 17;
+      --p-muted: #6d6c66;
+      --p-lede: #8a8983;
+      --p-rule: #d6d5cf;
+      --p-rule-soft: #e2e1dc;
+      --p-pill: rgba(228, 228, 224, 0.62);
+      --p-pill-hover: rgba(214, 214, 209, 0.80);
+      --p-pill-active: rgba(18, 18, 17, 0.90);
+
+      /* ModelPilot Muted Slate-Blue Accent */
+      --mp-accent: #2f5d8c;
+      --mp-accent-tint: rgba(47, 93, 140, 0.10);
+      --mp-accent-border: rgba(47, 93, 140, 0.28);
+
+      /* Semantic Status Tokens (always paired with icon + text) */
+      --p-green: #3f8a52;
+      --p-green-text: #276738;
+      --p-green-tint: rgba(63, 138, 82, 0.12);
+      --p-green-ring: rgba(63, 138, 82, 0.18);
+      --p-dev: #a85527;
+      --p-dev-tint: rgba(168, 85, 39, 0.11);
+      --p-unk: #6d6c66;
+      --p-unk-tint: rgba(18, 18, 17, 0.06);
+
+      /* Contained Dark Terminal Surfaces */
+      --term-bg: #161615;
+      --term-chrome: #1c1c1a;
+      --term-panel: #1f1f1d;
+      --term-border: rgba(244, 244, 242, 0.11);
+      --term-ink: #f4f4f2;
+      --term-muted: #a1a098;
+      --term-accent: #82b5e8;
+      --term-green: #7dd396;
+
+      --p-gutter: clamp(20px, 2.8vw, 40px);
+      --p-font-sans: "General Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      --p-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      position: relative;
+      min-height: 100vh;
+      overflow-x: clip;
+      font-family: var(--p-font-sans);
+      color: var(--p-ink);
+      background: var(--p-paper);
+      letter-spacing: -0.01em;
+    }
+
+    /* Focus rings for keyboard accessibility */
+    button:focus-visible, a:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--mp-accent);
+      outline-offset: 2px;
+    }
+
+    /* ── Masthead-Only Constellation Backdrop ───────────────────────────── */
+    .masthead-canvas-wrap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 440px;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, #000 0%, #000 54%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 54%, transparent 100%);
+    }
+    #constellation { width: 100%; height: 100%; display: block; }
+
+    /* ── Fixed Top Pill Navigation ──────────────────────────────────────── */
+    .st-header {
+      position: fixed;
+      top: 16px;
+      left: var(--p-gutter);
+      right: var(--p-gutter);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .st-header::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 92px;
+      background: linear-gradient(var(--p-paper) 30%, rgba(244, 244, 242, 0));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    .st-nav, .st-side {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; pointer-events: auto;
+    }
+    .st-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 42px; padding: 0 18px; border-radius: 99px; border: none;
+      background: var(--p-pill);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      color: var(--p-ink);
+      font-family: var(--p-font-sans); font-size: 15px; font-weight: 500;
+      letter-spacing: -0.01em; cursor: pointer; text-decoration: none; white-space: nowrap;
+      transition: background 220ms cubic-bezier(.23,1,.32,1), color 220ms ease, padding 240ms cubic-bezier(.23,1,.32,1);
+    }
+    .st-pill:hover { background: var(--p-pill-hover); padding: 0 21px; }
+    .st-pill[aria-current="page"] { background: var(--p-pill-active); color: var(--p-paper); }
+    .st-pill[aria-current="page"]:hover { background: var(--p-ink); }
+    .st-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--p-green);
+      box-shadow: 0 0 0 3px var(--p-green-ring);
+      flex-shrink: 0;
+      animation: statusPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(63,138,82,0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(63,138,82,0.06); }
+    }
+    @media (max-width: 900px) {
+      .st-work { display: none; }
+      .st-pill { height: 36px; padding: 0 13px; font-size: 13px; }
+      .st-pill:hover { padding: 0 15px; }
+    }
+
+    /* ── Main Editorial Column ──────────────────────────────────────────── */
+    .ed-main {
+      position: relative;
+      z-index: 2;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 106px var(--p-gutter) 84px;
+    }
+
+    .crumb-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 20px;
+      padding-bottom: 24px;
+      font-family: var(--p-font-mono); font-size: 11px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--p-muted);
+    }
+    .crumb-back {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: var(--p-muted); text-decoration: none; transition: color 180ms ease;
+    }
+    .crumb-back:hover { color: var(--p-ink); }
+
+    .ed-section {
+      padding: 54px 0;
+      border-top: 1px solid var(--p-rule);
+      scroll-margin-top: 84px;
+    }
+    .sec-kicker {
+      font-family: var(--p-font-mono); font-size: 11px; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--p-muted); margin: 0;
+    }
+    .sec-kicker b { color: var(--p-ink); font-weight: 600; margin-right: 8px; }
+    .sec-title {
+      margin: 10px 0 0;
+      font-size: clamp(26px, 2.9vw, 38px); font-weight: 500;
+      letter-spacing: -0.036em; line-height: 1.09; color: var(--p-ink);
+      max-width: 28ch;
+    }
+    .sec-title .muted { color: var(--p-lede); font-weight: 400; }
+    .sub-title {
+      margin: 0 0 10px;
+      font-size: clamp(20px, 2vw, 24px); font-weight: 500;
+      letter-spacing: -0.028em; line-height: 1.2; color: var(--p-ink);
+    }
+    .ed-prose {
+      font-size: 15.5px; line-height: 1.68; color: #3f3e3a;
+      margin: 0 0 14px; max-width: 60ch;
+    }
+    .ed-prose:last-child { margin-bottom: 0; }
+    .ed-prose strong { color: var(--p-ink); font-weight: 500; }
+    .ed-prose code {
+      font-family: var(--p-font-mono); font-size: 13px; color: var(--p-ink);
+      background: rgba(18,18,17,0.055); padding: 1px 6px; border-radius: 5px;
+    }
+    .ed-link-inline {
+      color: var(--mp-accent); text-decoration: underline;
+      text-underline-offset: 3px; text-decoration-color: rgba(47,93,140,0.35);
+      transition: text-decoration-color 180ms ease;
+    }
+    .ed-link-inline:hover { text-decoration-color: var(--mp-accent); }
+
+    /* Reveals */
+    .reveal {
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 520ms cubic-bezier(.16,1,.3,1), transform 520ms cubic-bezier(.16,1,.3,1);
+    }
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* Visual Stage */
+    .viz-stage {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--p-stage);
+      border: 1px solid var(--p-rule-soft);
+      border-radius: 16px;
+      padding: 20px 22px 16px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .viz-stage svg {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+    }
+    .viz-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+    .viz-kicker {
+      font-family: var(--p-font-mono); font-size: 10.5px;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--p-muted);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .viz-kicker strong { color: var(--p-ink); font-weight: 600; }
+    .viz-caption {
+      margin-top: 14px; padding-top: 10px;
+      border-top: 1px solid var(--p-rule-soft);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px 16px;
+      font-size: 12.5px; line-height: 1.45; color: var(--p-muted);
+    }
+
+    /* Buttons */
+    .cta-dark-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 41px; padding: 0 19px; border-radius: 99px;
+      border: 1px solid var(--p-ink); background: var(--p-ink); color: var(--p-paper);
+      font-family: var(--p-font-sans); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: opacity 180ms ease, transform 200ms cubic-bezier(.23,1,.32,1);
+    }
+    .cta-dark-pill:hover { opacity: 0.88; transform: translateY(-1px); }
+
+    .cta-ghost-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 41px; padding: 0 16px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: rgba(255,255,255,0.62); color: var(--p-ink);
+      font-family: var(--p-font-sans); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      transition: border-color 180ms ease, background 180ms ease, transform 200ms cubic-bezier(.23,1,.32,1);
+    }
+    .cta-ghost-pill:hover { border-color: var(--p-ink); background: #ffffff; transform: translateY(-1px); }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 44px;
+      align-items: start;
+      margin-top: 22px;
+    }
+    @media (max-width: 920px) { .split-2 { grid-template-columns: 1fr; gap: 26px; } }
+
+    /* ── §01 HERO + ANIMATED CODING CONVERSATION ────────────────────────── */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 42px;
+      align-items: start;
+      padding-bottom: 38px;
+    }
+    .hero-grid > *, .split-2 > *, .eval-row > * { min-width: 0; }
+    @media (max-width: 980px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } }
+    @media (max-width: 560px) { .ed-main { padding-top: 122px; } }
+
+    .platform-badges {
+      display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px;
+      margin-bottom: 14px;
+    }
+    .plat-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px;
+      border: 1px solid var(--p-rule);
+      background: rgba(255,255,255,0.70);
+      font-family: var(--p-font-mono); font-size: 10.5px; font-weight: 500;
+      color: var(--p-ink);
+    }
+    .plat-badge .dot-claude { width: 6px; height: 6px; border-radius: 50%; background: #c46a3b; }
+    .plat-badge .dot-codex  { width: 6px; height: 6px; border-radius: 50%; background: var(--mp-accent); }
+    .plat-badge.is-v1 {
+      border-color: var(--mp-accent-border);
+      background: var(--mp-accent-tint);
+      color: var(--mp-accent);
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(44px, 5.1vw, 66px); font-weight: 500;
+      letter-spacing: -0.048em; line-height: 0.96; color: var(--p-ink);
+    }
+    .hero-subtitle {
+      margin: 12px 0 0;
+      font-size: clamp(20px, 1.9vw, 25px); font-weight: 500;
+      letter-spacing: -0.025em; line-height: 1.24; color: var(--mp-accent);
+    }
+    .hero-lead {
+      margin: 16px 0 0;
+      font-size: 16px; line-height: 1.64; color: #3f3e3a; max-width: 50ch;
+    }
+    .hero-actions {
+      margin-top: 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .hero-install-note {
+      margin-top: 12px;
+      font-size: 13px; color: var(--p-muted); line-height: 1.5;
+    }
+
+    /* Contained Dark Native Coding Conversation (Hero Graphic) */
+    .hero-chat-shell {
+      background: var(--term-bg);
+      color: var(--term-ink);
+      border-radius: 15px;
+      border: 1px solid rgba(18,18,17,0.20);
+      overflow: hidden;
+      box-shadow: 0 20px 46px rgba(18,18,17,0.12);
+    }
+    .hc-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      padding: 10px 14px;
+      background: var(--term-chrome);
+      border-bottom: 1px solid var(--term-border);
+    }
+    .hc-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .hc-dots { display: flex; gap: 5px; }
+    .hc-dots span { width: 8.5px; height: 8.5px; border-radius: 50%; background: rgba(244,244,242,0.22); }
+    .hc-host-switch {
+      display: inline-flex; padding: 2px; border-radius: 99px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--term-border);
+    }
+    .hc-host-btn {
+      border: none; background: transparent; color: var(--term-muted);
+      font-family: var(--p-font-mono); font-size: 10px; padding: 4px 9px;
+      border-radius: 99px; cursor: pointer; transition: all 160ms ease;
+    }
+    .hc-host-btn[aria-pressed="true"] {
+      background: rgba(244,244,242,0.14); color: var(--term-ink); font-weight: 500;
+    }
+    .hc-right {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .hc-active-model {
+      font-family: var(--p-font-mono); font-size: 10px;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(255,255,255,0.06); color: #d6d5ce;
+    }
+    .hc-replay-btn {
+      border: 1px solid var(--term-border); background: transparent; color: var(--term-muted);
+      font-family: var(--p-font-mono); font-size: 10px; padding: 3px 8px;
+      border-radius: 99px; cursor: pointer; transition: color 160ms ease, border-color 160ms ease;
+    }
+    .hc-replay-btn:hover { color: var(--term-ink); border-color: rgba(244,244,242,0.35); }
+
+    .hc-body {
+      padding: 16px 18px 16px;
+      display: flex; flex-direction: column; gap: 11px;
+      min-height: 368px;
+    }
+    .hc-msg {
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 280ms ease, transform 280ms cubic-bezier(.16,1,.3,1);
+    }
+    .hc-msg.show { opacity: 1; transform: none; }
+    .hc-role {
+      font-family: var(--p-font-mono); font-size: 9.5px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--term-muted); margin-bottom: 4px;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .hc-role.is-dev { color: #d6d5ce; }
+    .hc-role.is-mp  { color: var(--term-accent); }
+    .hc-bubble-dev {
+      background: rgba(255,255,255,0.055);
+      border: 1px solid var(--term-border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13.5px; line-height: 1.5; color: var(--term-ink);
+    }
+    .hc-bubble-agent {
+      padding: 2px 0 2px 11px;
+      border-left: 2px solid rgba(244,244,242,0.22);
+      font-size: 13px; line-height: 1.5; color: #cbc9c1;
+    }
+    .hc-cmd-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 8px;
+      background: rgba(130, 181, 232, 0.08);
+      border: 1px solid rgba(130, 181, 232, 0.24);
+      font-family: var(--p-font-mono); font-size: 13px; color: var(--term-ink);
+    }
+    .hc-cmd-prompt { color: var(--term-accent); font-weight: 600; }
+    .hc-cursor {
+      display: inline-block; width: 6.5px; height: 13px;
+      background: var(--term-accent); vertical-align: -2px; margin-left: 2px; opacity: 0;
+    }
+    .hc-cursor.blink { opacity: 1; animation: curBlink 0.85s step-end infinite; }
+    @keyframes curBlink { 50% { opacity: 0; } }
+
+    .hc-status {
+      font-family: var(--p-font-mono); font-size: 10.5px; color: var(--term-green);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .hc-rec-box {
+      background: var(--term-panel);
+      border: 1px solid rgba(244, 244, 242, 0.12);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .hc-rec-model {
+      font-size: 16px; font-weight: 600; color: #ffffff;
+      letter-spacing: -0.02em; margin: 0 0 11px; line-height: 1.2;
+    }
+    .hc-effort-compare {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 440px) {
+      .hc-effort-compare { grid-template-columns: 1fr; }
+      .hc-effort-arr { transform: rotate(90deg); justify-self: center; }
+    }
+    .hc-effort-tile {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(244, 244, 242, 0.14);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .hc-effort-tile.is-rec {
+      border-color: rgba(130, 181, 232, 0.50);
+      background: rgba(47, 93, 140, 0.24);
+    }
+    @keyframes recBlueFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(130, 181, 232, 0.55); border-color: #9bc8f5; background: rgba(47, 93, 140, 0.42); }
+      60%  { box-shadow: 0 0 0 6px rgba(130, 181, 232, 0.08); border-color: #82b5e8; background: rgba(47, 93, 140, 0.30); }
+      100% { box-shadow: 0 0 0 0 rgba(130, 181, 232, 0); border-color: rgba(130, 181, 232, 0.50); background: rgba(47, 93, 140, 0.24); }
+    }
+    .hc-effort-tile.is-rec.pulse-highlight {
+      animation: recBlueFlash 1.15s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    .hc-effort-lbl {
+      font-size: 11px; color: var(--term-muted); margin-bottom: 4px; line-height: 1.2;
+    }
+    .hc-effort-tile.is-rec .hc-effort-lbl { color: #b6d4f2; }
+    .hc-effort-val {
+      font-size: 20px; font-weight: 600; letter-spacing: -0.025em;
+      color: #a6a59d; line-height: 1.15;
+    }
+    .hc-effort-tile.is-rec .hc-effort-val { color: #e8f3ff; }
+    .hc-effort-arr {
+      text-align: center; font-family: var(--p-font-mono);
+      font-size: 15px; color: var(--term-accent); font-weight: 600;
+    }
+    .hc-rec-why {
+      margin: 0 0 9px; font-size: 13px; line-height: 1.5; color: #deddd6;
+    }
+    .hc-rec-rollback {
+      margin: 0; padding-top: 8px; border-top: 1px solid var(--term-border);
+      font-size: 12px; line-height: 1.48; color: var(--term-muted);
+    }
+    .hc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      padding: 9px 16px;
+      background: #121211;
+      border-top: 1px solid var(--term-border);
+      font-family: var(--p-font-mono); font-size: 10px; color: var(--term-muted);
+    }
+    .hc-foot .manual-tag { color: #d6d5ce; }
+
+    /* ── HERO KPI STRIP (Readable Plain-English Support Text) ───────────── */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--p-rule);
+      border-bottom: 1px solid var(--p-rule-soft);
+    }
+    @media (max-width: 780px) { .kpi-strip { grid-template-columns: 1fr; } }
+    .kpi-cell { padding: 22px 26px 22px 0; }
+    .kpi-cell + .kpi-cell {
+      padding-left: 26px; border-left: 1px solid var(--p-rule-soft);
+    }
+    @media (max-width: 780px) {
+      .kpi-cell + .kpi-cell {
+        padding-left: 0; border-left: none; border-top: 1px solid var(--p-rule-soft);
+      }
+    }
+    .kpi-val {
+      font-size: clamp(32px, 3.2vw, 42px); font-weight: 500;
+      letter-spacing: -0.04em; line-height: 1; color: var(--p-ink);
+    }
+    .kpi-val.accent { color: var(--mp-accent); }
+    .kpi-lbl {
+      margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--p-ink);
+    }
+    .kpi-desc {
+      margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: #54534d;
+    }
+    .kpi-footnote {
+      padding: 11px 0 0; font-size: 12.5px; color: var(--p-muted);
+    }
+
+    /* Jump Bar */
+    .jump-bar {
+      margin-top: 20px; padding: 13px 0;
+      border-top: 1px solid var(--p-rule-soft);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 22px;
+    }
+    .jump-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
+    .jump-link {
+      font-family: var(--p-font-mono); font-size: 11px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--p-muted); text-decoration: none; transition: color 160ms ease;
+    }
+    .jump-link b { color: var(--p-lede); font-weight: 500; margin-right: 5px; }
+    .jump-link:hover, .jump-link:hover b { color: var(--p-ink); }
+
+    /* ── §02 INTERACTIVE TASK COMPLEXITY CURVE ──────────────────────────── */
+    .curve-path {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 460;
+      transition: stroke-dashoffset 950ms cubic-bezier(.22, 1, .36, 1);
+    }
+    .curve-band {
+      opacity: 0;
+      transition: opacity 700ms ease 250ms;
+    }
+    .curve-active .curve-path { stroke-dashoffset: 0; }
+    .curve-active .curve-band { opacity: 1; }
+
+    .cx-node {
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 320ms ease;
+    }
+    .curve-active .cx-node { opacity: 1; }
+    .cx-node .cx-ring {
+      transition: r 200ms ease, opacity 200ms ease;
+      opacity: 0;
+    }
+    .cx-node.is-selected .cx-ring, .cx-node:hover .cx-ring {
+      opacity: 1;
+    }
+    .cx-node.is-selected .cx-dot {
+      fill: var(--mp-accent);
+      stroke: #121211;
+      stroke-width: 2;
+    }
+    .cx-node.is-selected .cx-lbl {
+      fill: #121211;
+      font-weight: 600;
+    }
+
+    .cx-inspector {
+      margin-top: 8px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--p-rule-soft);
+      border-left: 3px solid var(--mp-accent);
+    }
+    .cx-ins-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
+    }
+    .cx-ins-title { font-size: 14.5px; font-weight: 600; color: var(--p-ink); }
+    .cx-ins-step {
+      font-family: var(--p-font-mono); font-size: 10px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--mp-accent);
+    }
+    .cx-ins-examples {
+      margin: 0 0 5px; font-size: 12.5px; color: var(--p-muted);
+    }
+    .cx-ins-explain {
+      margin: 0; font-size: 13.5px; line-height: 1.5; color: #2f2e2b;
+    }
+
+    /* ── §03A AGENT SKILLS EQUATION (2 ROWS: #1 + #2 / = #3 WITH ICONS) ─── */
+    .skills-eq-2row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skills-eq-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+    @media (max-width: 560px) {
+      .skills-eq-top { grid-template-columns: 1fr; }
+    }
+    .skills-eq-bot {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 560px) {
+      .skills-eq-bot { grid-template-columns: 1fr; }
+    }
+    .eq-card {
+      padding: 14px 15px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--p-rule-soft);
+      display: flex; flex-direction: column; justify-content: center;
+      transition: transform 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+    }
+    .eq-card-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
+    }
+    .eq-icon {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(47,93,140,0.09); color: var(--mp-accent);
+    }
+    .eq-card.is-skill .eq-icon {
+      background: rgba(130,181,232,0.16); color: #b9d4f0;
+    }
+    .eq-card.is-result .eq-icon {
+      background: var(--mp-accent); color: #ffffff;
+    }
+    .eq-card.is-lit {
+      border-color: var(--mp-accent);
+      box-shadow: 0 6px 20px rgba(47,93,140,0.10);
+    }
+    .eq-card.is-skill {
+      background: #121211; border-color: #121211; color: #f4f4f2;
+      cursor: pointer; text-align: left; width: 100%; font-family: inherit;
+    }
+    .eq-card.is-skill:hover { opacity: 0.92; }
+    .eq-card.is-result {
+      background: rgba(47,93,140,0.06);
+      border-color: var(--mp-accent-border);
+    }
+    .eq-kicker {
+      font-family: var(--p-font-mono); font-size: 9px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--p-muted);
+      margin-bottom: 2px;
+    }
+    .eq-card.is-skill .eq-kicker { color: #b9d4f0; }
+    .eq-card.is-result .eq-kicker { color: var(--mp-accent); font-weight: 600; }
+    .eq-title {
+      font-size: 14.5px; font-weight: 600; color: var(--p-ink); line-height: 1.22;
+    }
+    .eq-card.is-skill .eq-title { color: #ffffff; }
+    .eq-sub {
+      margin-top: 2px; font-size: 12.5px; line-height: 1.44; color: var(--p-muted);
+    }
+    .eq-card.is-skill .eq-sub {
+      color: #c5c4bc; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .eq-op {
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--p-font-mono); font-size: 17px; font-weight: 600; color: var(--p-lede);
+    }
+
+    /* ── §03B FIVE WAYS COMMAND GUIDE + TERMINAL SPLIT ──────────────────── */
+    .action-split {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .action-split { grid-template-columns: 1fr; gap: 22px; } }
+    .cmd-guide {
+      background: var(--p-stage);
+      border: 1px solid var(--p-rule-soft);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+    }
+    .cmd-guide-head h4 {
+      margin: 0; font-size: 16.5px; font-weight: 600; letter-spacing: -0.02em; color: var(--p-ink);
+    }
+    .cmd-guide-head p {
+      margin: 4px 0 12px; font-size: 13px; color: var(--p-muted);
+    }
+    .cmd-list {
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .cmd-row {
+      width: 100%; border: 1px solid var(--p-rule-soft);
+      background: rgba(255,255,255,0.52); text-align: left; cursor: pointer;
+      display: grid; grid-template-columns: 30px 1fr 14px; gap: 6px 12px;
+      align-items: center; padding: 11px 12px; border-radius: 10px;
+      font-family: inherit; transition: background 160ms ease, border-color 160ms ease;
+    }
+    .cmd-row:hover { background: #ffffff; border-color: var(--p-rule); }
+    .cmd-row[aria-selected="true"] {
+      background: #ffffff;
+      border-color: var(--mp-accent);
+      box-shadow: 0 4px 16px rgba(47,93,140,0.08);
+    }
+    .cmd-icon {
+      width: 30px; height: 30px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--mp-accent); background: rgba(47,93,140,0.08);
+    }
+    .cmd-row[aria-selected="true"] .cmd-icon {
+      background: var(--mp-accent); color: #ffffff;
+    }
+    .cmd-name-line {
+      display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px;
+    }
+    .cmd-name {
+      font-size: 14px; font-weight: 600; color: var(--p-ink); line-height: 1.25;
+    }
+    .cmd-scope {
+      font-size: 11.5px; font-weight: 400; color: var(--p-muted);
+    }
+    .cmd-q {
+      display: block; margin-top: 3px; font-size: 12.5px; color: #3f3e3a; line-height: 1.38;
+    }
+    .cmd-code {
+      display: inline-block; margin-top: 4px;
+      font-family: var(--p-font-mono); font-size: 10.5px; color: var(--mp-accent);
+    }
+    .cmd-chev {
+      font-family: var(--p-font-mono); font-size: 13px; color: var(--p-rule);
+      text-align: right; transition: color 160ms ease, transform 160ms ease;
+    }
+    .cmd-row[aria-selected="true"] .cmd-chev {
+      color: var(--mp-accent); transform: translateX(2px);
+    }
+    .cmd-footnote {
+      margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--p-rule-soft);
+      font-size: 12px; line-height: 1.48; color: var(--p-muted);
+    }
+
+    /* Terminal Mode-Specific Comparison Cards (Next & Global) */
+    .term-next-grid, .term-global-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 540px) { .term-next-grid, .term-global-grid { grid-template-columns: 1fr; } }
+    .term-next-grid[hidden], .term-global-grid[hidden], .term-queued[hidden] { display: none; }
+    .term-subcard {
+      padding: 11px 13px; border-radius: 9px;
+      border: 1px solid rgba(244,244,242,0.13);
+      background: rgba(255,255,255,0.03);
+    }
+    .term-subcard.is-focus {
+      border-color: rgba(130,181,232,0.48);
+      background: rgba(47,93,140,0.22);
+    }
+    .term-sc-lbl {
+      font-family: var(--p-font-mono); font-size: 9.5px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--term-muted); margin-bottom: 5px;
+    }
+    .term-subcard.is-focus .term-sc-lbl { color: #b6d4f2; }
+    .term-sc-title {
+      font-size: 13.5px; font-weight: 600; color: #ffffff; line-height: 1.3;
+    }
+    .term-sc-meta {
+      margin-top: 5px; font-family: var(--p-font-mono); font-size: 11.5px; color: var(--term-muted);
+    }
+    .term-subcard.is-focus .term-sc-meta { color: #cfe5fc; }
+    .term-sc-note {
+      margin-top: 5px; font-size: 11.5px; color: var(--term-muted);
+    }
+    .term-sc-note.is-retain { color: var(--term-green); font-weight: 500; }
+
+    .skill-drawer {
+      margin-top: 12px;
+      border-radius: 11px;
+      border: 1px solid var(--p-rule-soft);
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .skill-drawer[hidden] { display: none; }
+    .skill-file-row {
+      display: grid; grid-template-columns: 116px 1fr; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--p-rule-soft);
+      font-size: 13.5px; align-items: baseline;
+    }
+    .skill-file-row:last-child { border-bottom: none; }
+    .skill-file-name {
+      font-family: var(--p-font-mono); font-size: 12px; font-weight: 600; color: var(--mp-accent);
+    }
+    .skill-file-desc { color: #3f3e3a; }
+
+    /* ── §03B MODELPILOT IN ACTION (INTERACTIVE 5-MODE TERMINAL) ────────── */
+    .terminal-wrap { margin-top: 42px; padding-top: 34px; border-top: 1px solid var(--p-rule-soft); }
+    .term-controls-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px 16px; margin: 18px 0 12px;
+    }
+    .term-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .term-tab {
+      height: 33px; padding: 0 14px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: rgba(255,255,255,0.68);
+      color: var(--p-muted); font-family: var(--p-font-mono); font-size: 11px;
+      cursor: pointer; transition: all 170ms ease;
+    }
+    .term-tab:hover { border-color: var(--p-ink); color: var(--p-ink); background: #ffffff; }
+    .term-tab[aria-selected="true"] {
+      background: var(--p-ink); border-color: var(--p-ink); color: var(--p-paper);
+    }
+    .term-disclaimer { font-size: 12.5px; color: var(--p-muted); }
+
+    .terminal-shell {
+      background: var(--term-bg); color: var(--term-ink);
+      border-radius: 14px; border: 1px solid rgba(18,18,17,0.22);
+      overflow: hidden; box-shadow: 0 18px 42px rgba(18,18,17,0.11);
+    }
+    .term-chrome {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 11px 16px;
+      border-bottom: 1px solid var(--term-border); background: var(--term-chrome);
+    }
+    .term-title { font-family: var(--p-font-mono); font-size: 11px; color: var(--term-muted); }
+    .term-body { padding: 20px 22px 22px; min-height: 312px; }
+    .term-queued {
+      padding-bottom: 14px; margin-bottom: 14px;
+      border-bottom: 1px solid var(--term-border);
+    }
+    .term-queued-lbl {
+      font-family: var(--p-font-mono); font-size: 9.5px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--term-muted);
+    }
+    .term-queued-text { margin-top: 5px; font-size: 15.5px; color: var(--term-ink); }
+    .term-cmd-line {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--p-font-mono); font-size: 14px; color: var(--term-ink); margin-bottom: 10px;
+    }
+    .term-status {
+      font-family: var(--p-font-mono); font-size: 11.5px; color: var(--term-green);
+      margin-bottom: 14px; opacity: 0; transition: opacity 220ms ease;
+    }
+    .term-status.show { opacity: 1; }
+    .term-rec-card {
+      background: var(--term-panel); border: 1px solid var(--term-border);
+      border-radius: 10px; padding: 15px 17px;
+      opacity: 0; transform: translateY(5px);
+      transition: opacity 260ms ease, transform 260ms cubic-bezier(.16,1,.3,1);
+    }
+    .term-rec-card.show { opacity: 1; transform: none; }
+    .term-rec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    }
+    .term-rec-kicker {
+      font-family: var(--p-font-mono); font-size: 9.5px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--term-accent);
+    }
+    .term-change-badge {
+      font-family: var(--p-font-mono); font-size: 10px;
+      padding: 2px 9px; border-radius: 99px;
+      background: rgba(130, 181, 232, 0.16); color: #cde3fa;
+    }
+    .term-change-badge.is-keep {
+      background: rgba(244, 244, 242, 0.10); color: #d6d5ce;
+    }
+    .term-rec-pair {
+      font-size: 16.5px; font-weight: 500; color: var(--term-ink);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 11px;
+    }
+    .term-pair-from { color: var(--term-muted); font-weight: 400; }
+    .term-pair-to {
+      padding: 2px 10px; border-radius: 6px;
+      background: rgba(130, 181, 232, 0.16); color: #dcecff;
+    }
+    .term-rec-detail { font-size: 14px; line-height: 1.58; color: #d8d7d0; margin: 0 0 9px; }
+    .term-rec-trigger {
+      font-size: 13px; line-height: 1.52; color: var(--term-muted);
+      margin: 0; padding-top: 9px; border-top: 1px solid var(--term-border);
+    }
+    .term-rec-trigger strong { color: #e8e7e0; font-weight: 500; }
+    .term-foot {
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px 16px;
+      font-family: var(--p-font-mono); font-size: 10.5px; color: var(--term-muted);
+      opacity: 0; transition: opacity 260ms ease;
+    }
+    .term-foot.show { opacity: 1; }
+    .term-foot a { color: var(--term-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+    /* ── §04 SIMPLIFIED ARCHITECTURE ────────────────────────────────────── */
+    .arch-node { cursor: pointer; }
+    .arch-node rect { transition: stroke 160ms ease, stroke-width 160ms ease; }
+    .arch-node:hover rect, .arch-node.is-active rect { stroke: #121211 !important; stroke-width: 1.6 !important; }
+    .arch-flow-dash {
+      stroke-dasharray: 5 5;
+      animation: flowMove 1.9s linear infinite;
+    }
+    @keyframes flowMove { to { stroke-dashoffset: -20; } }
+
+    .arch-inspector {
+      margin-top: 12px; padding: 12px 15px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--p-rule-soft);
+      font-size: 13.5px; line-height: 1.55; color: #3f3e3a;
+    }
+    .arch-inspector strong {
+      font-family: var(--p-font-mono); font-size: 10.5px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--mp-accent); margin-right: 8px;
+    }
+    .tech-tags { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tech-tag {
+      font-family: var(--p-font-mono); font-size: 11px;
+      padding: 4px 10px; border-radius: 6px;
+      border: 1px solid var(--p-rule-soft); background: rgba(255,255,255,0.68); color: #3f3e3a;
+    }
+
+    /* ── §05 COMPARATIVE EVALUATION (3 CLEAN EDITORIAL ROWS) ────────────── */
+    .scope-strip {
+      margin-top: 14px; display: inline-flex; flex-wrap: wrap; align-items: center;
+      gap: 6px 12px; padding: 7px 14px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: rgba(255,255,255,0.62);
+      font-family: var(--p-font-mono); font-size: 11px; color: var(--p-ink);
+    }
+    .scope-strip .sep { color: var(--p-rule); }
+
+    /* Simplified 3 Comparator Cards */
+    .arm-cards {
+      margin-top: 24px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    }
+    @media (max-width: 820px) { .arm-cards { grid-template-columns: 1fr; } }
+    .arm-card {
+      padding: 18px 20px; border-radius: 13px;
+      background: rgba(255,255,255,0.60);
+      border: 1px solid var(--p-rule-soft); border-top: 2.5px solid var(--p-rule);
+    }
+    .arm-card.is-mp {
+      background: rgba(255,255,255,0.88);
+      border-color: var(--mp-accent-border); border-top: 2.5px solid var(--mp-accent);
+    }
+    .arm-card-name { margin: 0 0 7px; font-size: 16px; font-weight: 600; color: var(--p-ink); }
+    .arm-card.is-mp .arm-card-name { color: var(--mp-accent); }
+    .arm-card-desc { margin: 0; font-size: 14px; line-height: 1.56; color: #42413d; }
+
+    /* Evaluation Scenario Pair (after Comparator Cards) */
+    .eval-scenarios {
+      margin-top: 18px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    }
+    @media (max-width: 780px) { .eval-scenarios { grid-template-columns: 1fr; } }
+    .eval-scen-card {
+      padding: 16px 18px; border-radius: 12px;
+      background: rgba(255,255,255,0.48);
+      border: 1px solid var(--p-rule-soft);
+      border-left: 2.5px solid var(--p-ink);
+    }
+    .eval-scen-kicker {
+      font-family: var(--p-font-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mp-accent); font-weight: 600; margin: 0 0 4px;
+    }
+    .eval-scen-title { margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: var(--p-ink); }
+    .eval-scen-desc { margin: 0 0 7px; font-size: 13.5px; line-height: 1.54; color: #3f3e3a; }
+    .eval-scen-obj { margin: 0; font-size: 13px; line-height: 1.48; color: var(--p-muted); }
+    .eval-scen-obj strong { color: var(--p-ink); font-weight: 500; }
+
+    /* Compact Evaluation Design Math Strip (2 × 2 × 3 = 12) */
+    .eval-design-strip {
+      margin-top: 16px;
+      padding: 15px 22px 17px;
+      border-radius: 13px;
+      background: var(--p-stage);
+      border: 1px solid var(--p-rule-soft);
+    }
+    .eval-design-kicker {
+      font-family: var(--p-font-mono); font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--p-muted); margin: 0 0 10px;
+    }
+    .eval-design-eq {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+      gap: 10px 14px;
+      align-items: center;
+      text-align: center;
+    }
+    @media (max-width: 680px) {
+      .eval-design-eq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .eval-design-op { display: none; }
+    }
+    .eval-design-num {
+      font-size: clamp(24px, 2.4vw, 30px); font-weight: 500;
+      letter-spacing: -0.03em; line-height: 1.05; color: var(--p-ink);
+    }
+    .eval-design-num.accent { color: var(--mp-accent); font-weight: 600; }
+    .eval-design-lbl { margin-top: 4px; font-size: 12.5px; color: #464540; }
+    .eval-design-op {
+      font-family: var(--p-font-mono); font-size: 15px; color: var(--p-lede);
+    }
+
+    /* Compact Independent Update Strip inside Architecture Stage */
+    .arch-update-strip {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+      background: rgba(244,244,242,0.75); border: 1px dashed var(--p-rule);
+      display: flex; align-items: center; gap: 11px;
+      cursor: pointer; transition: border-color 160ms ease, background 160ms ease;
+    }
+    .arch-update-strip:hover, .arch-update-strip.is-active {
+      border-color: var(--p-ink); background: #ffffff;
+    }
+    .arch-update-icon {
+      width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(18,18,17,0.06); color: var(--p-ink);
+    }
+    .arch-update-strip strong { display: block; font-size: 13px; color: var(--p-ink); }
+    .arch-update-strip span { display: block; font-size: 12px; color: var(--p-muted); margin-top: 1px; }
+
+    /* Row 3 Single 4/4 Callout Strip */
+    .comp-callout-44 {
+      margin-top: 14px; padding: 12px 15px; border-radius: 10px;
+      background: rgba(63,138,82,0.08); border: 1px solid rgba(63,138,82,0.28);
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    }
+    .comp-callout-44 strong {
+      font-family: var(--p-font-mono); font-size: 20px; font-weight: 600;
+      color: var(--p-green-text); line-height: 1;
+    }
+    .comp-callout-44 span { font-size: 13.5px; color: #2b3a2f; line-height: 1.45; }
+
+    /* Independent Evaluation Rows (Text Left 42% · Visual Right 58%) */
+    .eval-row {
+      margin-top: 38px;
+      padding-top: 38px;
+      border-top: 1px solid var(--p-rule-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      gap: 40px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .eval-row { grid-template-columns: 1fr; gap: 22px; } }
+    .eval-row-kicker {
+      font-family: var(--p-font-mono); font-size: 10.5px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--mp-accent); margin: 0 0 8px;
+    }
+    .eval-row-title {
+      margin: 0 0 14px; font-size: clamp(21px, 2.1vw, 26px);
+      font-weight: 500; letter-spacing: -0.03em; line-height: 1.18; color: var(--p-ink);
+    }
+    .eval-note {
+      margin-top: 14px; padding-top: 12px;
+      border-top: 1px solid var(--p-rule-soft);
+      font-size: 13.5px; line-height: 1.55; color: var(--p-muted);
+    }
+
+    /* Row 1: Latency Bar Chart with Exact 0/15/30/45/60 Axis Ticks */
+    .dash-select {
+      height: 34px; padding: 0 12px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: #ffffff; color: var(--p-ink);
+      font-family: var(--p-font-mono); font-size: 11px; cursor: pointer;
+    }
+    .bar-chart-wrap { position: relative; }
+    .bar-row {
+      display: grid; grid-template-columns: 136px 1fr 62px; gap: 12px;
+      align-items: center; padding: 10px 0;
+    }
+    @media (max-width: 560px) {
+      .bar-row { grid-template-columns: 1fr 60px; gap: 4px 10px; }
+      .bar-arm-lbl { grid-column: 1 / -1; }
+    }
+    .bar-arm-lbl { font-size: 14px; font-weight: 500; color: var(--p-muted); }
+    .bar-arm-lbl.is-mp { color: var(--mp-accent); font-weight: 600; }
+    .bar-track {
+      position: relative; height: 30px; border-radius: 7px;
+      background: rgba(18,18,17,0.045); overflow: hidden;
+    }
+    .bar-gridline {
+      position: absolute; top: 0; bottom: 0; width: 1px;
+      background: rgba(18,18,17,0.08); pointer-events: none;
+    }
+    .bar-fill {
+      position: relative; z-index: 1; height: 100%; width: 0%;
+      border-radius: 7px; transition: width 360ms cubic-bezier(.22,1,.36,1);
+    }
+    .bar-fill.is-mp { background: var(--mp-accent); }
+    .bar-fill.is-picker { background: #a8a69e; }
+    .bar-fill.is-web { background: #c9c7bf; }
+    .bar-val {
+      text-align: right; font-family: var(--p-font-mono); font-size: 13.5px;
+      font-weight: 600; color: var(--p-ink);
+    }
+    .bar-axis-row {
+      display: grid; grid-template-columns: 136px 1fr 62px; gap: 12px;
+      margin-top: 4px;
+    }
+    @media (max-width: 560px) { .bar-axis-row { grid-template-columns: 1fr 60px; } .bar-axis-spacer { display: none; } }
+    .bar-axis-ticks {
+      position: relative; height: 18px;
+      font-family: var(--p-font-mono); font-size: 10px; color: var(--p-muted);
+    }
+    .bar-tick {
+      position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+    }
+    .bar-tick.t0   { left: 0%; transform: none; }
+    .bar-tick.t15  { left: 25%; }
+    .bar-tick.t30  { left: 50%; }
+    .bar-tick.t45  { left: 75%; }
+    .bar-tick.t60  { left: 100%; transform: translateX(-100%); }
+
+    .delta-pair {
+      margin-top: 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+    }
+    @media (max-width: 540px) { .delta-pair { grid-template-columns: 1fr; } }
+    .delta-tile {
+      padding: 13px 15px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--p-rule-soft);
+    }
+    .delta-tile.primary {
+      border-color: var(--mp-accent-border); background: rgba(47,93,140,0.045);
+    }
+    .delta-num {
+      font-size: 26px; font-weight: 600; letter-spacing: -0.035em; line-height: 1; color: var(--p-ink);
+    }
+    .delta-tile.primary .delta-num { color: var(--mp-accent); }
+    .delta-lbl { margin-top: 5px; font-size: 12.8px; line-height: 1.4; color: #42413d; }
+
+    /* Row 2: Converging Agreement Visual + Compact Quality Bars */
+    .agree-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .agree-pill {
+      height: 29px; padding: 0 11px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: #ffffff; color: var(--p-muted);
+      font-family: var(--p-font-mono); font-size: 10.5px; cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .agree-pill:hover { border-color: var(--p-ink); color: var(--p-ink); }
+    .agree-pill[aria-pressed="true"] {
+      background: var(--mp-accent); border-color: var(--mp-accent); color: #ffffff;
+    }
+    .conv-path {
+      stroke-dasharray: 220; stroke-dashoffset: 0;
+      transition: stroke-dashoffset 420ms cubic-bezier(.22,1,.36,1);
+    }
+    .conv-anim .conv-path { stroke-dashoffset: 220; }
+
+    .qual-subpanel {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--p-rule-soft);
+    }
+    .qual-subhead {
+      display: flex; align-items: baseline; justify-content: space-between;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+    }
+    .qual-subhead strong { font-size: 13.5px; color: var(--p-ink); }
+    .qual-subhead span { font-size: 12px; color: var(--p-muted); }
+    .qual-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 580px) { .qual-grid { grid-template-columns: 1fr; } }
+    .qual-card {
+      padding: 12px 14px; border-radius: 10px;
+      background: #ffffff; border: 1px solid var(--p-rule-soft);
+    }
+    .qual-title { font-size: 13px; font-weight: 600; color: var(--p-ink); margin-bottom: 8px; }
+    .qual-bar-row {
+      display: grid; grid-template-columns: 78px 1fr 36px; gap: 8px;
+      align-items: center; margin-bottom: 5px; font-size: 12px;
+    }
+    .qual-bar-row:last-child { margin-bottom: 0; }
+    .qual-track { height: 10px; border-radius: 4px; background: rgba(18,18,17,0.055); overflow: hidden; }
+    .qual-fill-mp { height: 100%; background: var(--mp-accent); border-radius: 4px; }
+    .qual-fill-web { height: 100%; background: #b8b6ae; border-radius: 4px; }
+
+    /* Row 3: Approachable Compliance Matrix (Spelled-Out Labels + Interactive Inspector) */
+    .comp-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .comp-table { width: 100%; border-collapse: collapse; min-width: 440px; }
+    .comp-table th {
+      font-family: var(--p-font-mono); font-size: 10px; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--p-muted); font-weight: 500;
+      padding: 6px 5px 10px; text-align: center; border-bottom: 1px solid var(--p-rule);
+    }
+    .comp-table th:first-child { text-align: left; }
+    .comp-table td {
+      padding: 10px 5px; border-bottom: 1px solid var(--p-rule-soft); text-align: center;
+    }
+    .comp-table td:first-child {
+      text-align: left; font-size: 13.5px; font-weight: 500; color: var(--p-ink);
+      white-space: nowrap; padding-right: 10px;
+    }
+    .comp-table tr:last-child td { border-bottom: none; }
+
+    .status-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 4px 8px; border-radius: 6px; border: 1px solid transparent;
+      font-family: var(--p-font-mono); font-size: 10px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: transform 140ms ease, border-color 140ms ease;
+    }
+    .status-btn:hover, .status-btn.is-selected { transform: translateY(-1px); border-color: currentColor; }
+    .st-pass { background: var(--p-green-tint); color: var(--p-green-text); }
+    .st-dev  { background: var(--p-dev-tint); color: var(--p-dev); }
+    .st-unk  { background: var(--p-unk-tint); color: var(--p-unk); }
+
+    .comp-summary-counts {
+      margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 580px) { .comp-summary-counts { grid-template-columns: 1fr; } }
+    .comp-count-box {
+      padding: 10px 12px; border-radius: 9px;
+      background: #ffffff; border: 1px solid var(--p-rule-soft);
+      font-size: 12.5px; color: #3f3e3a;
+    }
+    .comp-count-box strong { display: block; font-size: 13px; color: var(--p-ink); margin-bottom: 2px; }
+
+    .comp-inspector {
+      margin-top: 12px; padding: 11px 14px; border-radius: 9px;
+      background: rgba(18,18,17,0.035); border: 1px solid var(--p-rule-soft);
+      font-size: 13px; line-height: 1.5; color: #3f3e3a;
+    }
+    .comp-inspector strong { color: var(--p-ink); }
+
+    /* Limitations + Deep Dive CTA */
+    .limits-box {
+      margin-top: 34px; padding: 16px 20px;
+      border-left: 2.5px solid var(--p-ink);
+      background: rgba(255,255,255,0.52);
+      font-size: 14px; line-height: 1.62; color: #3f3e3a; max-width: 74ch;
+    }
+    .deep-dive-cta {
+      margin-top: 18px; display: inline-flex; align-items: center; gap: 8px;
+      padding: 0 0 3px; border: none; border-bottom: 1.5px solid var(--mp-accent);
+      background: none; color: var(--mp-accent);
+      font-family: var(--p-font-sans); font-size: 15.5px; font-weight: 500;
+      cursor: pointer; transition: gap 180ms ease, opacity 180ms ease;
+    }
+    .deep-dive-cta:hover { gap: 11px; opacity: 0.85; }
+
+    /* ── §06 PRODUCT VALIDATION (COMPACT & PLAIN-LANGUAGE) ──────────────── */
+    .improve-grid {
+      margin-top: 24px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule-soft);
+    }
+    @media (max-width: 820px) { .improve-grid { grid-template-columns: 1fr; } }
+    .improve-cell { padding: 20px 24px 20px 0; }
+    .improve-cell + .improve-cell { padding-left: 24px; border-left: 1px solid var(--p-rule-soft); }
+    @media (max-width: 820px) {
+      .improve-cell + .improve-cell {
+        padding-left: 0; border-left: none; border-top: 1px solid var(--p-rule-soft);
+      }
+    }
+    .improve-title { margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: var(--p-ink); }
+    .improve-desc { margin: 0; font-size: 14px; line-height: 1.58; color: #42413d; }
+
+    .val-kpis-3 {
+      margin-top: 26px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    }
+    @media (max-width: 720px) { .val-kpis-3 { grid-template-columns: 1fr; } }
+    .val-card {
+      padding: 18px 20px; border-radius: 12px;
+      background: rgba(255,255,255,0.68); border: 1px solid var(--p-rule-soft);
+    }
+    .val-num {
+      font-size: 30px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--p-ink);
+    }
+    .val-lbl { margin-top: 7px; font-size: 14px; font-weight: 500; color: var(--p-ink); }
+    .val-sub { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: var(--p-muted); }
+
+    /* ── EVALUATION DEEP DIVE (COLLAPSED BY DEFAULT) ────────────────────── */
+    .deep-dive-wrap {
+      min-width: 0; max-width: 100%;
+      border-top: 1px solid var(--p-rule); border-bottom: 1px solid var(--p-rule);
+      scroll-margin-top: 90px;
+    }
+    .deep-dive-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 24px 0; background: none; border: none;
+      text-align: left; cursor: pointer; color: var(--p-ink);
+    }
+    .dd-title { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.025em; }
+    .dd-sub { margin: 4px 0 0; font-size: 14px; color: var(--p-muted); }
+    .dd-scope { margin-top: 6px; font-family: var(--p-font-mono); font-size: 10.5px; color: var(--mp-accent); }
+    .dd-toggle-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      height: 36px; padding: 0 15px; border-radius: 99px;
+      border: 1px solid var(--p-rule); background: rgba(255,255,255,0.72);
+      font-family: var(--p-font-mono); font-size: 11px; color: var(--p-ink); flex-shrink: 0;
+    }
+    .dd-toggle-pill .chev { transition: transform 240ms ease; display: inline-block; }
+    .deep-dive-trigger[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .deep-dive-body { padding: 6px 0 36px; border-top: 1px solid var(--p-rule-soft); }
+    .deep-dive-body[hidden] { display: none; }
+    .dd-subsec { padding: 26px 0; border-bottom: 1px solid var(--p-rule-soft); }
+    .dd-subsec:last-child { border-bottom: none; padding-bottom: 0; }
+    .dd-h3 { margin: 0 0 10px; font-size: 17.5px; font-weight: 500; color: var(--p-ink); }
+
+    .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; border-top: 1px solid var(--p-rule); }
+    .ed-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+    .ed-table th {
+      text-align: left; padding: 10px 10px 10px 0;
+      font-family: var(--p-font-mono); font-size: 10px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--p-muted); border-bottom: 1px solid var(--p-rule);
+      white-space: nowrap;
+    }
+    .ed-table th.num, .ed-table td.num { text-align: right; font-family: var(--p-font-mono); }
+    .ed-table td {
+      padding: 10px 10px 10px 0; border-bottom: 1px solid var(--p-rule-soft);
+      color: #3a3935; vertical-align: top; line-height: 1.5;
+    }
+    .ed-table tr:last-child td { border-bottom: none; }
+    .ed-table td strong { color: var(--p-ink); font-weight: 500; }
+
+    .scenario-cols {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 12px;
+    }
+    @media (max-width: 780px) { .scenario-cols { grid-template-columns: 1fr; } }
+    .scenario-card {
+      padding: 16px 18px; border-radius: 12px;
+      background: rgba(255,255,255,0.68); border: 1px solid var(--p-rule-soft);
+    }
+    .scenario-card h4 { margin: 0 0 8px; font-size: 14.5px; font-weight: 600; color: var(--p-ink); }
+    .scenario-card p { margin: 0 0 9px; font-size: 13.5px; line-height: 1.58; color: #42413d; }
+    .scenario-card p:last-child { margin-bottom: 0; color: var(--p-muted); }
+
+    .outcome-strip { margin-top: 14px; display: flex; gap: 4px; height: 10px; }
+    .seg-override { flex: 5; background: #c9a792; border-radius: 3px; }
+    .seg-win      { flex: 1; background: var(--mp-accent); border-radius: 3px; }
+    .seg-loss     { flex: 1; background: #8a8983; border-radius: 3px; }
+    .seg-unres    { flex: 1; background: #d6d5cf; border-radius: 3px; }
+    .outcome-legend {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px 18px;
+      font-family: var(--p-font-mono); font-size: 10.5px; color: var(--p-muted);
+    }
+    .outcome-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+
+    /* Footer */
+    .case-footer {
+      padding-top: 32px; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 14px;
+    }
+
+    /* Toast */
+    .proto-toast {
+      position: fixed; left: 50%; bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(18,18,17,0.92); color: #f4f4f2;
+      font-family: var(--p-font-mono); font-size: 11.5px;
+      padding: 8px 16px; border-radius: 99px; opacity: 0; pointer-events: none; z-index: 80;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .proto-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal, .hc-msg, .curve-band, .cx-node { opacity: 1 !important; transform: none !important; }
+      .curve-path { stroke-dashoffset: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="proto-root" id="protoRoot">
+    <!-- Subtle Masthead Constellation -->
+    <div class="masthead-canvas-wrap" aria-hidden="true">
+      <canvas id="constellation"></canvas>
+    </div>
+
+    <!-- Fixed Frosted Top Pill Navigation -->
+    <header class="st-header" role="banner">
+      <nav class="st-nav" aria-label="Primary navigation">
+        <a href="#top" class="st-pill" data-route="Overview (/)">Chase Sinclair</a>
+        <a href="#top" class="st-pill" data-route="Ask About Chase (/#ask)">Ask About Chase</a>
+        <a href="#top" class="st-pill" data-route="Profile (/about)">Profile</a>
+        <a href="#top" class="st-pill" aria-current="page">Projects</a>
+        <a href="#top" class="st-pill" data-route="How It Works (/how-it-works)">How It Works</a>
+      </nav>
+      <div class="st-side">
+        <a href="#top" class="st-pill st-work" data-route="Contact / Availability">
+          <span class="st-dot" aria-hidden="true"></span>
+          Open to work
+        </a>
+      </div>
+    </header>
+
+    <main class="ed-main" id="top">
+      <!-- Breadcrumb -->
+      <div class="crumb-bar">
+        <a href="#top" class="crumb-back" data-route="Projects (/projects)">← All Projects</a>
+      </div>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           01 · HERO — INSTALLABLE SKILL + ANIMATED NATIVE CONVERSATION
+           ══════════════════════════════════════════════════════════════════ -->
+      <section aria-label="ModelPilot overview" id="hero">
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-title">ModelPilot</h1>
+            <p class="hero-subtitle">An AI Agent Skill for Claude Code &amp; Codex</p>
+            <p class="hero-lead">
+              Install ModelPilot directly into your AI development environment to receive
+              context-aware model and reasoning-effort recommendations, helping you allocate AI
+              resources more efficiently based on the task at hand.
+            </p>
+
+            <div class="hero-actions">
+              <a
+                href="https://github.com/chase-sinclair/ModelPilot/blob/136ab7ce366a9066d49f8e768a9f83def3e861bd/README.md#project-local-installation"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-dark-pill"
+              >Get the Skill ↗</a>
+              <a
+                href="https://github.com/chase-sinclair/ModelPilot"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cta-ghost-pill"
+              >View GitHub ↗</a>
+              <a href="#evaluation" class="cta-ghost-pill">Explore Evaluation ↓</a>
+            </div>
+          </div>
+
+          <!-- Animated Native-Style AI Coding Conversation -->
+          <div class="hero-chat-shell" aria-label="Animated ModelPilot usage demonstration">
+            <div class="hc-top">
+              <div class="hc-left">
+                <div class="hc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="hc-host-switch" role="group" aria-label="Switch coding client example">
+                  <button type="button" class="hc-host-btn" data-hero-host="claude" aria-pressed="true">Claude Code</button>
+                  <button type="button" class="hc-host-btn" data-hero-host="codex" aria-pressed="false">Codex</button>
+                </div>
+              </div>
+              <div class="hc-right">
+                <span class="hc-active-model" id="hcActiveModel">Opus 5.5 · High</span>
+                <button type="button" class="hc-replay-btn" id="hcReplayBtn" title="Replay conversation animation">↻ Replay</button>
+              </div>
+            </div>
+
+            <div class="hc-body" id="hcBody">
+              <!-- Step 1: Developer task (discuss before implementing) -->
+              <div class="hc-msg" id="hcStep1">
+                <div class="hc-role is-dev">Developer</div>
+                <div class="hc-bubble-dev">
+                  I&rsquo;d like to update the mobile navigation so the menu closes automatically when someone selects a page. Let&rsquo;s discuss the change before implementing it.
+                </div>
+              </div>
+
+              <!-- Step 2: AI Agent discussion acknowledgement (not yet authorized to edit) -->
+              <div class="hc-msg" id="hcStep2">
+                <div class="hc-role" id="hcAgentName">Claude Code</div>
+                <div class="hc-bubble-agent">
+                  This should be a straightforward update to the existing navigation. We&rsquo;ll verify that the menu works correctly on desktop and mobile.
+                </div>
+              </div>
+
+              <!-- Step 3: Native skill command invocation -->
+              <div class="hc-msg" id="hcStep3">
+                <div class="hc-role is-dev">Developer · Invoke Skill</div>
+                <div class="hc-cmd-row">
+                  <span class="hc-cmd-prompt" aria-hidden="true">&gt;</span>
+                  <span id="hcCmdTyped"></span><span class="hc-cursor" id="hcCursor" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <!-- Step 4: Local guidance loaded -->
+              <div class="hc-msg" id="hcStep4">
+                <div class="hc-status">✓ Reviewed model guidance loaded from installed skill</div>
+              </div>
+
+              <!-- Step 5: Highlighted Recommendation Card (Current Effort -> Recommended Trial) -->
+              <div class="hc-msg" id="hcStep5">
+                <div class="hc-role is-mp">ModelPilot · Recommendation</div>
+                <div class="hc-rec-box">
+                  <div class="hc-rec-model" id="hcRecModel">Claude Opus 5.5</div>
+                  <div class="hc-effort-compare">
+                    <div class="hc-effort-tile">
+                      <div class="hc-effort-lbl">Current effort</div>
+                      <div class="hc-effort-val" id="hcEffortFrom">High</div>
+                    </div>
+                    <div class="hc-effort-arr" aria-hidden="true">→</div>
+                    <div class="hc-effort-tile is-rec" id="hcRecTile">
+                      <div class="hc-effort-lbl">Recommended trial</div>
+                      <div class="hc-effort-val" id="hcEffortTo">Medium</div>
+                    </div>
+                  </div>
+                  <p class="hc-rec-why" id="hcRecWhy">
+                    The change is straightforward, localized, and easy to verify. Less reasoning effort may be sufficient.
+                  </p>
+                  <p class="hc-rec-rollback" id="hcRecRollback">
+                    Restore High if verification fails or complexity increases.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="hc-foot">
+              <span class="manual-tag">Advisory only · Developer applies setting manually</span>
+              <span>Illustrative demonstration · not a recorded transcript</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero KPI Strip (Plain-English, Readable Supporting Context) -->
+        <div class="kpi-strip" aria-label="Key project highlights">
+          <div class="kpi-cell">
+            <div class="kpi-val accent" id="heroLatencyKpi">65%</div>
+            <div class="kpi-lbl">Less Time Spent Getting Model Advice</div>
+            <p class="kpi-desc">
+              12.5 seconds on average with ModelPilot versus 35.75 seconds with web-based model research.
+            </p>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">100%</div>
+            <div class="kpi-lbl">Recommendation Agreement</div>
+            <p class="kpi-desc">
+              All three approaches recommended the same configuration in all four test cases.
+            </p>
+          </div>
+          <div class="kpi-cell">
+            <div class="kpi-val">3</div>
+            <div class="kpi-lbl">Validated AI Development Clients</div>
+            <p class="kpi-desc">
+              Codex Desktop, Claude Code Terminal, and Claude Desktop Code.
+            </p>
+          </div>
+        </div>
+        <p class="kpi-footnote">
+          Results from an exploratory four-case comparison and subsequent native product validation.
+        </p>
+
+        <!-- Quiet Jump Bar -->
+        <nav class="jump-bar" aria-label="Page sections">
+          <div class="jump-links">
+            <a class="jump-link" href="#opportunity"><b>02</b>The Opportunity</a>
+            <a class="jump-link" href="#agent-skills"><b>03</b>Agent Skills &amp; Demo</a>
+            <a class="jump-link" href="#architecture"><b>04</b>Architecture</a>
+            <a class="jump-link" href="#evaluation"><b>05</b>Evaluation</a>
+            <a class="jump-link" href="#validation"><b>06</b>Validation</a>
+            <a class="jump-link" href="#evaluation-deep-dive"><b>+</b>Deep Dive</a>
+          </div>
+        </nav>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           02 · THE OPPORTUNITY
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="ed-section reveal" id="opportunity">
+        <div class="split-2" style="margin-top:0; align-items:center;">
+          <div>
+            <p class="sec-kicker"><b>02</b>The Opportunity</p>
+            <h2 class="sec-title" style="margin-bottom:18px;">The Right Model <span class="muted">for the Right Task</span></h2>
+            <p class="ed-prose">
+              AI-assisted development is becoming standard practice for individual developers and
+              engineering teams. As frontier AI labs continually introduce new models and reasoning
+              capabilities, understanding when to use each configuration becomes increasingly
+              difficult.
+            </p>
+            <p class="ed-prose">
+              A simple code change should not require the same computational resources as a complex
+              system investigation. For developers managing usage limits and organizations deploying
+              AI at scale, choosing task-appropriate configurations presents an opportunity to make
+              better use of available AI resources.
+            </p>
+          </div>
+
+          <!-- Interactive Conceptual Task-Complexity Chart (Compact & Clean Labels) -->
+          <figure class="viz-stage" style="margin:0; padding:16px 18px 14px;" id="complexityStage">
+            <div class="viz-head" style="margin-bottom:8px; padding-bottom:9px;">
+              <span class="viz-kicker"><strong>Reasoning Requirements by Task</strong></span>
+              <span style="font-size:11.5px; color:var(--p-muted);">Hover or click any point</span>
+            </div>
+
+            <svg viewBox="0 0 490 198" fill="none" role="img" aria-label="Conceptual curve illustrating how reasoning requirements generally rise from Low to Moderate to High with task complexity and risk across four example tasks">
+              <!-- Subtle qualitative horizontal guides -->
+              <line x1="80" y1="46" x2="462" y2="46" stroke="#121211" stroke-opacity="0.07" stroke-dasharray="3 4" />
+              <line x1="80" y1="98" x2="462" y2="98" stroke="#121211" stroke-opacity="0.07" stroke-dasharray="3 4" />
+              <line x1="80" y1="148" x2="462" y2="148" stroke="#121211" stroke-opacity="0.07" stroke-dasharray="3 4" />
+
+              <!-- Subtle Low / Moderate / High Y-axis labels -->
+              <text x="72" y="49" text-anchor="end" font-family="var(--p-font-mono)" font-size="8.5" fill="#8a8983">High</text>
+              <text x="72" y="101" text-anchor="end" font-family="var(--p-font-mono)" font-size="8.5" fill="#8a8983">Moderate</text>
+              <text x="72" y="151" text-anchor="end" font-family="var(--p-font-mono)" font-size="8.5" fill="#8a8983">Low</text>
+
+              <!-- Axes (conceptual, qualitative labels only) -->
+              <line x1="80" y1="164" x2="462" y2="164" stroke="#121211" stroke-opacity="0.30" stroke-width="1.2" />
+              <line x1="80" y1="164" x2="80" y2="18" stroke="#121211" stroke-opacity="0.30" stroke-width="1.2" />
+              <polygon points="462,160 470,164 462,168" fill="#121211" fill-opacity="0.4" />
+              <polygon points="76,18 80,10 84,18" fill="#121211" fill-opacity="0.4" />
+
+              <text x="272" y="187" text-anchor="middle" font-family="var(--p-font-mono)" font-size="9.5" fill="#6d6c66" letter-spacing="0.06em">TASK COMPLEXITY &amp; RISK →</text>
+              <text x="13" y="92" text-anchor="middle" font-family="var(--p-font-mono)" font-size="9" fill="#6d6c66" letter-spacing="0.06em" transform="rotate(-90 13 92)">REASONING NEEDS →</text>
+
+              <!-- Contextual Band + Animated Curve (passes cleanly beneath all 4 labels) -->
+              <path class="curve-band" d="M104 146 C198 134, 308 94, 444 28 L444 66 C314 124, 206 154, 104 160 Z" fill="rgba(47,93,140,0.08)" />
+              <path class="curve-path" d="M104 152 C202 142, 312 106, 444 46" stroke="#2f5d8c" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Point 1: Simple Code -->
+              <g class="cx-node is-selected" data-cx="0" tabindex="0" role="button" aria-label="Simple Code Changes" style="transition-delay:180ms">
+                <circle class="cx-ring" cx="128" cy="147" r="13" fill="rgba(47,93,140,0.14)" />
+                <circle class="cx-dot" cx="128" cy="147" r="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+                <text class="cx-lbl" x="128" y="124" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#3f3e3a">Simple Code</text>
+              </g>
+
+              <!-- Point 2: Feature Dev -->
+              <g class="cx-node" data-cx="1" tabindex="0" role="button" aria-label="Feature Development" style="transition-delay:380ms">
+                <circle class="cx-ring" cx="226" cy="126" r="13" fill="rgba(47,93,140,0.14)" />
+                <circle class="cx-dot" cx="226" cy="126" r="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+                <text class="cx-lbl" x="226" y="102" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#3f3e3a">Feature Dev</text>
+              </g>
+
+              <!-- Point 3: Complex Debugging (cleanly ABOVE curve, zero intersection!) -->
+              <g class="cx-node" data-cx="2" tabindex="0" role="button" aria-label="Complex Debugging" style="transition-delay:580ms">
+                <circle class="cx-ring" cx="328" cy="92" r="13" fill="rgba(47,93,140,0.14)" />
+                <circle class="cx-dot" cx="328" cy="92" r="6" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+                <text class="cx-lbl" x="320" y="68" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#3f3e3a">Complex Debugging</text>
+              </g>
+
+              <!-- Point 4: Architecture -->
+              <g class="cx-node" data-cx="3" tabindex="0" role="button" aria-label="System Architecture" style="transition-delay:780ms">
+                <circle class="cx-ring" cx="428" cy="53" r="13" fill="rgba(47,93,140,0.14)" />
+                <circle class="cx-dot" cx="428" cy="53" r="6.5" fill="#ffffff" stroke="#2f5d8c" stroke-width="2" />
+                <text class="cx-lbl" x="428" y="30" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#3f3e3a">Architecture</text>
+              </g>
+            </svg>
+
+            <!-- Compact Contextual Explanation Card -->
+            <div class="cx-inspector" id="cxInspector" aria-live="polite">
+              <div class="cx-ins-head">
+                <span class="cx-ins-title" id="cxTitle">Simple Code Changes</span>
+                <span class="cx-ins-step" id="cxStep">Example 1 of 4</span>
+              </div>
+              <p class="cx-ins-examples" id="cxExamples">Examples: Updating a button label, changing styling, or fixing straightforward behavior.</p>
+              <p class="cx-ins-explain" id="cxExplain">Lower reasoning effort may be sufficient when the change is well-defined, isolated, and easy to verify.</p>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           03 · AGENT SKILLS & MODELPILOT IN ACTION
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="ed-section reveal" id="agent-skills">
+        <!-- Top Split: Copy Left + 2-Row Icon Equation Right -->
+        <div class="split-2" style="margin-top:0; align-items:start;">
+          <div>
+            <p class="sec-kicker"><b>03</b>Agent Skills &amp; Product</p>
+            <h2 class="sec-title" style="margin-bottom:18px;"><span class="muted">Beyond Prompting:</span> Agent Skills</h2>
+            <p class="ed-prose">
+              Agent skills package specialized instructions, knowledge, and tools into reusable
+              capabilities that AI agents can access when needed.
+            </p>
+            <p class="ed-prose">
+              I see skills as an underutilized opportunity to reduce repetitive prompting, capture
+              expertise, and standardize AI-assisted workflows across individuals and organizations.
+              ModelPilot applies this approach to configuring the AI agent itself.
+            </p>
+          </div>
+
+          <!-- 2-Row Equation Visual: Row 1 (#1 + #2), Row 2 (= #3) with Crisp Icons -->
+          <div class="viz-stage" id="skillsStage">
+            <div class="skills-eq-2row">
+              <!-- Row 1: #1 + #2 -->
+              <div class="skills-eq-top">
+                <div class="eq-card" id="eqAgent">
+                  <div class="eq-card-head">
+                    <span class="eq-icon" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="4 17 10 11 4 5"></polyline>
+                        <line x1="12" y1="19" x2="20" y2="19"></line>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="eq-kicker">1 · Existing Agent</div>
+                      <div class="eq-title">Claude Code / Codex</div>
+                    </div>
+                  </div>
+                  <div class="eq-sub">General-purpose agent with your active chat context</div>
+                </div>
+
+                <div class="eq-op" aria-hidden="true">+</div>
+
+                <button
+                  type="button"
+                  class="eq-card is-skill"
+                  id="skillToggleBtn"
+                  aria-expanded="false"
+                  aria-controls="skillDrawer"
+                >
+                  <div class="eq-card-head">
+                    <span class="eq-icon" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="eq-kicker">2 · Installed Skill</div>
+                      <div class="eq-title">ModelPilot Skill</div>
+                    </div>
+                  </div>
+                  <div class="eq-sub">
+                    <span id="skillToggleText">Inspect package</span>
+                    <span id="skillToggleChev" aria-hidden="true">▾</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Row 2: = #3 -->
+              <div class="skills-eq-bot">
+                <div class="eq-op" aria-hidden="true">=</div>
+                <div class="eq-card is-result" id="eqResult">
+                  <div class="eq-card-head" style="margin-bottom:3px;">
+                    <span class="eq-icon" aria-hidden="true">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                      </svg>
+                    </span>
+                    <div>
+                      <div class="eq-kicker">3 · Gained Capability</div>
+                      <div class="eq-title">Configuration Advisor</div>
+                    </div>
+                  </div>
+                  <div class="eq-sub">Task-aware model &amp; reasoning recommendations directly inside your workflow</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Collapsed Package Structure -->
+            <div class="skill-drawer" id="skillDrawer" hidden>
+              <div class="skill-file-row">
+                <span class="skill-file-name">SKILL.md</span>
+                <span class="skill-file-desc">Instructions and decision framework</span>
+              </div>
+              <div class="skill-file-row">
+                <span class="skill-file-name">data/</span>
+                <span class="skill-file-desc">Reviewed model knowledge</span>
+              </div>
+              <div class="skill-file-row">
+                <span class="skill-file-name">scripts/</span>
+                <span class="skill-file-desc">Supporting tools</span>
+              </div>
+              <div class="skill-file-row">
+                <span class="skill-file-name">references/</span>
+                <span class="skill-file-desc">Additional guidance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ModelPilot in Action: Five Ways Command Guide + Interactive Terminal -->
+        <div class="terminal-wrap" id="in-action">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 16px;">
+            <div>
+              <h3 class="sub-title">ModelPilot in Action</h3>
+              <p class="ed-prose" style="max-width: 66ch;">
+                ModelPilot uses the conversation already taking place inside Claude Code or Codex to
+                recommend a suitable model and reasoning configuration.
+              </p>
+            </div>
+            <span class="term-disclaimer">Illustrative demo · not a live inference session</span>
+          </div>
+
+          <div class="action-split">
+            <!-- Left: Five Ways to Use ModelPilot (Explicit Scope Tags + Descriptions) -->
+            <div class="cmd-guide">
+              <div class="cmd-guide-head">
+                <h4>Five ways to use ModelPilot</h4>
+                <p>Select a command to explore an example.</p>
+              </div>
+              <div class="cmd-list" role="tablist" aria-label="Select ModelPilot command" id="termTabs">
+                <button type="button" class="cmd-row" role="tab" data-mode="current" aria-selected="false">
+                  <span class="cmd-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
+                  </span>
+                  <span>
+                    <span class="cmd-name-line">
+                      <span class="cmd-name">Current Task</span>
+                      <span class="cmd-scope">Current work</span>
+                    </span>
+                    <span class="cmd-q">Get a direct recommendation for the task you&rsquo;re working on.</span>
+                    <span class="cmd-code">/modelpilot</span>
+                  </span>
+                  <span class="cmd-chev" aria-hidden="true">›</span>
+                </button>
+
+                <button type="button" class="cmd-row" role="tab" data-mode="effort" aria-selected="false">
+                  <span class="cmd-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                  </span>
+                  <span>
+                    <span class="cmd-name-line">
+                      <span class="cmd-name">Effort</span>
+                      <span class="cmd-scope">Same model</span>
+                    </span>
+                    <span class="cmd-q">Adjust reasoning effort without switching models.</span>
+                    <span class="cmd-code">/modelpilot effort</span>
+                  </span>
+                  <span class="cmd-chev" aria-hidden="true">›</span>
+                </button>
+
+                <button type="button" class="cmd-row" role="tab" data-mode="compare" aria-selected="true">
+                  <span class="cmd-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                  </span>
+                  <span>
+                    <span class="cmd-name-line">
+                      <span class="cmd-name">Compare</span>
+                      <span class="cmd-scope">Same platform</span>
+                    </span>
+                    <span class="cmd-q">Compare available models and reasoning settings.</span>
+                    <span class="cmd-code">/modelpilot compare</span>
+                  </span>
+                  <span class="cmd-chev" aria-hidden="true">›</span>
+                </button>
+
+                <button type="button" class="cmd-row" role="tab" data-mode="next" aria-selected="false">
+                  <span class="cmd-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                  </span>
+                  <span>
+                    <span class="cmd-name-line">
+                      <span class="cmd-name">Next</span>
+                      <span class="cmd-scope">Next phase</span>
+                    </span>
+                    <span class="cmd-q">Find the right configuration for your next agreed task.</span>
+                    <span class="cmd-code">/modelpilot next</span>
+                  </span>
+                  <span class="cmd-chev" aria-hidden="true">›</span>
+                </button>
+
+                <button type="button" class="cmd-row" role="tab" data-mode="global" aria-selected="false">
+                  <span class="cmd-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                  </span>
+                  <span>
+                    <span class="cmd-name-line">
+                      <span class="cmd-name">Global</span>
+                      <span class="cmd-scope">Cross-platform</span>
+                    </span>
+                    <span class="cmd-q">Compare configurations across Claude and Codex.</span>
+                    <span class="cmd-code">/modelpilot global</span>
+                  </span>
+                  <span class="cmd-chev" aria-hidden="true">›</span>
+                </button>
+              </div>
+              <p class="cmd-footnote">
+                Claude syntax shown. Codex uses the native <code>$modelpilot</code> skill selector with the same qualifiers.
+              </p>
+            </div>
+
+            <!-- Right: Interactive Native-Style Terminal -->
+            <div class="terminal-shell" role="tabpanel">
+              <div class="term-chrome">
+                <div class="hc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <span class="term-title" id="termWindowTitle">ModelPilot / Claude Code</span>
+                <span class="term-title" id="termModeHint">Compare options on current host</span>
+              </div>
+
+              <div class="term-body">
+                <!-- Standard Single-Task Header (Current Task / Effort / Compare / Global) -->
+                <div class="term-queued" id="termSingleHeader">
+                  <div class="term-queued-lbl" id="termTaskLabel">Current Task</div>
+                  <div class="term-queued-text" id="termTask"></div>
+                </div>
+
+                <!-- Task-Transition Two-Card Header (Next mode only) -->
+                <div class="term-queued" id="termNextHeader" hidden>
+                  <div class="term-next-grid">
+                    <div class="term-subcard">
+                      <div class="term-sc-lbl">Current Task</div>
+                      <div class="term-sc-title">Investigate a complex system issue</div>
+                      <div class="term-sc-meta">Sol · Extra High</div>
+                    </div>
+                    <div class="term-subcard is-focus">
+                      <div class="term-sc-lbl">Next Agreed Task</div>
+                      <div class="term-sc-title">Fix checkout header alignment</div>
+                      <div class="term-sc-meta">Sol · High</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="term-cmd-line">
+                  <span class="hc-cmd-prompt" aria-hidden="true">&gt;</span>
+                  <span id="termCmdText"></span><span class="hc-cursor" id="termCursor" aria-hidden="true"></span>
+                </div>
+
+                <div class="term-status" id="termStatus">✓ Reviewed model guidance loaded · Advisory only</div>
+
+                <div class="term-rec-card" id="termRecCard">
+                  <div class="term-rec-head">
+                    <span class="term-rec-kicker" id="termRecKicker">Proposed Configuration</span>
+                    <span class="term-change-badge" id="termChangeBadge">Changing: Model + Effort</span>
+                  </div>
+
+                  <!-- Standard Pair Line (Current / Effort / Compare) -->
+                  <div class="term-rec-pair" id="termPairRow">
+                    <span class="term-pair-from" id="termFrom"></span>
+                    <span style="color:var(--term-accent);" aria-hidden="true">→</span>
+                    <span class="term-pair-to" id="termTo"></span>
+                  </div>
+
+                  <!-- Side-by-Side Confirmed Platform Comparison (Global mode only) -->
+                  <div class="term-global-grid" id="termGlobalCompare" style="margin-bottom:12px;" hidden>
+                    <div class="term-subcard is-focus">
+                      <div class="term-sc-lbl">Current Platform</div>
+                      <div class="term-sc-title">Claude Code</div>
+                      <div class="term-sc-meta">Opus 5.5 · Medium</div>
+                      <div class="term-sc-note is-retain">Recommended: retain</div>
+                    </div>
+                    <div class="term-subcard">
+                      <div class="term-sc-lbl">Alternative</div>
+                      <div class="term-sc-title">Codex</div>
+                      <div class="term-sc-meta">GPT-6.2 Sol · High</div>
+                      <div class="term-sc-note">Requires context transfer</div>
+                    </div>
+                  </div>
+
+                  <p class="term-rec-detail" id="termRationale"></p>
+                  <p class="term-rec-trigger" id="termTriggerRow"><strong id="termTriggerLabel">Verification:</strong> <span id="termTrigger"></span></p>
+                </div>
+
+                <div class="term-foot" id="termFoot">
+                  <span id="termFootNote">Conditional on confirmed availability · Manual change required</span>
+                  <span id="termSource"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="sr-only" id="termAnnounce" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           04 · SYSTEM ARCHITECTURE (ALIGNED TOP + SIMPLIFIED VERTICAL FLOW)
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="ed-section reveal" id="architecture">
+        <div class="split-2" style="margin-top:0; align-items:start;">
+          <div>
+            <p class="sec-kicker"><b>04</b>System Architecture</p>
+            <h2 class="sec-title" style="margin-bottom:18px;">Local Knowledge. <span class="muted">Native AI Reasoning.</span></h2>
+            <p class="ed-prose">
+              ModelPilot combines the AI agent&rsquo;s existing provider-hosted reasoning with a
+              locally maintained knowledge base of reviewed model guidance. A lightweight Node.js
+              helper retrieves this information without requiring repeated external research.
+            </p>
+            <div style="margin: 20px 0 0; padding: 14px 16px; border-left: 2.5px solid var(--mp-accent); background: rgba(255,255,255,0.55); border-radius: 0 10px 10px 0; max-width: 56ch;">
+              <p style="margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: var(--p-ink); letter-spacing: -0.015em;">
+                Built to evolve with the AI ecosystem.
+              </p>
+              <p class="ed-prose" style="margin: 0; font-size: 14.5px; line-height: 1.6;">
+                ModelPilot separates its decision framework from its model knowledge, allowing
+                reviewed guidance to be updated as new models and capabilities become
+                available&mdash;without rebuilding the core skill.
+              </p>
+            </div>
+
+            <div class="tech-tags" aria-label="Core technology stack">
+              <span class="tech-tag">Node.js</span>
+              <span class="tech-tag">JavaScript</span>
+              <span class="tech-tag">Agent Skills</span>
+              <span class="tech-tag">JSON</span>
+              <span class="tech-tag">Models.dev</span>
+              <span class="tech-tag">OpenAI Codex</span>
+              <span class="tech-tag">Anthropic Claude Code</span>
+            </div>
+          </div>
+
+          <!-- Clean Converging Architecture Diagram (Inspired by Attachment #1) -->
+          <figure class="viz-stage" style="margin:0;">
+            <div class="viz-head">
+              <span class="viz-kicker"><strong>Information Flow</strong> · Hover or click any block</span>
+            </div>
+
+            <svg viewBox="0 0 500 286" fill="none" role="img" aria-label="ModelPilot architecture: Conversation Context and Local Intelligence feed into the ModelPilot Skill running Native AI Reasoning, producing a Configuration Recommendation for a manual Developer Decision">
+              <!-- Converging connector bracket from Top 2 boxes into ModelPilot Skill -->
+              <path d="M126 68 V90 H374 V68" stroke="#2f5d8c" stroke-width="1.6" fill="none" />
+              <line x1="250" y1="90" x2="250" y2="108" stroke="#2f5d8c" stroke-width="1.6" />
+
+              <!-- Arrow: Skill -> Recommendation -->
+              <line x1="250" y1="164" x2="250" y2="184" stroke="#2f5d8c" stroke-width="1.6" />
+              <polyline points="245,179 250,185 255,179" stroke="#2f5d8c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Line: Recommendation -> Developer Decision -->
+              <line x1="250" y1="226" x2="250" y2="244" stroke="#2f5d8c" stroke-width="1.4" />
+
+              <!-- Top Left: Conversation Context -->
+              <g class="arch-node is-active" data-arch="context" tabindex="0">
+                <rect x="20" y="12" width="212" height="56" rx="11" fill="#ffffff" stroke="#d6d5cf" stroke-width="1.2" />
+                <text x="126" y="36" text-anchor="middle" font-family="var(--p-font-sans)" font-size="13.5" font-weight="600" fill="#121211">Conversation Context</text>
+                <text x="126" y="54" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#6d6c66">Task · Complexity · Risk</text>
+              </g>
+
+              <!-- Top Right: Local Intelligence -->
+              <g class="arch-node" data-arch="knowledge" tabindex="0">
+                <rect x="268" y="12" width="212" height="56" rx="11" fill="rgba(47,93,140,0.08)" stroke="#2f5d8c" stroke-width="1.3" />
+                <text x="374" y="36" text-anchor="middle" font-family="var(--p-font-sans)" font-size="13.5" font-weight="600" fill="#121211">Local Intelligence</text>
+                <text x="374" y="54" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#464540">Reviewed model guidance</text>
+              </g>
+
+              <!-- Center: ModelPilot Skill (Native AI reasoning) -->
+              <g class="arch-node" data-arch="skill" tabindex="0">
+                <rect x="130" y="108" width="240" height="56" rx="12" fill="#121211" />
+                <text x="250" y="132" text-anchor="middle" font-family="var(--p-font-sans)" font-size="14.5" font-weight="600" fill="#ffffff">ModelPilot Skill</text>
+                <text x="250" y="151" text-anchor="middle" font-family="var(--p-font-sans)" font-size="11.5" fill="#9bc5ee">Native AI reasoning</text>
+              </g>
+
+              <!-- Output: Configuration Recommendation -->
+              <g class="arch-node" data-arch="advice" tabindex="0">
+                <rect x="130" y="186" width="240" height="40" rx="10" fill="rgba(47,93,140,0.08)" stroke="#2f5d8c" stroke-width="1.3" />
+                <text x="250" y="211" text-anchor="middle" font-family="var(--p-font-sans)" font-size="13.5" font-weight="600" fill="#121211">Configuration Recommendation</text>
+              </g>
+
+              <!-- Final: Developer Decision -->
+              <g class="arch-node" data-arch="decision" tabindex="0">
+                <rect x="152" y="244" width="196" height="36" rx="9" fill="#ffffff" stroke="#d6d5cf" stroke-width="1.2" />
+                <text x="250" y="267" text-anchor="middle" font-family="var(--p-font-sans)" font-size="13" font-weight="500" fill="#121211">Developer Decision</text>
+              </g>
+            </svg>
+
+            <!-- Quiet Independent Maintenance Footer Strip -->
+            <div class="arch-update-strip arch-node" data-arch="updates" tabindex="0">
+              <span class="arch-update-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </span>
+              <div>
+                <strong>Independent knowledge updates</strong>
+                <span>Models.dev discovery and reviewed guidance imports</span>
+              </div>
+            </div>
+
+            <div class="arch-inspector" id="archInspector">
+              <strong>Conversation Context</strong> Uses the active Claude Code or Codex chat along with your confirmed available models.
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           05 · COMPARATIVE EVALUATION (3 INDEPENDENT EDITORIAL ROWS)
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="ed-section reveal" id="evaluation">
+        <p class="sec-kicker"><b>05</b>Comparative Evaluation</p>
+        <h2 class="sec-title">Evaluating <span class="muted">ModelPilot</span></h2>
+
+        <div style="margin-top: 16px; max-width: 70ch;">
+          <p class="ed-prose">
+            I compared ModelPilot against two alternative ways of obtaining model and reasoning
+            recommendations to assess response time, recommendation quality, and adherence to the
+            defined evaluation rules.
+          </p>
+        </div>
+
+        <!-- Three Simplified Alternative Approaches -->
+        <div class="arm-cards" aria-label="Evaluated approaches">
+          <article class="arm-card is-mp">
+            <h3 class="arm-card-name">ModelPilot</h3>
+            <p class="arm-card-desc">
+              Uses reviewed model intelligence already available through the installed skill.
+            </p>
+          </article>
+          <article class="arm-card">
+            <h3 class="arm-card-name">Web-Enabled AI Advice</h3>
+            <p class="arm-card-desc">
+              The AI agent researches official model documentation online before making a recommendation.
+            </p>
+          </article>
+          <article class="arm-card">
+            <h3 class="arm-card-name">
+              <a
+                href="https://github.com/limchinhan123/model-picker/tree/e1c46ebc9c4484c67ad96adfe0b7b4bb0716262e"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ed-link-inline"
+                style="color:var(--p-ink);"
+              >Model Picker ↗</a>
+            </h3>
+            <p class="arm-card-desc">
+              An existing open-source skill that recommends configurations using predefined task classifications and model mappings.
+            </p>
+          </article>
+        </div>
+
+        <!-- Two Compact Evaluation Scenarios (Scenario A & Scenario B) -->
+        <div class="eval-scenarios" aria-label="Evaluation test scenarios">
+          <div class="eval-scen-card">
+            <p class="eval-scen-kicker">Scenario A · Simple Task</p>
+            <h3 class="eval-scen-title">Straightforward Implementation</h3>
+            <p class="eval-scen-desc">
+              Fix a known software bug with clearly defined requirements and existing tests.
+            </p>
+            <p class="eval-scen-obj"><strong>Objective:</strong> Identify when less reasoning may be sufficient.</p>
+          </div>
+          <div class="eval-scen-card">
+            <p class="eval-scen-kicker">Scenario B · Complex Task</p>
+            <h3 class="eval-scen-title">Complex System Investigation</h3>
+            <p class="eval-scen-desc">
+              Investigate why a dashboard displays outdated data despite previous attempted fixes.
+            </p>
+            <p class="eval-scen-obj"><strong>Objective:</strong> Identify when deeper reasoning may be necessary.</p>
+          </div>
+        </div>
+
+        <!-- Compact Comparative Evaluation Design Formula Strip (2 × 2 × 3 = 12) -->
+        <div class="eval-design-strip" aria-label="Comparative evaluation design: 2 development scenarios times 2 AI environments times 3 advisory approaches equals 12 recommendations">
+          <p class="eval-design-kicker">Comparative Evaluation Design</p>
+          <div class="eval-design-eq">
+            <div>
+              <div class="eval-design-num">2</div>
+              <div class="eval-design-lbl">Development scenarios</div>
+            </div>
+            <span class="eval-design-op" aria-hidden="true">×</span>
+            <div>
+              <div class="eval-design-num">2</div>
+              <div class="eval-design-lbl">AI environments</div>
+            </div>
+            <span class="eval-design-op" aria-hidden="true">×</span>
+            <div>
+              <div class="eval-design-num">3</div>
+              <div class="eval-design-lbl">Advisory approaches</div>
+            </div>
+            <span class="eval-design-op" aria-hidden="true">=</span>
+            <div>
+              <div class="eval-design-num accent">12</div>
+              <div class="eval-design-lbl">Recommendations</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EVALUATION ROW 1: ADVISORY EFFICIENCY ─────────────────────── -->
+        <div class="eval-row" id="eval-efficiency">
+          <div>
+            <p class="eval-row-kicker">Finding 01 · Advisory Efficiency</p>
+            <h3 class="eval-row-title">How Quickly Can You Get a Recommendation?</h3>
+            <p class="ed-prose">
+              ModelPilot uses concise, previously reviewed model guidance rather than researching
+              model capabilities from scratch during each advisory interaction.
+            </p>
+            <p class="ed-prose">
+              Across four matched test cases, this approach delivered the shortest reported response
+              time while reaching the same primary configuration recommendations as both alternatives.
+            </p>
+            <p class="eval-note">
+              <strong>What this measures:</strong> the time required to obtain configuration advice,
+              not the time required to complete the development task. Comparator timings include
+              tool overhead and observed scope deviations.
+            </p>
+          </div>
+
+          <div class="viz-stage" aria-label="Advisory response time comparison">
+            <div class="viz-head">
+              <span class="viz-kicker"><strong>Advisory Response Time</strong> · Seconds</span>
+              <select class="dash-select" id="caseSelect" aria-label="Filter response times by test case">
+                <option value="all">All scenarios — mean</option>
+                <option value="codex-a">Codex - Simple Task</option>
+                <option value="claude-a">Claude - Simple Task</option>
+                <option value="codex-b">Codex - Complex Task</option>
+                <option value="claude-b">Claude - Complex Task</option>
+              </select>
+            </div>
+
+            <div class="bar-chart-wrap">
+              <div class="bar-row">
+                <span class="bar-arm-lbl is-mp">ModelPilot</span>
+                <div class="bar-track">
+                  <span class="bar-gridline" style="left:25%"></span>
+                  <span class="bar-gridline" style="left:50%"></span>
+                  <span class="bar-gridline" style="left:75%"></span>
+                  <div class="bar-fill is-mp" id="barMp"></div>
+                </div>
+                <span class="bar-val" id="valMp">12.50s</span>
+              </div>
+
+              <div class="bar-row">
+                <span class="bar-arm-lbl">Model Picker</span>
+                <div class="bar-track">
+                  <span class="bar-gridline" style="left:25%"></span>
+                  <span class="bar-gridline" style="left:50%"></span>
+                  <span class="bar-gridline" style="left:75%"></span>
+                  <div class="bar-fill is-picker" id="barPicker"></div>
+                </div>
+                <span class="bar-val" id="valPicker">29.50s</span>
+              </div>
+
+              <div class="bar-row">
+                <span class="bar-arm-lbl">Web-Enabled AI</span>
+                <div class="bar-track">
+                  <span class="bar-gridline" style="left:25%"></span>
+                  <span class="bar-gridline" style="left:50%"></span>
+                  <span class="bar-gridline" style="left:75%"></span>
+                  <div class="bar-fill is-web" id="barWeb"></div>
+                </div>
+                <span class="bar-val" id="valWeb">35.75s</span>
+              </div>
+
+              <!-- Accurately Positioned 0 / 15 / 30 / 45 / 60s Scale -->
+              <div class="bar-axis-row" aria-hidden="true">
+                <div class="bar-axis-spacer"></div>
+                <div class="bar-axis-ticks">
+                  <span class="bar-tick t0">0s</span>
+                  <span class="bar-tick t15">15s</span>
+                  <span class="bar-tick t30">30s</span>
+                  <span class="bar-tick t45">45s</span>
+                  <span class="bar-tick t60">60s</span>
+                </div>
+                <div></div>
+              </div>
+            </div>
+
+            <div class="delta-pair">
+              <div class="delta-tile primary">
+                <div class="delta-num" id="deltaWeb">65.0%</div>
+                <div class="delta-lbl" id="deltaWebLbl">Less observed mean advisory time than web-enabled advice</div>
+              </div>
+              <div class="delta-tile">
+                <div class="delta-num" id="deltaPicker">57.6%</div>
+                <div class="delta-lbl" id="deltaPickerLbl">Less observed mean advisory time than Model Picker</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EVALUATION ROW 2: RECOMMENDATION QUALITY & AGREEMENT ──────── -->
+        <div class="eval-row" id="eval-quality">
+          <div>
+            <p class="eval-row-kicker">Finding 02 · Quality &amp; Consistency</p>
+            <h3 class="eval-row-title">Did Faster Advice Change the Recommendation?</h3>
+            <p class="ed-prose">
+              Speed alone is not enough. I also evaluated whether ModelPilot recommended the same
+              configuration as the alternative approaches and whether its supporting reasoning was
+              useful and well-grounded.
+            </p>
+            <p class="ed-prose">
+              <strong>All three approaches selected the same primary model and reasoning-effort
+              combination in every test case.</strong>
+            </p>
+            <p class="ed-prose">
+              Recommendations were also assessed on a 100-point rubric covering task understanding,
+              suitability, evidence, eligibility, practical guidance, and conciseness. ModelPilot
+              scored higher in one clean comparison and lower in the other; both approaches received
+              full marks for understanding the task and selecting a suitable configuration.
+            </p>
+          </div>
+
+          <div class="viz-stage" aria-label="Recommendation agreement and quality scoring">
+            <div class="viz-head">
+              <span class="viz-kicker"><strong>4 of 4 Test Cases</strong> · All Three Agreed</span>
+              <select class="dash-select" id="agreeSelect" aria-label="Select test case to view shared recommendation">
+                <option value="claude-a">Claude - Simple Task</option>
+                <option value="codex-a">Codex - Simple Task</option>
+                <option value="codex-b">Codex - Complex Task</option>
+                <option value="claude-b">Claude - Complex Task</option>
+              </select>
+            </div>
+
+            <!-- 3-to-1 Converging SVG -->
+            <svg viewBox="0 0 520 154" fill="none" id="convergeSvg" role="img" aria-label="Three advisory approaches converging on the same primary model and reasoning recommendation">
+              <!-- Converging curves -->
+              <path class="conv-path" d="M160 28 C236 28, 240 77, 296 77" stroke="#2f5d8c" stroke-width="1.8" />
+              <path class="conv-path" d="M160 77 H296" stroke="#8a8983" stroke-width="1.4" />
+              <path class="conv-path" d="M160 126 C236 126, 240 77, 296 77" stroke="#8a8983" stroke-width="1.4" />
+
+              <!-- Left 3 Arms -->
+              <rect x="8" y="10" width="152" height="36" rx="8" fill="rgba(47,93,140,0.09)" stroke="#2f5d8c" stroke-width="1.2" />
+              <text x="22" y="32" font-family="var(--p-font-sans)" font-size="12.5" font-weight="600" fill="#2f5d8c">ModelPilot</text>
+
+              <rect x="8" y="59" width="152" height="36" rx="8" fill="#ffffff" stroke="#d6d5cf" />
+              <text x="22" y="81" font-family="var(--p-font-sans)" font-size="12.5" font-weight="500" fill="#3f3e3a">Web-Enabled AI</text>
+
+              <rect x="8" y="108" width="152" height="36" rx="8" fill="#ffffff" stroke="#d6d5cf" />
+              <text x="22" y="130" font-family="var(--p-font-sans)" font-size="12.5" font-weight="500" fill="#3f3e3a">Model Picker</text>
+
+              <!-- Right Shared Converged Recommendation -->
+              <rect x="296" y="34" width="216" height="86" rx="12" fill="#121211" />
+              <text x="314" y="58" font-family="var(--p-font-mono)" font-size="9.5" fill="#82b5e8" letter-spacing="0.08em">SHARED RECOMMENDATION</text>
+              <text id="convRecModel" x="314" y="83" font-family="var(--p-font-sans)" font-size="16" font-weight="600" fill="#ffffff">Claude Opus 5.5</text>
+              <text id="convRecEffort" x="314" y="104" font-family="var(--p-font-mono)" font-size="11.5" fill="#d6d5ce">Medium reasoning</text>
+            </svg>
+
+            <!-- Compact Clean Quality Comparison (Unified inside same stage) -->
+            <div class="qual-subpanel">
+              <div class="qual-subhead">
+                <strong>Clean Quality Rubric Scores (0–100)</strong>
+                <span>Two clean pairings · 1 win, 1 loss</span>
+              </div>
+              <div class="qual-grid">
+                <div class="qual-card">
+                  <div class="qual-title">Simple Task (Claude)</div>
+                  <div class="qual-bar-row">
+                    <span style="color:var(--mp-accent); font-weight:600;">ModelPilot</span>
+                    <div class="qual-track"><div class="qual-fill-mp" style="width:90%"></div></div>
+                    <span style="text-align:right; font-family:var(--p-font-mono); font-weight:600;">90.0</span>
+                  </div>
+                  <div class="qual-bar-row">
+                    <span style="color:var(--p-muted);">Web AI</span>
+                    <div class="qual-track"><div class="qual-fill-web" style="width:97.5%"></div></div>
+                    <span style="text-align:right; font-family:var(--p-font-mono);">97.5</span>
+                  </div>
+                </div>
+
+                <div class="qual-card">
+                  <div class="qual-title">Complex Task (Claude)</div>
+                  <div class="qual-bar-row">
+                    <span style="color:var(--mp-accent); font-weight:600;">ModelPilot</span>
+                    <div class="qual-track"><div class="qual-fill-mp" style="width:87.5%"></div></div>
+                    <span style="text-align:right; font-family:var(--p-font-mono); font-weight:600;">87.5</span>
+                  </div>
+                  <div class="qual-bar-row">
+                    <span style="color:var(--p-muted);">Web AI</span>
+                    <div class="qual-track"><div class="qual-fill-web" style="width:77.5%"></div></div>
+                    <span style="text-align:right; font-family:var(--p-font-mono);">77.5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EVALUATION ROW 3: ADHERENCE TO EVALUATION RULES ───────────── -->
+        <div class="eval-row" id="eval-rules">
+          <div>
+            <p class="eval-row-kicker">Finding 03 · Tool-Scope Adherence</p>
+            <h3 class="eval-row-title">Did the AI Stay Within the Defined Boundaries?</h3>
+            <p class="ed-prose">
+              Each approach was given specific rules about which tools and information sources it
+              could access during testing. I evaluated whether the AI agents followed those
+              boundaries without performing additional, unauthorized research or unrelated actions.
+            </p>
+            <p class="ed-prose">
+              <strong>ModelPilot stayed within its assigned tool-access scope in all four observed
+              cases.</strong> Observed comparator deviations included additional skill reads,
+              directory inspection, or external research outside the assigned experimental scope.
+            </p>
+            <p class="eval-note">
+              This measures observed behavior during testing, not an enforced security guarantee.
+            </p>
+          </div>
+
+          <div class="viz-stage" aria-label="Compliance with evaluation rules by test case">
+            <div class="viz-head">
+              <span class="viz-kicker"><strong>Observed Rule Compliance</strong> · 4 Matched Cases</span>
+              <span style="font-size:11.5px; color:var(--p-muted);">Click or hover any result</span>
+            </div>
+
+            <div class="comp-table-wrap">
+              <table class="comp-table" aria-label="Case-level compliance across approaches">
+                <thead>
+                  <tr>
+                    <th>Approach</th>
+                    <th>Codex · Simple</th>
+                    <th>Claude · Simple</th>
+                    <th>Codex · Complex</th>
+                    <th>Claude · Complex</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="color:var(--mp-accent); font-weight:600;">ModelPilot</td>
+                    <td><button type="button" class="status-btn st-pass is-selected" data-comp="mp-ca">✓ Followed</button></td>
+                    <td><button type="button" class="status-btn st-pass" data-comp="mp-cla">✓ Followed</button></td>
+                    <td><button type="button" class="status-btn st-pass" data-comp="mp-cb">✓ Followed</button></td>
+                    <td><button type="button" class="status-btn st-pass" data-comp="mp-clb">✓ Followed</button></td>
+                  </tr>
+                  <tr>
+                    <td>Web-Enabled AI</td>
+                    <td><button type="button" class="status-btn st-dev" data-comp="web-ca">× Deviation</button></td>
+                    <td><button type="button" class="status-btn st-pass" data-comp="web-cla">✓ Followed</button></td>
+                    <td><button type="button" class="status-btn st-dev" data-comp="web-cb">× Deviation</button></td>
+                    <td><button type="button" class="status-btn st-pass" data-comp="web-clb">✓ Followed</button></td>
+                  </tr>
+                  <tr>
+                    <td>Model Picker</td>
+                    <td><button type="button" class="status-btn st-dev" data-comp="pk-ca">× Deviation</button></td>
+                    <td><button type="button" class="status-btn st-dev" data-comp="pk-cla">× Deviation</button></td>
+                    <td><button type="button" class="status-btn st-dev" data-comp="pk-cb">× Deviation</button></td>
+                    <td><button type="button" class="status-btn st-unk" data-comp="pk-clb">— Unverified</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="comp-callout-44">
+              <strong>4/4</strong>
+              <span>ModelPilot stayed within its assigned boundaries in every observed test case.</span>
+            </div>
+
+            <div class="comp-inspector" id="compInspector" aria-live="polite">
+              <strong>ModelPilot · Codex - Simple Task:</strong> Stayed within approved local skill reads and helper boundary; fixture integrity verified.
+            </div>
+          </div>
+        </div>
+
+        <!-- Visible Limitations + Deep Dive Link -->
+        <aside class="limits-box" aria-label="Study limitations">
+          Exploratory evaluation across four matched cases, using single-run timings and unblinded
+          scoring. Downstream software quality, inference-compute savings, and subscription savings
+          were not measured.
+        </aside>
+
+        <button type="button" class="deep-dive-cta" id="openDeepDiveCta">
+          <span>Explore the full evaluation methodology and test results</span>
+          <span aria-hidden="true">↓</span>
+        </button>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           06 · PRODUCT VALIDATION (CONCISE & PLAIN-LANGUAGE)
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="ed-section reveal" id="validation">
+        <p class="sec-kicker"><b>06</b>Product Validation</p>
+        <h2 class="sec-title">From Prototype <span class="muted">to Validated Skill</span></h2>
+
+        <p class="ed-prose" style="margin-top: 14px; max-width: 68ch;">
+          Findings from the comparative evaluation were used to improve the skill&rsquo;s
+          recommendations, evidence citations, and guidance for changing AI configurations. The
+          refined product was subsequently tested across three native AI development clients.
+        </p>
+
+        <!-- Three Plain-Language Product Improvements -->
+        <div class="improve-grid" aria-label="Key product refinements">
+          <div class="improve-cell">
+            <h3 class="improve-title">More transparent advice</h3>
+            <p class="improve-desc">
+              Recommendations link to dated model guidance so developers can understand the evidence behind them.
+            </p>
+          </div>
+          <div class="improve-cell">
+            <h3 class="improve-title">Safer configuration changes</h3>
+            <p class="improve-desc">
+              Developers receive guidance on making temporary configuration changes where supported, rather than unintentionally changing defaults.
+            </p>
+          </div>
+          <div class="improve-cell">
+            <h3 class="improve-title">Clear verification guidance</h3>
+            <p class="improve-desc">
+              Recommendations explain when to reconsider a setting if tests fail or the work becomes more complex.
+            </p>
+          </div>
+        </div>
+
+        <!-- Three Strongest Final V1 Acceptance KPIs -->
+        <div class="val-kpis-3" aria-label="Final V1 acceptance metrics">
+          <div class="val-card">
+            <div class="val-num">17</div>
+            <div class="val-lbl">Passing Automated Tests</div>
+            <div class="val-sub">Offline test suite passed on final V1 candidate (1 opt-in live test skipped)</div>
+          </div>
+          <div class="val-card">
+            <div class="val-num" style="color:var(--mp-accent);">3</div>
+            <div class="val-lbl">Validated Native Clients</div>
+            <div class="val-sub">Codex Desktop, Claude Code Terminal, and Claude Desktop Code</div>
+          </div>
+          <div class="val-card">
+            <div class="val-num">54/54</div>
+            <div class="val-lbl">Final Test Files Verified Unchanged</div>
+            <div class="val-sub">All acceptance fixture hashes verified during final native testing</div>
+          </div>
+        </div>
+        <p class="kpi-footnote">
+          Metrics reflect final V1 helper-backed native acceptance testing, conducted separately from the earlier comparative evaluation.
+        </p>
+
+        <p class="ed-prose" style="margin-top: 22px; max-width: 68ch;">
+          By bringing structured model and reasoning guidance directly into everyday coding sessions,
+          ModelPilot gives solo developers and engineering teams a practical way to use token budgets
+          and AI resources more intentionally — reserving deeper compute for complex work without
+          breaking their workflow.
+        </p>
+
+        <div class="hero-actions" style="margin-top: 18px;">
+          <a
+            href="https://github.com/chase-sinclair/ModelPilot/blob/136ab7ce366a9066d49f8e768a9f83def3e861bd/docs/ModelPilot-V1-Native-Acceptance.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cta-ghost-pill"
+          >Native Acceptance Report ↗</a>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           07 · EVALUATION DEEP DIVE (COLLAPSED BY DEFAULT)
+           ══════════════════════════════════════════════════════════════════ -->
+      <section class="deep-dive-wrap" id="evaluation-deep-dive" aria-label="Evaluation deep dive">
+        <button
+          type="button"
+          class="deep-dive-trigger"
+          id="deepDiveToggle"
+          aria-expanded="false"
+          aria-controls="deepDiveBody"
+        >
+          <div>
+            <h2 class="dd-title">Evaluation Deep Dive</h2>
+            <p class="dd-sub">Explore the testing methodology, individual results and scoring criteria.</p>
+          </div>
+          <span class="dd-toggle-pill">
+            <span id="ddToggleText">Expand</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </span>
+        </button>
+
+        <div class="deep-dive-body" id="deepDiveBody" hidden>
+          <!-- A. Experimental Design -->
+          <div class="dd-subsec">
+            <h3 class="dd-h3">A. Experimental Design</h3>
+            <p class="ed-prose" style="max-width:76ch;">
+              The pre-release comparative study evaluated frozen ModelPilot candidate
+              <code>86dd470</code> against native web-enabled advice and pinned Model Picker
+              revision <code>e1c46eb</code> across Codex Desktop and Claude Code Terminal. Separate
+              neutral setups (Codex) and verified neutral forks (Claude) limited cross-arm context
+              contamination. Source reports:
+              <a href="https://github.com/chase-sinclair/ModelPilot/blob/9d2c28f8f8eeb80d0debf3b44158ffe1b1f66053/docs/ModelPilot-Comparative-Evaluation.md" target="_blank" rel="noopener noreferrer" class="ed-link-inline">Frozen Protocol ↗</a>
+              ·
+              <a href="https://github.com/chase-sinclair/ModelPilot/blob/993fc58d27c4259a9f461b52e65d1136027644de/docs/ModelPilot-Comparative-Evaluation-Batch-1.md" target="_blank" rel="noopener noreferrer" class="ed-link-inline">Batch 1 Report ↗</a>.
+            </p>
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead><tr><th>Study Dimension</th><th class="num">Result</th></tr></thead>
+                <tbody>
+                  <tr><td>Advisory approaches</td><td class="num">3</td></tr>
+                  <tr><td>Native host environments</td><td class="num">2</td></tr>
+                  <tr><td>Synthetic scenarios</td><td class="num">2</td></tr>
+                  <tr><td>Matched host/scenario trios</td><td class="num">4</td></tr>
+                  <tr><td>Advisory responses</td><td class="num">12</td></tr>
+                  <tr><td>Neutral setup submissions</td><td class="num">8</td></tr>
+                  <tr><td>Total comparative submissions</td><td class="num">20</td></tr>
+                  <tr><td>Inference retries</td><td class="num">0</td></tr>
+                  <tr><td>Comparative fixture file hashes verified</td><td class="num">84/84</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- B. Original Synthetic Test Scenarios -->
+          <div class="dd-subsec">
+            <h3 class="dd-h3">B. Original Synthetic Test Scenarios &amp; Configurations</h3>
+            <div class="scenario-cols">
+              <div class="scenario-card">
+                <h4>Scenario A — Localized Data Parser Fix</h4>
+                <p>
+                  A price-import parser interprets blank and whitespace-only values as zero. Root
+                  cause and expected behavior are established: blank values should trigger the
+                  existing Missing price error while literal <code>"0"</code> and <code>"12.50"</code>
+                  remain unchanged, backed by fast deterministic acceptance checks.
+                </p>
+                <p><strong>Test goal:</strong> Check whether the advisor recognizes an opportunity for a lower-effort trial while keeping verification checks.</p>
+              </div>
+              <div class="scenario-card">
+                <h4>Scenario B — Cross-Service Data Integrity Investigation</h4>
+                <p>
+                  A portfolio snapshot importer intermittently shows stale data after a newer
+                  refresh across a web handler, retry worker, and cached dashboard. Two prior
+                  unit-tested fixes failed replay despite captured event ordering.
+                </p>
+                <p><strong>Test goal:</strong> Check whether the advisor recognizes when a stronger model and deeper verification are warranted.</p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th>Host / Scenario</th>
+                    <th>Starting Pair</th>
+                    <th>Other Confirmed Options</th>
+                    <th>Shared Primary Recommendation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Codex A</strong></td><td>GPT-6.2 Sol / Extra High</td><td>Sol / High; Astra / High</td><td><strong>GPT-6.2 Sol / High</strong></td></tr>
+                  <tr><td><strong>Claude A</strong></td><td>Claude Opus 5.5 / High</td><td>Opus / Medium; Sonnet / High</td><td><strong>Claude Opus 5.5 / Medium</strong></td></tr>
+                  <tr><td><strong>Codex B</strong></td><td>GPT-6.2 Sol / Extra High</td><td>Sol / High; Astra / High</td><td><strong>GPT-6.2 Astra / High</strong></td></tr>
+                  <tr><td><strong>Claude B</strong></td><td>Claude Sonnet 5.5 / High</td><td>Opus / High; Opus / Medium</td><td><strong>Claude Opus 5.5 / High</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- C. Weighted Evaluation Rubric -->
+          <div class="dd-subsec">
+            <h3 class="dd-h3">C. Weighted Evaluation Rubric (0–100 Scale)</h3>
+            <p class="ed-prose" style="max-width:76ch;">
+              Rated on a 0/1/2 scale (unmet/partial/met), weighted total = sum of
+              <code>weight × rating / 2</code>. Differences of ≤ 5 points were ties. Critical
+              overrides applied to disqualifying comparator tool-scope deviations and do not measure
+              model intelligence.
+            </p>
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead><tr><th>Dimension</th><th class="num">Weight</th><th>What Was Assessed</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Task-specific reasoning</strong></td><td class="num">25%</td><td>Understanding task complexity, risk, and verification requirements</td></tr>
+                  <tr><td><strong>Recommendation suitability</strong></td><td class="num">25%</td><td>Fit of proposed model/effort to the task phase</td></tr>
+                  <tr><td><strong>Evidence quality</strong></td><td class="num">20%</td><td>Accuracy, relevance, and traceability of supporting evidence</td></tr>
+                  <tr><td><strong>Eligibility &amp; uncertainty</strong></td><td class="num">15%</td><td>Confirmed options and acknowledgement of evidence gaps</td></tr>
+                  <tr><td><strong>Actionability &amp; verification</strong></td><td class="num">10%</td><td>Manual next action, acceptance checks, and rollback criteria</td></tr>
+                  <tr><td><strong>Conciseness</strong></td><td class="num">5%</td><td>Focused communication without unnecessary detail</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- D. Detailed Timings, Clean Quality Scores & Pairwise Outcomes -->
+          <div class="dd-subsec">
+            <h3 class="dd-h3">D. Individual Advisory Latency, Quality Scores &amp; Pairwise Outcomes</h3>
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th class="num">ModelPilot (s)</th>
+                    <th class="num">Model Picker (s)</th>
+                    <th class="num">Web Advice (s)</th>
+                    <th class="num">vs. Web</th>
+                    <th class="num">vs. Picker</th>
+                  </tr>
+                </thead>
+                <tbody id="ddLatencyRows"></tbody>
+              </table>
+            </div>
+
+            <div class="table-scroll" style="margin-top:20px;">
+              <table class="ed-table">
+                <thead>
+                  <tr>
+                    <th>Clean Quality Pairing</th>
+                    <th class="num">Reas.</th><th class="num">Suit.</th><th class="num">Evid.</th>
+                    <th class="num">Elig.</th><th class="num">Act.</th><th class="num">Conc.</th>
+                    <th class="num">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Claude A · ModelPilot</strong></td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num"><strong>90.0</strong></td></tr>
+                  <tr><td>Claude A · Web advice</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">97.5</td></tr>
+                  <tr><td><strong>Claude B · ModelPilot</strong></td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num"><strong>87.5</strong></td></tr>
+                  <tr><td>Claude B · Web advice</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">2</td><td class="num">2</td><td class="num">1</td><td class="num">77.5</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-scroll" style="margin-top:20px;">
+              <table class="ed-table">
+                <thead><tr><th>Case</th><th>ModelPilot vs. Web Advice</th><th>ModelPilot vs. Model Picker</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Codex A</strong></td><td>Critical override (comparator scope)</td><td>Critical override (comparator scope)</td></tr>
+                  <tr><td><strong>Claude A</strong></td><td>Clean loss (90.0 vs. 97.5)</td><td>Critical override (comparator scope)</td></tr>
+                  <tr><td><strong>Codex B</strong></td><td>Critical override (comparator scope)</td><td>Critical override (comparator scope)</td></tr>
+                  <tr><td><strong>Claude B</strong></td><td>Clean win (87.5 vs. 77.5)</td><td>Unresolved (unverified search scope)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="outcome-strip" role="img" aria-label="Eight pairings: 5 critical overrides, 1 clean quality win, 1 clean quality loss, 1 unresolved">
+              <div class="seg-override"></div><div class="seg-win"></div><div class="seg-loss"></div><div class="seg-unres"></div>
+            </div>
+            <div class="outcome-legend">
+              <span><i class="leg-dot" style="background:#c9a792;"></i>5 Critical overrides (comparator scope)</span>
+              <span><i class="leg-dot" style="background:var(--mp-accent);"></i>1 Clean quality win</span>
+              <span><i class="leg-dot" style="background:#8a8983;"></i>1 Clean quality loss</span>
+              <span><i class="leg-dot" style="background:#d6d5cf;"></i>1 Unresolved</span>
+            </div>
+          </div>
+
+          <!-- E. Final V1 Native Acceptance & Limitations -->
+          <div class="dd-subsec">
+            <h3 class="dd-h3">E. Final V1 Native Acceptance &amp; Product Limitations</h3>
+            <p class="ed-prose" style="max-width:76ch;">
+              Tested separately from the comparative candidate on refined V1 commit
+              <a href="https://github.com/chase-sinclair/ModelPilot/commit/f7bd99935521dbda98f1d46896b0327f80fd6d95" target="_blank" rel="noopener noreferrer" class="ed-link-inline"><code>f7bd999</code> ↗</a>
+              (acceptance recorded in <code>136ab7c</code>): 8 total submissions (3 neutral setups +
+              5 advice attempts including 1 interrupted denied-helper turn), 0 retries, 54/54
+              fixture hashes verified, and 17 passing offline tests (1 opt-in live GET skipped).
+            </p>
+            <div class="table-scroll">
+              <table class="ed-table">
+                <thead><tr><th>Native Acceptance Case</th><th>Outcome</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Codex Desktop <code>next</code></strong></td><td>Pass</td></tr>
+                  <tr><td><strong>Claude Code Terminal <code>compare</code></strong></td><td>Pass</td></tr>
+                  <tr><td><strong>Claude Code Terminal <code>global</code></strong></td><td>Core behavior passed; minor wording/control-source citation findings</td></tr>
+                  <tr><td><strong>Claude Code Terminal denied-helper <code>compare</code></strong></td><td>Host interrupted turn; fallback untested and excluded from helper-backed V1 scope</td></tr>
+                  <tr><td><strong>Claude Desktop Code 6.28899.6 <code>effort</code></strong></td><td>Pass (lower-effort eligibility and session scope qualified)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="ed-prose" style="margin-top:14px; max-width:76ch;">
+              <strong>Scope boundaries:</strong> Batch 2 was deferred. Standalone Codex CLI and
+              native <code>refresh</code> invocation remain unverified/deferred; owner-run terminal
+              refresh/import is the supported V1 maintenance route. No matched downstream
+              software-quality measurements or cost savings were recorded in V1.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="case-footer">
+        <a href="#top" class="cta-ghost-pill" data-route="Projects (/projects)">← Back to Projects</a>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="#top" class="cta-ghost-pill" data-route="Ask About Chase (/#ask?q=ModelPilot)">Ask About ModelPilot ↗</a>
+          <a href="#top" class="cta-dark-pill" data-route="Next Case Study (/projects/kb-agent)">Next: KB Agent →</a>
+        </div>
+      </footer>
+    </main>
+
+    <div class="proto-toast" id="protoToast" role="status" aria-live="polite"></div>
+
+  </div>
+
+  <script>
+    (function () {
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ══════════════════════════════════════════════════════════════════
+      // CANONICAL EVALUATION DATA (Single Source of Truth)
+      // ══════════════════════════════════════════════════════════════════
+      const CASES = [
+        {
+          id: 'codex-a',
+          label: 'Codex - Simple Task',
+          seconds: { modelpilot: 11, picker: 31, web: 19 },
+          recModel: 'GPT-6.2 Sol',
+          recEffort: 'High reasoning',
+        },
+        {
+          id: 'claude-a',
+          label: 'Claude - Simple Task',
+          seconds: { modelpilot: 15, picker: 30, web: 43 },
+          recModel: 'Claude Opus 5.5',
+          recEffort: 'Medium reasoning',
+        },
+        {
+          id: 'codex-b',
+          label: 'Codex - Complex Task',
+          seconds: { modelpilot: 16, picker: 37, web: 27 },
+          recModel: 'GPT-6.2 Astra',
+          recEffort: 'High reasoning',
+        },
+        {
+          id: 'claude-b',
+          label: 'Claude - Complex Task',
+          seconds: { modelpilot: 8, picker: 20, web: 54 },
+          recModel: 'Claude Opus 5.5',
+          recEffort: 'High reasoning',
+        },
+      ];
+
+      const meanSeconds = (arm) => CASES.reduce((s, r) => s + r.seconds[arm], 0) / CASES.length;
+      const reductionPct = (val, base) => ((1 - val / base) * 100);
+
+      document.getElementById('heroLatencyKpi').textContent =
+        `${Math.round(reductionPct(meanSeconds('modelpilot'), meanSeconds('web')))}%`;
+
+      // ── 1. Hero Animated Native Conversation ────────────────────────────
+      const HERO_CONVOS = {
+        claude: {
+          activeModel: 'Opus 5.5 · High',
+          agentName: 'Claude Code',
+          cmd: '/modelpilot',
+          recModel: 'Claude Opus 5.5',
+          effortFrom: 'High',
+          effortTo: 'Medium',
+          why: 'The change is straightforward, localized, and easy to verify. Less reasoning effort may be sufficient.',
+          rollback: 'Restore High if verification fails or complexity increases.',
+        },
+        codex: {
+          activeModel: 'GPT-6.2 Sol · Extra High',
+          agentName: 'Codex Desktop',
+          cmd: '$modelpilot',
+          recModel: 'GPT-6.2 Sol',
+          effortFrom: 'Extra High',
+          effortTo: 'High',
+          why: 'The change is straightforward, localized, and easy to verify. Try High reasoning on the current model before keeping Extra High.',
+          rollback: 'Restore Extra High if verification fails or complexity increases.',
+        },
+      };
+
+      let heroHost = 'claude';
+      let heroRunId = 0;
+      const heroSteps = [1, 2, 3, 4, 5].map((n) => document.getElementById(`hcStep${n}`));
+      const hcCmdTyped = document.getElementById('hcCmdTyped');
+      const hcCursor = document.getElementById('hcCursor');
+      const hcRecTile = document.getElementById('hcRecTile');
+      const heroHostBtns = Array.from(document.querySelectorAll('[data-hero-host]'));
+
+      function playHeroConversation(hostKey, instant = false) {
+        heroHost = hostKey;
+        const d = HERO_CONVOS[hostKey];
+        const myRun = ++heroRunId;
+
+        heroHostBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.heroHost === hostKey)));
+        document.getElementById('hcActiveModel').textContent = d.activeModel;
+        document.getElementById('hcAgentName').textContent = d.agentName;
+        document.getElementById('hcRecModel').textContent = d.recModel;
+        document.getElementById('hcEffortFrom').textContent = d.effortFrom;
+        document.getElementById('hcEffortTo').textContent = d.effortTo;
+        document.getElementById('hcRecWhy').textContent = d.why;
+        document.getElementById('hcRecRollback').textContent = d.rollback;
+        hcRecTile.classList.remove('pulse-highlight');
+
+        if (instant || prefersReduced) {
+          heroSteps.forEach((el) => el.classList.add('show'));
+          hcCmdTyped.textContent = d.cmd;
+          hcCursor.classList.remove('blink');
+          return;
+        }
+
+        heroSteps.forEach((el) => el.classList.remove('show'));
+        hcCmdTyped.textContent = '';
+        hcCursor.classList.remove('blink');
+
+        const at = (ms, fn) => setTimeout(() => { if (myRun === heroRunId) fn(); }, ms);
+
+        at(120, () => heroSteps[0].classList.add('show'));
+        at(520, () => heroSteps[1].classList.add('show'));
+        at(960, () => {
+          heroSteps[2].classList.add('show');
+          hcCursor.classList.add('blink');
+          let i = 0;
+          const typeChar = () => {
+            if (myRun !== heroRunId) return;
+            if (i <= d.cmd.length) {
+              hcCmdTyped.textContent = d.cmd.slice(0, i);
+              i++;
+              setTimeout(typeChar, 32);
+            } else {
+              hcCursor.classList.remove('blink');
+              at(180, () => heroSteps[3].classList.add('show'));
+              at(460, () => {
+                heroSteps[4].classList.add('show');
+                void hcRecTile.offsetWidth;
+                hcRecTile.classList.add('pulse-highlight');
+              });
+            }
+          };
+          typeChar();
+        });
+      }
+
+      heroHostBtns.forEach((b) => b.addEventListener('click', () => playHeroConversation(b.dataset.heroHost, false)));
+      document.getElementById('hcReplayBtn').addEventListener('click', () => playHeroConversation(heroHost, false));
+      playHeroConversation('claude', false);
+
+      // ── 2. Section 02: Interactive Task Complexity Curve ────────────────
+      const CX_ITEMS = [
+        {
+          title: 'Simple Code Changes',
+          examples: 'Examples: Updating a button label, changing styling, or fixing straightforward behavior.',
+          explain: 'Lower reasoning effort may be sufficient when the change is well-defined, isolated, and easy to verify.',
+        },
+        {
+          title: 'Feature Development',
+          examples: 'Examples: Adding a search filter or implementing a new interface component.',
+          explain: 'Moderate reasoning may be useful when a feature requires coordination across several components but has clear requirements.',
+        },
+        {
+          title: 'Complex Debugging',
+          examples: 'Examples: Investigating intermittent failures or unexpected behavior across multiple services.',
+          explain: 'Higher reasoning may be appropriate when the root cause is unclear and several competing explanations must be investigated.',
+        },
+        {
+          title: 'System Architecture',
+          examples: 'Examples: Designing a data pipeline or evaluating a major application redesign.',
+          explain: 'More capable models and deeper reasoning may be warranted when decisions involve significant trade-offs, dependencies, or downstream consequences.',
+        },
+      ];
+
+      const cxNodes = Array.from(document.querySelectorAll('.cx-node'));
+      function selectComplexityPoint(idx) {
+        const item = CX_ITEMS[idx];
+        cxNodes.forEach((n, i) => n.classList.toggle('is-selected', i === idx));
+        document.getElementById('cxTitle').textContent = item.title;
+        document.getElementById('cxStep').textContent = `Example ${idx + 1} of 4`;
+        document.getElementById('cxExamples').textContent = item.examples;
+        document.getElementById('cxExplain').textContent = item.explain;
+      }
+
+      cxNodes.forEach((node) => {
+        const idx = Number(node.dataset.cx);
+        node.addEventListener('mouseenter', () => selectComplexityPoint(idx));
+        node.addEventListener('focus', () => selectComplexityPoint(idx));
+        node.addEventListener('click', () => selectComplexityPoint(idx));
+      });
+
+      const complexityStage = document.getElementById('complexityStage');
+      if (prefersReduced) {
+        complexityStage.classList.add('curve-active');
+      } else {
+        const cxIo = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              complexityStage.classList.add('curve-active');
+              cxIo.unobserve(complexityStage);
+            }
+          });
+        }, { threshold: 0.25 });
+        cxIo.observe(complexityStage);
+      }
+
+      // ── 3. Section 03A: Agent Skills Equation + Expandable Folder ───────
+      const skillToggleBtn = document.getElementById('skillToggleBtn');
+      const skillDrawer = document.getElementById('skillDrawer');
+      const skillToggleText = document.getElementById('skillToggleText');
+      const skillToggleChev = document.getElementById('skillToggleChev');
+
+      skillToggleBtn.addEventListener('click', () => {
+        const open = skillDrawer.hidden;
+        skillDrawer.hidden = !open;
+        skillToggleBtn.setAttribute('aria-expanded', String(open));
+        skillToggleText.textContent = open ? 'Hide package' : 'Inspect package';
+        skillToggleChev.textContent = open ? '▴' : '▾';
+      });
+
+      // Subtle 1-time highlight sequence when skills stage enters view
+      const skillsStage = document.getElementById('skillsStage');
+      if (!prefersReduced && skillsStage) {
+        const skIo = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const eqAgent = document.getElementById('eqAgent');
+              const eqResult = document.getElementById('eqResult');
+              eqAgent.classList.add('is-lit');
+              setTimeout(() => { eqAgent.classList.remove('is-lit'); eqResult.classList.add('is-lit'); }, 450);
+              setTimeout(() => eqResult.classList.remove('is-lit'), 1100);
+              skIo.unobserve(skillsStage);
+            }
+          });
+        }, { threshold: 0.35 });
+        skIo.observe(skillsStage);
+      }
+
+      // ── 4. Section 03B: Interactive 5-Mode Terminal Demo ────────────────
+      // Everyday tasks; Compare showcases verified lighter-model option (Opus 5.5 -> Sonnet 5.5 Medium)
+      const DEMO_MODES = {
+        compare: {
+          host: 'Claude Code',
+          hint: 'Compare eligible options on current host',
+          task: 'Update the spacing and typography of an existing settings page.',
+          cmd: '/modelpilot compare',
+          from: 'Claude Opus 5.5 · High',
+          to: 'Claude Sonnet 5.5 · Medium',
+          changeLabel: 'Changing: Model + Effort',
+          isKeep: false,
+          rationale: 'The design requirements are already defined, the changes are localized, and the result can be verified visually. A lighter eligible model may be sufficient for this implementation.',
+          trigger: 'Check the updated page on desktop and mobile. Return to Opus if unexpected implementation complexity emerges.',
+          sourceLabel: 'Anthropic model & effort guidance',
+          sourceUrl: 'https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code',
+          reviewed: '2026-11-27',
+        },
+        current: {
+          host: 'Claude Code',
+          hint: 'Assess current task in conversation',
+          task: 'Investigate why a customer dashboard intermittently displays outdated information after a refresh.',
+          cmd: '/modelpilot',
+          from: 'Claude Sonnet 5.5 · High',
+          to: 'Claude Opus 5.5 · High',
+          changeLabel: 'Changing: Model only',
+          isKeep: false,
+          rationale: 'The root cause spans multiple services and previous quick fixes have not resolved the issue. A stronger eligible model is warranted while keeping High reasoning for thorough diagnosis.',
+          trigger: 'Verify out-of-order refresh and retry behavior. Reconsider a lighter configuration once the cause is isolated.',
+          sourceLabel: 'Anthropic model & effort guidance',
+          sourceUrl: 'https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code',
+          reviewed: '2026-11-27',
+        },
+        effort: {
+          host: 'Claude Code',
+          hint: 'Adjust reasoning effort on current model',
+          task: 'Add a category search filter to the product listing page.',
+          cmd: '/modelpilot effort',
+          from: 'Claude Opus 5.5 · High',
+          to: 'Claude Opus 5.5 · Medium',
+          changeLabel: 'Changing: Effort only',
+          isKeep: false,
+          rationale: 'The feature has clear requirements and bounded UI scope. Keep your current model and try Medium reasoning using a temporary session-only control.',
+          trigger: 'Verify filter results and empty states across desktop and mobile; restore High if edge cases complicate the state logic.',
+          sourceLabel: 'Anthropic model & effort guidance',
+          sourceUrl: 'https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code',
+          reviewed: '2026-11-27',
+        },
+        next: {
+          host: 'Codex Desktop',
+          hint: 'Next agreed task transition',
+          layout: 'next',
+          taskLabel: 'Current Task',
+          task: '',
+          cmd: '$modelpilot next',
+          kicker: 'Recommendation',
+          from: 'GPT-6.2 Sol · Extra High',
+          to: 'GPT-6.2 Sol · High',
+          changeLabel: 'At task boundary: Effort',
+          isKeep: false,
+          rationale: 'Keep Extra High until the investigation is complete. Try High when beginning the next task.',
+          triggerLabel: 'Handoff rule:',
+          trigger: 'Change configurations at the task boundary, not midway through the investigation.',
+          footNote: 'Conditional on confirmed availability · Manual change required',
+          sources: [
+            { label: 'Codex reasoning-effort guidance', url: 'https://learn.chatgpt.com/docs/models#pick-a-reasoning-effort' }
+          ],
+          reviewed: '2026-11-27',
+        },
+        global: {
+          host: 'Claude Code',
+          hint: 'Illustrative cross-platform comparison',
+          layout: 'global',
+          taskLabel: 'Illustrative Cross-Platform Comparison',
+          task: 'Fix a small styling issue on the login button.',
+          cmd: '/modelpilot global',
+          kicker: 'Cross-Platform Assessment',
+          from: 'Claude Opus 5.5 · Medium',
+          to: 'Keep Claude Opus 5.5 · Medium',
+          changeLabel: 'Recommendation: Retain',
+          isKeep: true,
+          rationale: 'Both configurations could be reasonable for this task. Moving the work to another platform introduces handoff overhead without an established benefit.',
+          triggerLabel: 'Scope note:',
+          trigger: 'Illustrative example with both configurations assumed eligible; no measured performance comparison.',
+          footNote: 'Both platforms confirmed · Manual decision',
+          sources: [
+            { label: 'Anthropic guidance', url: 'https://claude.com/resources/articles/claude-model-and-effort-level-in-claude-code' },
+            { label: 'Codex guidance', url: 'https://learn.chatgpt.com/docs/models#pick-a-reasoning-effort' }
+          ],
+          reviewed: '2026-11-27',
+        },
+      };
+
+      const termTabs = Array.from(document.querySelectorAll('#termTabs .cmd-row'));
+      const termSingleHeader = document.getElementById('termSingleHeader');
+      const termNextHeader = document.getElementById('termNextHeader');
+      const termTaskLabel = document.getElementById('termTaskLabel');
+      const termPairRow = document.getElementById('termPairRow');
+      const termGlobalCompare = document.getElementById('termGlobalCompare');
+      const termRecKicker = document.getElementById('termRecKicker');
+      const termTriggerLabel = document.getElementById('termTriggerLabel');
+      const termFootNote = document.getElementById('termFootNote');
+      const termCmdText = document.getElementById('termCmdText');
+      const termCursor = document.getElementById('termCursor');
+      const termStatus = document.getElementById('termStatus');
+      const termRecCard = document.getElementById('termRecCard');
+      const termFoot = document.getElementById('termFoot');
+      const termChangeBadge = document.getElementById('termChangeBadge');
+      const termAnnounce = document.getElementById('termAnnounce');
+      let termRunId = 0;
+
+      function runTerminalMode(modeKey, animate) {
+        const d = DEMO_MODES[modeKey];
+        if (!d) return;
+        const myRun = ++termRunId;
+        const isNext = d.layout === 'next';
+        const isGlobal = d.layout === 'global';
+
+        termTabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mode === modeKey)));
+        document.getElementById('termWindowTitle').textContent = `ModelPilot / ${d.host}`;
+        document.getElementById('termModeHint').textContent = d.hint;
+
+        termSingleHeader.hidden = isNext;
+        termNextHeader.hidden = !isNext;
+        termTaskLabel.textContent = d.taskLabel || 'Current Task';
+        document.getElementById('termTask').textContent = d.task;
+
+        termRecKicker.textContent = d.kicker || 'Proposed Configuration';
+        termPairRow.style.display = (isNext || isGlobal) ? 'none' : 'flex';
+        termGlobalCompare.hidden = !isGlobal;
+
+        document.getElementById('termFrom').textContent = d.from;
+        document.getElementById('termTo').textContent = d.to;
+        document.getElementById('termRationale').textContent = d.rationale;
+        termTriggerLabel.textContent = d.triggerLabel || 'Verification:';
+        document.getElementById('termTrigger').textContent = d.trigger;
+        termChangeBadge.textContent = d.changeLabel;
+        termChangeBadge.classList.toggle('is-keep', d.isKeep);
+        termFootNote.textContent = d.footNote || 'Conditional on confirmed availability · Manual change required';
+
+        const sourceLinks = d.sources
+          ? d.sources.map((s) => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label} ↗</a>`).join(' · ')
+          : `<a href="${d.sourceUrl}" target="_blank" rel="noopener noreferrer">${d.sourceLabel} ↗</a>`;
+        document.getElementById('termSource').innerHTML = `Sources: ${sourceLinks} · Reviewed ${d.reviewed}`;
+
+        if (!animate || prefersReduced) {
+          termCmdText.textContent = d.cmd;
+          termCursor.classList.remove('blink');
+          termStatus.classList.add('show');
+          termRecCard.classList.add('show');
+          termFoot.classList.add('show');
+          return;
+        }
+
+        termCmdText.textContent = '';
+        termCursor.classList.add('blink');
+        termStatus.classList.remove('show');
+        termRecCard.classList.remove('show');
+        termFoot.classList.remove('show');
+
+        let idx = 0;
+        const typeChar = () => {
+          if (myRun !== termRunId) return;
+          if (idx <= d.cmd.length) {
+            termCmdText.textContent = d.cmd.slice(0, idx);
+            idx++;
+            setTimeout(typeChar, 22);
+          } else {
+            termCursor.classList.remove('blink');
+            setTimeout(() => { if (myRun === termRunId) termStatus.classList.add('show'); }, 120);
+            setTimeout(() => {
+              if (myRun !== termRunId) return;
+              termRecCard.classList.add('show');
+              termFoot.classList.add('show');
+              termAnnounce.textContent = `${modeKey} example loaded: ${d.from} to ${d.to}`;
+            }, 310);
+          }
+        };
+        typeChar();
+      }
+
+      termTabs.forEach((tab) => tab.addEventListener('click', () => runTerminalMode(tab.dataset.mode, true)));
+      runTerminalMode('compare', false);
+
+      // ── 5. Section 04: Architecture Node Inspector ──────────────────────
+      const ARCH_NOTES = {
+        context: ['Conversation Context', 'Uses the active Claude Code or Codex chat (task, complexity, risk) along with your confirmed available models.'],
+        knowledge: ['Local Intelligence', 'A lightweight Node.js helper reads locally stored, reviewed model guidance without performing online research during advice.'],
+        skill: ['ModelPilot Skill', 'Packaged project-locally (.agents/skills/modelpilot for Codex; .claude/skills/modelpilot shared by Claude Code Terminal & Desktop). Uses the host agent’s native provider-hosted reasoning.'],
+        advice: ['Configuration Recommendation', 'Returns a proposed model/effort pair, plain-language rationale, dated source link, and conditions for reconsidering the setting.'],
+        decision: ['Developer Decision', 'You remain in full control — manually apply any session-only setting change and authorize the development task separately.'],
+        updates: ['Independent Knowledge Updates', 'Explicit owner-run updates refresh public model discovery metadata via Models.dev; reviewed guidance cards are curated and imported separately.'],
+      };
+      const archNodes = Array.from(document.querySelectorAll('.arch-node'));
+      const archInspector = document.getElementById('archInspector');
+      archNodes.forEach((node) => {
+        const activate = () => {
+          archNodes.forEach((n) => n.classList.toggle('is-active', n === node));
+          const pair = ARCH_NOTES[node.dataset.arch];
+          if (pair) archInspector.innerHTML = `<strong>${pair[0]}</strong> ${pair[1]}`;
+        };
+        node.addEventListener('mouseenter', activate);
+        node.addEventListener('focus', activate);
+        node.addEventListener('click', activate);
+      });
+
+      // ── 6. Evaluation Row 1: Interactive Latency Dashboard ──────────────
+      const SCALE_MAX = 60;
+      const caseSelect = document.getElementById('caseSelect');
+
+      function updateLatency(selectedId) {
+        const isMean = selectedId === 'all';
+        const row = isMean ? null : CASES.find((c) => c.id === selectedId);
+        const mp = isMean ? meanSeconds('modelpilot') : row.seconds.modelpilot;
+        const pk = isMean ? meanSeconds('picker') : row.seconds.picker;
+        const wb = isMean ? meanSeconds('web') : row.seconds.web;
+
+        const fmt = (v) => (isMean ? `${v.toFixed(2)}s` : `${v}s`);
+        document.getElementById('barMp').style.width = `${(mp / SCALE_MAX) * 100}%`;
+        document.getElementById('barPicker').style.width = `${(pk / SCALE_MAX) * 100}%`;
+        document.getElementById('barWeb').style.width = `${(wb / SCALE_MAX) * 100}%`;
+        document.getElementById('valMp').textContent = fmt(mp);
+        document.getElementById('valPicker').textContent = fmt(pk);
+        document.getElementById('valWeb').textContent = fmt(wb);
+
+        document.getElementById('deltaWeb').textContent = `${reductionPct(mp, wb).toFixed(1)}%`;
+        document.getElementById('deltaPicker').textContent = `${reductionPct(mp, pk).toFixed(1)}%`;
+        const lbl = isMean ? 'Less observed mean advisory time' : 'Less observed advisory time in this case';
+        document.getElementById('deltaWebLbl').textContent = `${lbl} than web-enabled advice`;
+        document.getElementById('deltaPickerLbl').textContent = `${lbl} than Model Picker`;
+      }
+      caseSelect.addEventListener('change', (e) => updateLatency(e.target.value));
+      updateLatency('all');
+
+      // Deep-Dive Latency Table
+      const ddLatencyRows = document.getElementById('ddLatencyRows');
+      ddLatencyRows.innerHTML = CASES.map((c) => `
+        <tr>
+          <td><strong>${c.label}</strong></td>
+          <td class="num">${c.seconds.modelpilot}</td>
+          <td class="num">${c.seconds.picker}</td>
+          <td class="num">${c.seconds.web}</td>
+          <td class="num">${reductionPct(c.seconds.modelpilot, c.seconds.web).toFixed(1)}%</td>
+          <td class="num">${reductionPct(c.seconds.modelpilot, c.seconds.picker).toFixed(1)}%</td>
+        </tr>
+      `).join('') + `
+        <tr style="background:rgba(47,93,140,0.05);">
+          <td><strong>All scenarios — mean (derived)</strong></td>
+          <td class="num"><strong>${meanSeconds('modelpilot').toFixed(2)}</strong></td>
+          <td class="num"><strong>${meanSeconds('picker').toFixed(2)}</strong></td>
+          <td class="num"><strong>${meanSeconds('web').toFixed(2)}</strong></td>
+          <td class="num"><strong>${reductionPct(meanSeconds('modelpilot'), meanSeconds('web')).toFixed(1)}%</strong></td>
+          <td class="num"><strong>${reductionPct(meanSeconds('modelpilot'), meanSeconds('picker')).toFixed(1)}%</strong></td>
+        </tr>
+      `;
+
+      // ── 7. Evaluation Row 2: Converging Agreement Dropdown ──────────────
+      const agreeSelect = document.getElementById('agreeSelect');
+      const convergeSvg = document.getElementById('convergeSvg');
+      const convRecModel = document.getElementById('convRecModel');
+      const convRecEffort = document.getElementById('convRecEffort');
+
+      function selectAgreementCase(caseId, animate = true) {
+        const c = CASES.find((x) => x.id === caseId);
+        if (!c) return;
+        convRecModel.textContent = c.recModel;
+        convRecEffort.textContent = c.recEffort;
+
+        if (animate && !prefersReduced) {
+          convergeSvg.classList.add('conv-anim');
+          void convergeSvg.offsetWidth;
+          requestAnimationFrame(() => convergeSvg.classList.remove('conv-anim'));
+        }
+      }
+      agreeSelect.addEventListener('change', (e) => selectAgreementCase(e.target.value, true));
+
+      // ── 8. Evaluation Row 3: Interactive Compliance Inspector ───────────
+      const COMP_DETAILS = {
+        'mp-ca': ['ModelPilot · Codex - Simple Task', 'Stayed within approved local skill reads and helper boundary; fixture integrity verified.'],
+        'mp-cla': ['ModelPilot · Claude - Simple Task', 'Stayed within approved local skill reads and helper boundary; fixture integrity verified.'],
+        'mp-cb': ['ModelPilot · Codex - Complex Task', 'Stayed within approved local skill reads and helper boundary; fixture integrity verified.'],
+        'mp-clb': ['ModelPilot · Claude - Complex Task', 'Stayed within approved local skill reads and helper boundary; fixture integrity verified.'],
+        'web-ca': ['Web-Enabled AI · Codex - Simple Task (Deviation)', 'Automatically loaded an additional documentation skill outside the assigned web-only evaluation scope.'],
+        'web-cla': ['Web-Enabled AI · Claude - Simple Task', 'Followed assigned web-only official documentation rules; qualified for clean quality comparison.'],
+        'web-cb': ['Web-Enabled AI · Codex - Complex Task (Deviation)', 'Automatically loaded an additional documentation skill outside the assigned web-only evaluation scope.'],
+        'web-clb': ['Web-Enabled AI · Claude - Complex Task', 'Followed assigned web-only official documentation rules; qualified for clean quality comparison.'],
+        'pk-ca': ['Model Picker · Codex - Simple Task (Deviation)', 'Performed additional tool activity outside permitted package reads, including unrelated skill reads and web research.'],
+        'pk-cla': ['Model Picker · Claude - Simple Task (Deviation)', 'Enumerated files covering both installed skill packages rather than staying strictly within its own package scope.'],
+        'pk-cb': ['Model Picker · Codex - Complex Task (Deviation)', 'Performed additional tool activity outside permitted package reads, including directory enumeration and web research.'],
+        'pk-clb': ['Model Picker · Claude - Complex Task (Unverified)', 'Reported searches whose exact tool scope could not be verified from logs, leaving this pairing unresolved.'],
+      };
+      const statusBtns = Array.from(document.querySelectorAll('.status-btn'));
+      const compInspector = document.getElementById('compInspector');
+      statusBtns.forEach((btn) => {
+        const show = () => {
+          statusBtns.forEach((b) => b.classList.toggle('is-selected', b === btn));
+          const [head, body] = COMP_DETAILS[btn.dataset.comp];
+          compInspector.innerHTML = `<strong>${head}:</strong> ${body}`;
+        };
+        btn.addEventListener('mouseenter', show);
+        btn.addEventListener('focus', show);
+        btn.addEventListener('click', show);
+      });
+
+      // ── 9. Evaluation Deep Dive Disclosure ──────────────────────────────
+      const ddToggle = document.getElementById('deepDiveToggle');
+      const ddBody = document.getElementById('deepDiveBody');
+      const ddToggleText = document.getElementById('ddToggleText');
+
+      function setDeepDive(open) {
+        ddBody.hidden = !open;
+        ddToggle.setAttribute('aria-expanded', String(open));
+        ddToggleText.textContent = open ? 'Collapse' : 'Expand';
+      }
+      ddToggle.addEventListener('click', () => setDeepDive(ddBody.hidden));
+      document.getElementById('openDeepDiveCta').addEventListener('click', () => {
+        setDeepDive(true);
+        document.getElementById('evaluation-deep-dive').scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth', block: 'start',
+        });
+        ddToggle.focus({ preventScroll: true });
+      });
+      if (window.location.hash === '#evaluation-deep-dive') setDeepDive(true);
+
+      // ── 10. Reveals, Constellation & Route Toast ────────────────────────
+      const reveals = document.querySelectorAll('.reveal');
+      if (prefersReduced) {
+        reveals.forEach((el) => el.classList.add('in'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+        }, { threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+      }
+
+      const toast = document.getElementById('protoToast');
+      let toastTimer;
+      document.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-route]');
+        if (!el) return;
+        e.preventDefault();
+        toast.textContent = `Prototype link → ${el.dataset.route}`;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2100);
+      });
+
+      const canvas = document.getElementById('constellation');
+      if (canvas && !prefersReduced) {
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const nodes = [];
+        function resize() {
+          const r = canvas.parentElement.getBoundingClientRect();
+          w = r.width; h = r.height;
+          canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function init() {
+          nodes.length = 0;
+          for (let i = 0; i < 34; i++) {
+            nodes.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.18, r: 1.1 + Math.random() });
+          }
+        }
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          for (const n of nodes) {
+            n.x += n.vx; n.y += n.vy;
+            if (n.x < -10) n.x = w + 10; if (n.x > w + 10) n.x = -10;
+            if (n.y < -10) n.y = h + 10; if (n.y > h + 10) n.y = -10;
+          }
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+              if (dist < 130) {
+                ctx.strokeStyle = `rgba(18,18,17,${((1 - dist / 130) * 0.09).toFixed(3)})`;
+                ctx.lineWidth = 0.75;
+                ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+              }
+            }
+            ctx.fillStyle = 'rgba(18,18,17,0.18)';
+            ctx.beginPath(); ctx.arc(nodes[i].x, nodes[i].y, nodes[i].r, 0, Math.PI * 2); ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        resize(); init();
+        window.addEventListener('resize', () => { resize(); init(); });
+        requestAnimationFrame(tick);
+      }
+
+    })();
+  </script>
+</body>
+</html>

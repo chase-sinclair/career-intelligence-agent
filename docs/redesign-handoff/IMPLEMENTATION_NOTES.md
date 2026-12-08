@@ -71,8 +71,17 @@ When porting `prototypes/*.html` into Next.js:
 
 ---
 
-## 8. Page Rollout Tracker
+## 8. Page 05 (`/projects/modelpilot`) Specific Notes
+* **Authoritative prototype:** Use [`prototypes/05-modelpilot.html`](./prototypes/05-modelpilot.html) (clean version with prototype-only `.rn-*` pin-annotation overlay removed; ignore draft history files `modelpilot-draft.html` and `modelpilot-draft-v2.html`).
+* **Omit `.proto-toast` stubs:** Replace `data-route` stub handlers with real Next.js `<Link>` routes (`/projects`, `/?q=...#ask`, `/projects/kb-agent`).
+* **`/projects` integration:** Add `modelpilot` as the 9th project in `frontend/app/projects/page.tsx` + `frontend/lib/project-details.ts` using the approved **Option B — Native Terminal Spotlight** (`16:7.4` pure SVG) specified in [`pages/05-modelpilot.md`](./pages/05-modelpilot.md#3-projects-index--right-hand-dossier-integration).
+* **Strict claim discipline:** Follow [`pages/05-modelpilot.md`](./pages/05-modelpilot.md#4-canonical-evaluation-data--strict-claim-discipline-non-negotiable) verbatim—derive means and `%` reductions programmatically from the 4-case dataset and keep comparative study counts strictly separate from Final Personal V1 native acceptance counts.
+
+---
+
+## 9. Page Rollout Tracker
 - [x] **01 — Overview + Ask About Chase** (`pages/01-overview-and-ask.md`, `prototypes/01-overview-ask.html`)
 - [x] **02 — Profile (`/about`)** (`pages/02-profile.md`, `prototypes/02-profile.html`)
 - [x] **03 — Projects (`/projects`)** (`pages/03-projects.md`, `prototypes/03-projects.html`)
 - [x] **04 — How It Works (`/how-it-works`)** (`pages/04-how-it-works.md` — *theme-only conversion; content redesign deferred*)
+- [x] **05 — ModelPilot (`/projects/modelpilot` + `/projects` integration)** (`pages/05-modelpilot.md`, `prototypes/05-modelpilot.html`)

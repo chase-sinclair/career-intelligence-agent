@@ -56,6 +56,45 @@ function KbAgentPlate() {
   )
 }
 
+function ModelPilotPlate() {
+  // Option B, Native Terminal Spotlight (05-modelpilot.md §3). The one dark
+  // plate on the index: the product lives inside a terminal.
+  return (
+    <Plate label="ModelPilot dark native coding terminal spotlight showing Claude Opus 5.5 High to Medium trial">
+      <rect className="mp-bg" width="520" height="240" />
+      <rect className="mp-chrome" width="520" height="32" />
+      <line className="mp-hair" x1="0" y1="32" x2="520" y2="32" />
+      {[18, 30, 42].map(cx => <circle key={cx} className="mp-dot" cx={cx} cy="16" r="3.5" />)}
+      <text className="t-mono mp-t-muted" x="60" y="20" fontSize="9.5">ModelPilot · Claude Code / Codex</text>
+      <rect className="mp-badge" x="412" y="8" width="92" height="17" rx="99" />
+      <text className="t-mono mp-t-accent-strong" x="458" y="19.5" textAnchor="middle" fontSize="8.5">AGENT SKILL</text>
+
+      <rect className="mp-cmd" x="24" y="46" width="472" height="28" rx="7" />
+      <text className="t-mono mp-t-accent" x="36" y="64" fontSize="11.5">&gt;</text>
+      <text className="t-mono t-paper" x="52" y="64" fontSize="11.5">/modelpilot</text>
+      <text className="t-mono mp-t-green" x="482" y="63" textAnchor="end" fontSize="9">✓ Local guidance loaded</text>
+
+      <rect className="mp-panel" x="24" y="86" width="472" height="134" rx="10" />
+      <text className="t-mono mp-t-accent" x="40" y="106" fontSize="8.5" letterSpacing="0.09em">MODELPILOT · RECOMMENDATION</text>
+      <text className="t-sans mp-t-white" x="40" y="126" fontSize="15.5" fontWeight="600">Claude Opus 5.5</text>
+
+      <rect className="mp-tile" x="40" y="138" width="198" height="52" rx="8" />
+      <text className="t-sans mp-t-muted" x="54" y="156" fontSize="9.5">Current effort</text>
+      <text className="t-sans mp-t-dim" x="54" y="179" fontSize="18" fontWeight="600">High</text>
+
+      <text className="t-mono mp-t-accent" x="260" y="169" textAnchor="middle" fontSize="15">→</text>
+
+      <rect className="mp-tile-rec" x="282" y="138" width="198" height="52" rx="8" />
+      <text className="t-sans mp-t-accent-soft" x="296" y="156" fontSize="9.5">Recommended trial</text>
+      <text className="t-sans mp-t-accent-bright" x="296" y="179" fontSize="18" fontWeight="600">Medium</text>
+
+      <text className="t-sans mp-t-muted" x="40" y="209" fontSize="9.8">
+        Straightforward, localized change: lower effort may be sufficient · Restore High if checks fail
+      </text>
+    </Plate>
+  )
+}
+
 function OssPlate() {
   return (
     <Plate label="OSS Dependency Risk Agent: GitHub Archive through Databricks into a LangGraph agent">
@@ -225,6 +264,7 @@ export function ProjectVisual({ slug }: { slug: string }) {
     case 'deallens':
       return <Shot src="/images/deallens/proof/airtable-executive-dashboard.png" position="0% 0%"
         alt="DealLens executive dashboard in Airtable, with deal counts, fit scores and the deal table" />
+    case 'modelpilot': return <ModelPilotPlate />
     case 'oss-dependency-risk-agent': return <OssPlate />
     case 'peai-chat-assistant':
       return <Shot src="/peai-chat/homepage-chat.png" position="50% 38%"

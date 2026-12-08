@@ -325,6 +325,11 @@ export const PROJECTS_CSS = `
   color: var(--status-green-text);
   font-weight: 500;
 }
+.projects-page .pv-status.is-accent {
+  background: rgba(var(--mp-accent-rgb), 0.10);
+  color: var(--mp-accent);
+  font-weight: 500;
+}
 .projects-page .sdot { width: 6px; height: 6px; border-radius: 50%; }
 .projects-page .sdot.filled { background: var(--status-green); }
 .projects-page .sdot.hollow { border: 1.5px solid var(--muted); }
@@ -533,6 +538,24 @@ export const PROJECTS_CSS = `
 .projects-page .t-soft { fill: rgba(var(--paper-rgb), 0.66); }
 .projects-page .t-green { fill: var(--status-green-text); }
 .projects-page .t-warn { fill: var(--sk-data); }
+/* ModelPilot terminal plate (Option B) */
+.projects-page .mp-bg { fill: var(--mp-term-bg); }
+.projects-page .mp-chrome { fill: var(--mp-term-chrome); }
+.projects-page .mp-hair { stroke: rgba(var(--paper-rgb), 0.09); }
+.projects-page .mp-dot { fill: rgba(var(--paper-rgb), 0.22); }
+.projects-page .mp-badge { fill: rgba(var(--mp-term-accent-rgb), 0.14); }
+.projects-page .mp-cmd { fill: rgba(var(--mp-term-accent-rgb), 0.09); stroke: rgba(var(--mp-term-accent-rgb), 0.26); }
+.projects-page .mp-panel { fill: var(--mp-term-panel); stroke: rgba(var(--paper-rgb), 0.11); }
+.projects-page .mp-tile { fill: rgba(255, 255, 255, 0.025); stroke: rgba(var(--paper-rgb), 0.15); }
+.projects-page .mp-tile-rec { fill: rgba(var(--mp-accent-rgb), 0.28); stroke: rgba(var(--mp-term-accent-rgb), 0.55); }
+.projects-page .mp-t-muted { fill: var(--mp-term-muted); }
+.projects-page .mp-t-dim { fill: var(--mp-term-dim); }
+.projects-page .mp-t-white { fill: var(--surface-solid); }
+.projects-page .mp-t-green { fill: var(--mp-term-green); }
+.projects-page .mp-t-accent { fill: var(--mp-term-accent); }
+.projects-page .mp-t-accent-soft { fill: var(--mp-term-accent-soft); }
+.projects-page .mp-t-accent-bright { fill: var(--mp-term-accent-bright); }
+.projects-page .mp-t-accent-strong { fill: var(--mp-term-accent-strong); }
 
 /* ── Phone and tablet: the dossier opens inline under its row ───────────── */
 @media (max-width: 1020px) {

@@ -59,7 +59,7 @@ Adapts the editorial left-list + right-hover-preview mechanic inspired by `asapi
 ---
 
 ## 2. Routing & Non-Regression Requirements
-* Keep `STANDALONE_ROUTES` in `frontend/app/projects/page.tsx` intact so all 8 projects navigate directly to their dedicated standalone case-study pages (`/projects/deallens`, `/projects/kb-agent`, `/projects/oss-dependency-risk-agent`, `/projects/peai-chat-assistant`, `/projects/rentalshield-nyc`, `/projects/ai-venture-architect`, `/projects/career-radar`, `/projects/peai-book-ml-model-matrix`).
+* Keep `STANDALONE_ROUTES` in `frontend/app/projects/page.tsx` intact so all standalone case studies navigate directly to their dedicated pages (existing 8 routes plus the new `/projects/modelpilot` route specified in [`05-modelpilot.md`](./05-modelpilot.md#3-projects-index--right-hand-dossier-integration), which uses the approved **Option B — Native Terminal Spotlight** `16:7.4` SVG graphic).
 * Retain `ProjectDeepDive` fallback logic for `?open=<slug>` or any future project added before its standalone route exists.
-* Do **not** alter the 8 standalone case-study pages' internal architecture or copy during this pass (only ensure their shared CSS variables inherit cleanly via the legacy variable compatibility mapping in `IMPLEMENTATION_NOTES.md`).
+* Do **not** alter the existing 8 standalone case-study pages' internal architecture or copy during this pass (only ensure their shared CSS variables inherit cleanly via the legacy variable compatibility mapping in `IMPLEMENTATION_NOTES.md`).
 * Omit prototype toast handlers in production; wire real Next.js `<Link>` / `router.push()` routes.

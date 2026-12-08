@@ -926,6 +926,58 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         'Curated definitions raised the finance SQL assistant from 1 to 18 correct decisions out of 36. A budget model with those definitions beat a premium schema-only model in every GPT and Claude draw. Written rules matched the model on all 24 simulated recovery cases.',
     },
   },
+
+  // Sourced from docs/redesign-handoff/pages/05-modelpilot.md and lib/modelpilot-data.ts.
+  // Comparative study counts (86dd470) and Final Personal V1 counts (f7bd999)
+  // are separate evidence pools; keep each stat inside one pool.
+  'modelpilot': {
+    slug: 'modelpilot',
+    title: 'ModelPilot',
+    category: 'AI Developer Tool',
+    categoryTag: 'ai-developer-tool',
+    tags: ['Agent Skills', 'Node.js', 'JavaScript', 'Claude Code', 'Codex'],
+    summary:
+      'Installable agent skill that evaluates your active coding conversation against reviewed local model guidance and recommends task-appropriate model and reasoning-effort configurations.',
+    stats: [
+      { label: 'Mean advice latency vs. web', value: '65% less time' },
+      { label: 'Primary recommendation, all 3 approaches', value: '4/4 agreement' },
+    ],
+    problem: {
+      heading: 'Choosing a model and reasoning effort for each coding task is guesswork',
+      body: [
+        'New models and reasoning settings keep arriving, and the default configuration tends to over-reason on routine work or under-reason on high-risk investigations.',
+        'Researching the options from scratch inside every session takes time away from the work itself.',
+      ],
+    },
+    solution: {
+      heading: 'An agent skill that advises from reviewed local guidance, inside the existing session',
+      body: 'ModelPilot installs project-locally into Claude Code or Codex. A lightweight Node.js helper reads reviewed model guidance from local files, and the host agent reasons over the active conversation to recommend a model and reasoning effort. It is advisory only: the developer applies any change manually.',
+      features: [
+        { title: 'Five commands', description: 'Current task, effort, compare, next and global, each scoped to a different decision.' },
+        { title: 'Dated evidence', description: 'Recommendations link to provider guidance with its review date and say when to restore the previous setting.' },
+        { title: 'Independent knowledge updates', description: 'Model discovery metadata and reviewed guidance cards are refreshed by explicit owner-run imports, without rebuilding the skill.' },
+      ],
+    },
+    architecture: {
+      heading: 'Local knowledge plus native AI reasoning',
+      steps: [
+        { number: '01', title: 'Conversation context', description: 'The active chat supplies task, complexity and risk, plus the confirmed available models.' },
+        { number: '02', title: 'Local intelligence', description: 'A Node.js helper reads reviewed model guidance without online research during advice.' },
+        { number: '03', title: 'Recommendation', description: 'A proposed model and effort pair with rationale, a dated source and rollback conditions.' },
+        { number: '04', title: 'Developer decision', description: 'The developer applies any session-only change manually.' },
+      ],
+      stack: ['Agent Skills', 'Node.js', 'JavaScript', 'JSON', 'Models.dev', 'Claude Code', 'Codex'],
+    },
+    impact: {
+      stats: [
+        { label: 'Mean advice time, 4 matched cases', value: '12.50s vs 35.75s' },
+        { label: 'Offline tests passing (V1)', value: '17' },
+        { label: 'Native clients validated (V1)', value: '3' },
+      ],
+      takeaway:
+        'In an exploratory four-case comparison, ModelPilot returned advice in the shortest reported time while agreeing with both alternatives on every primary recommendation. Token, compute and cost savings were not measured.',
+    },
+  },
 }
 
 export function getProjectDetail(slug: string): ProjectDetail | null {
