@@ -18,12 +18,11 @@ repo root; the root `CLAUDE.md` section "Warm Paper Design System" summarizes it
 - /projects/deallens → Standalone DealLens case study (own implementation, not the shared chrome)
 - /projects/kb-agent → Case study on the shared chrome (section modules in `components/kb-agent/`)
 - /projects/ai-evaluation-lab         → Case study on the shared chrome (scorecard, data in `lib/eval-lab-data.ts`)
-- /projects/rentalshield-nyc          → Case study on the shared chrome (preliminary)
 - /projects/ai-venture-architect      → Case study on the shared chrome (preliminary)
-- /projects/career-radar              → Case study on the shared chrome (preliminary)
-- /projects/oss-dependency-risk-agent → Case study on the shared chrome (preliminary)
 - /projects/peai-chat-assistant       → Standalone case study (8 sections, no sticky mechanic)
 - /projects/peai-book-ml-model-matrix → Standalone case study (7 sections, sticky AbilityGrid)
+- /projects/modelpilot               → Standalone case study (7 sections, `components/modelpilot/`,
+                                       data in `lib/modelpilot-data.ts`, CSS scoped under `.modelpilot`)
 - /how-it-works      → How It Works (theme-only Warm Paper pass)
 - /diagnostics       → Answer Quality Check (session-based, reads from sessionStorage, linked from the Ask panel)
 - /job-preferences   → Job preferences editor (HIDDEN from nav — backend intact)
@@ -77,7 +76,7 @@ To add a project: add its entry to `PROJECT_DETAILS` (`lib/project-details.ts`) 
 in `lib/projects-data.ts`, give it a plate in `components/projects/visuals.tsx`, and once its page
 exists, create the directory and add the slug to `STANDALONE_ROUTES`.
 
-All nine slugs are currently in the set, so the overlay has no live path into it. It is kept as
+All seven slugs are currently in the set, so the overlay has no live path into it. It is kept as
 the fallback for a project added before its page exists.
 
 ## Conventions
@@ -88,7 +87,7 @@ the fallback for a project added before its page exists.
   profile pages keep theirs in a scoped CSS module constant (`projects-css.ts`, `profile-css.ts`)
 - Fonts come from tokens: `var(--font-sans)` and `var(--font-mono)`. No `'JetBrains Mono'` or
   other font-family literals in page CSS
-- The six shared-chrome case studies are the exception: they import
+- The three shared-chrome case studies (KB Agent, the Lab, AI Venture Architect) are the exception: they import
   `components/case-study/chrome.tsx`, which emits one `.case-study`-scoped sheet through a
   plain `<style>` tag because it is composed from a constant plus each page's `extraCss`.
   Build a new case study on that module, not by copying a page. DealLens and the two PEAI
