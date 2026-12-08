@@ -111,26 +111,6 @@
       }
     },
     {
-      "name": "OSS Dependency Risk Agent",
-      "summary": "Built an end-to-end AI engineering system that monitors open-source projects for health deterioration and generates structured dependency-risk recommendations.",
-      "tech_stack": [
-        "AWS S3",
-        "Databricks",
-        "dbt",
-        "LangGraph",
-        "Claude",
-        "Streamlit"
-      ],
-      "impact_bullets": [
-        "Modeled health scores across 200 OSS projects using multi-layer data pipelines and six repository health signals.",
-        "Designed a five-node LangGraph agent that investigates deteriorating dependencies and recommends replace, upgrade, or monitor actions.",
-        "Connected lakehouse processing, agent orchestration, and a dashboard into a single portfolio-ready AI system."
-      ],
-      "links": {
-        "github": "https://github.com/chase-sinclair/oss-dependency-risk-agent"
-      }
-    },
-    {
       "name": "AI Use Case Evaluation & Prioritization Tool",
       "summary": "Developed an internal AI-enabled framework to evaluate and prioritize use cases across personas using structured inputs, scoring logic, and generative AI support.",
       "tech_stack": [

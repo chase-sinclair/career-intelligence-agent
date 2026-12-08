@@ -32,10 +32,7 @@ const STANDALONE_ROUTES = new Set([
   'peai-chat-assistant',
   'peai-book-ml-model-matrix',
   'kb-agent',
-  'rentalshield-nyc',
   'ai-venture-architect',
-  'career-radar',
-  'oss-dependency-risk-agent',
   'ai-evaluation-lab',
   'modelpilot',
 ])

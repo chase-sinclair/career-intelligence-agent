@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
 import { useInView } from '@/hooks/useInView'
 import { Eyebrow, Heading2, Divider } from '@/components/shared/typography'
 import {
@@ -349,12 +348,6 @@ export default function VentureArchitectPage() {
           body="The graph structure, the gate calibration and the decision to keep scoring out of the model are the parts worth asking about. The knowledge base on this site will go into any of them."
           cta="Ask about Chase"
           href="/knowledge-base"
-          related={
-            <>
-              Related work &middot; <Link href="/projects/oss-dependency-risk-agent">OSS Dependency Risk Agent</Link>{' '}
-              &middot; another LangGraph system with scoring held outside the model
-            </>
-          }
         />
       </section>
     </CaseStudyShell>

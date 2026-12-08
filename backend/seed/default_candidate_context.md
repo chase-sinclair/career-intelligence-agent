@@ -50,13 +50,6 @@ B2B sales intelligence engine that monitors corporate job postings and uses AI t
 - GitHub: https://github.com/chase-sinclair/signalpulse
 - Demo: https://signalpulse-six.vercel.app
 
-### OSS Dependency Risk Agent
-End-to-end AI engineering project that monitors open-source projects for health deterioration and generates structured dependency risk recommendations.
-- Stack: AWS S3, Databricks, dbt, LangGraph, Claude, Streamlit
-- Models health scores across 200 open-source repositories using six signals
-- Uses a five-node LangGraph agent to investigate and recommend replace, upgrade, or monitor actions
-- GitHub: https://github.com/chase-sinclair/oss-dependency-risk-agent
-
 ### AI Use Case Evaluation & Prioritization Tool
 Internal AI-enabled framework that evaluates and prioritizes AI opportunities across personas using structured inputs, scoring logic, and generative AI support.
 
