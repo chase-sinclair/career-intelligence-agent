@@ -6,8 +6,8 @@ import { RevealSection } from './shared'
 const fmt = (v: number, unit: 's' | '$') => (unit === '$' ? `$${v.toFixed(3)}` : `${v}${unit}`)
 
 /**
- * §05: blind editorial evaluation (phase 1), Opus vs Sonnet on revisions (phase 2), and the
- * resulting model routing. The `.ev-kind` tags (Blind judgment, Measured separately,
+ * §05: anonymized editorial evaluation (phase 1), Opus vs Sonnet on revisions (phase 2), and
+ * the resulting model routing. The `.ev-kind` tags (Editorial judgment, Measured separately,
  * Measured) are claim labels from the spec and must stay visible.
  */
 export default function AiDispatcherEvaluation() {
@@ -21,14 +21,14 @@ export default function AiDispatcherEvaluation() {
       <div className="section-header">
         <p className="sec-kicker"><b>05</b>{s.eyebrow}</p>
         <h2 id="evaluation-heading" className="sec-title">
-          Chosen by blind test, <span className="muted">not by brand.</span>
+          Chosen by testing, <span className="muted">not by brand.</span>
         </h2>
         <p className="section-description">{s.description}</p>
       </div>
 
       <div className="viz-stage ev-shell">
         <div className="ev-phase">
-          <p className="ev-phase-label"><span>Phase 1</span>Blind editorial evaluation</p>
+          <p className="ev-phase-label"><span>Phase 1</span>Anonymized editorial evaluation</p>
           <div className="ev-flow">
             {s.flow.map((step, i) => (
               <Fragment key={step.label}>
@@ -44,15 +44,15 @@ export default function AiDispatcherEvaluation() {
             ))}
           </div>
           <div className="ev-method">
-            <p><span>Blind judges</span>{s.judges.map((j) => <b key={j}>{j}</b>)}</p>
+            <p><span>AI judges</span>{s.judges.map((j) => <b key={j}>{j}</b>)}</p>
             <p><span>Criteria</span>{s.criteria.map((c) => <i key={c}>{c}</i>)}</p>
           </div>
         </div>
 
         <div className="ev-grid">
           <div className="ev-card">
-            <p className="ev-card-title">Blind editorial review</p>
-            <p className="ev-card-sub"><span className="ev-kind">Blind judgment</span>Aggregate blind editorial review points</p>
+            <p className="ev-card-title">Editorial ranking</p>
+            <p className="ev-card-sub"><span className="ev-kind">Editorial judgment</span>Ranking points from 12 ballots</p>
             <div className="ev-bars">
               {rows.map((row) => (
                 <div className={`ev-bar-row${row.selected ? ' is-selected' : ''}`} key={row.model}>

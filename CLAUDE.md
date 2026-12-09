@@ -197,9 +197,13 @@ ModelPilot pattern: Warm Paper native, not on the shared chrome, stylesheet in t
   the tallest sets the height; inactive ones are `visibility: hidden` and `inert`. Every motion
   effect plays once and is skipped under reduced motion.
 - **Claim discipline, from the spec (§6):** keep "Illustrative output", "Illustrative edition",
-  "Approve (Dry Run)", "No live X post created" and the Measured / Projected / Blind judgment
-  tags. Never imply live automatic publishing (posts are approved in Telegram and posted by
-  hand) or that the Grok-only AI Rumors architecture is active. Never merge a projected and a
+  "Approve (Dry Run)", "No live X post created" and the Measured / Projected / Editorial
+  judgment tags. Never imply live automatic publishing (editions are approved in Telegram and
+  posted by hand; Chase also posts outside the bot, so say "every edition", never "every post")
+  or that the Grok-only AI Rumors architecture or the scheduler is active. The model evaluation
+  had **three AI judges** (ChatGPT, Claude, Gemini; Chase awarded no points), 3/2/1 ranking
+  points over 12 ballots (36 possible), and was anonymized but **not fully blind**: never call
+  it blind. This corrects the spec, which said four judges and "Blind". Never merge a projected and a
   measured number in one stat. Model names stay as written (Claude Opus 5.5, Claude Sonnet 5.5,
   Gemini Flash, xAI Grok).
 - Source link: the public `chase-sinclair/ai-dispatcher` repo; follow link `x.com/TheAIDispatcher`.
@@ -331,8 +335,8 @@ Work in flight outside main:
 - **DealLens redesign**: one HTML prototype on the local branch `feat/deallens-page-redesign`.
 - **Knowledge-base context docs** (`backend/uploads/*.md`, gitignored, so they exist only on
   disk): being rewritten to the KB Agent template, then one owner-approved rebuild. See the
-  `kb-rebuild-pending` memory. ModelPilot and the AI Dispatcher have no doc there yet, so the
-  assistant will mostly decline questions about them until one is written and ingested. Two `anthropic-certificates.md`
+  `kb-rebuild-pending` memory. ModelPilot and the AI Dispatcher docs are written but not yet
+  ingested, so the assistant will mostly decline questions about them until the rebuild. Two `anthropic-certificates.md`
   chunks in the index still carry the old RentalShield wording; the source is fixed, and they
   clear when that doc is re-embedded.
 
@@ -593,4 +597,9 @@ of ModelPilot. The index now lists eight.
   no console errors, no horizontal overflow at 1440 / 1280 / 820 / 375, How it works fits
   1440×820 below the nav, carousel and step keyboard control, demo controls while paused,
   `/projects` row and `?open=` redirect. Reduced motion was checked in code only.
-- No knowledge-base doc or rebuild yet (a paid run that needs owner approval).
+- Its knowledge-base doc and ModelPilot's (`backend/uploads/ai-dispatcher.md`,
+  `modelpilot.md`) were written the same day by each project's own AI from a skeleton, and are
+  waiting for the owner-approved rebuild. The AI Dispatcher doc exposed five overstatements,
+  fixed on the PR: three AI judges (not four including Chase), "anonymized" not "blind", 36
+  possible ranking points (not "max 30"), "every edition" (not "every post") approved in
+  Telegram, and research started on demand (the scheduler is paused).

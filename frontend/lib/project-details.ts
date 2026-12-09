@@ -674,7 +674,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
   },
 
   // Sourced from docs/redesign-handoff/pages/06-ai-dispatcher.md and lib/ai-dispatcher-data.ts.
-  // Measured figures (blind evaluation, revision benchmark) and projected ones (monthly cost)
+  // Measured figures (model evaluation, revision benchmark) and projected ones (monthly cost)
   // are separate; keep each stat inside one kind, and never imply automatic publishing.
   'ai-dispatcher': {
     slug: 'ai-dispatcher',
@@ -683,7 +683,7 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     categoryTag: 'ai-product',
     tags: ['n8n', 'Claude', 'Gemini', 'Grok', 'Supabase', 'Telegram', 'Docker'],
     summary:
-      'An independent AI news and commentary product on X. n8n workflows gather research from 18 first-party sources, Gemini Flash maps claims to evidence, Claude Opus drafts each edition and Claude Sonnet handles revisions, and every post is approved by Chase in a private Telegram bot before it is published manually.',
+      'An independent AI news and commentary product on X. n8n workflows gather research from 18 first-party sources, Gemini Flash maps claims to evidence, Claude Opus drafts each edition and Claude Sonnet handles revisions, and every edition is approved by Chase in a private Telegram bot before he publishes it by hand.',
     stats: [
       { label: 'Lower revision cost with Sonnet (measured)', value: '56%' },
       { label: 'Projected monthly running cost', value: '$11–13' },
@@ -697,10 +697,10 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     },
     solution: {
       heading: 'A human-supervised AI newsroom with four weekly series',
-      body: 'A shared research and editorial pipeline runs as n8n workflows. Each model does the job it tested best at, automatic checks gate every draft, and nothing reaches X until Chase approves it in a private Telegram bot.',
+      body: 'A shared research and editorial pipeline runs as n8n workflows. Each model does the job it tested best at, automatic checks gate every draft, and no edition reaches X until Chase approves it in a private Telegram bot.',
       features: [
         { title: 'Evidence before drafting', description: 'Gemini Flash extracts short, dated claims and maps each one to supporting evidence; rumors wait for review.' },
-        { title: 'Models chosen by blind test', description: 'Seven models drafted from identical research; four judges scored anonymized drafts before Opus and Sonnet were routed.' },
+        { title: 'Models chosen by testing', description: 'Seven models drafted from identical research; three AI judges ranked the anonymized drafts before Opus and Sonnet were routed.' },
         { title: 'Versioned approval', description: 'Every revision is a new locked version, so an old Telegram button can never approve an outdated draft.' },
       ],
     },
@@ -717,12 +717,12 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
     },
     impact: {
       stats: [
-        { label: 'Models blind-tested on identical research', value: '7' },
+        { label: 'Models tested on identical research', value: '7' },
         { label: 'Drafts that passed automated QA', value: '28/28' },
         { label: 'Lower revision cost with Sonnet (measured)', value: '56%' },
       ],
       takeaway:
-        'The AI Dispatcher is live on X as a pilot. Publishing stays manual and human-approved: every post is reviewed in Telegram and posted by hand, and the automated X publisher has only been dry-run tested.',
+        'The AI Dispatcher is live on X as a pilot. Publishing stays manual and human-approved: every edition is reviewed in Telegram and posted by hand, and the automated X publisher has only been dry-run tested.',
     },
   },
 }

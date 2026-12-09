@@ -133,7 +133,7 @@ const CONFIG: ProjectConfig[] = [
     tagline: 'A human-supervised AI newsroom: multi-model research, n8n workflows and Telegram approval, publishing four weekly series on X.',
     statusLabel: 'Live pilot',
     statusDot: 'filled',
-    proof: '7 models blind-tested on identical research · 28/28 drafts passed automated QA · every post approved by a human in Telegram',
+    proof: '7 models tested on identical research · 28/28 drafts passed automated QA · every edition approved by a human in Telegram',
     stack: ['n8n', 'Claude', 'Gemini', 'Grok', 'Supabase', 'Telegram'],
     ctaLabel: 'Explore case study',
     askPrompt: AD_ASK_PROMPT,

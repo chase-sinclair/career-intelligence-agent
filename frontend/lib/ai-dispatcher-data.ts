@@ -14,7 +14,9 @@
  * - Measured: per-edition cost, $0 incremental hosting, revision latency and cost, QA counts.
  *   Projected: the monthly total ($11–13, "about $12") and ~17 editions a month. Never merge
  *   a measured and a projected number into one stat.
- * - The 30-point ranking is a blind editorial judgment on this task only. Latency and cost
+ * - The ranking points (12 ballots from three AI judges, 3/2/1 for a top three, 36 possible)
+ *   are an editorial judgment on this task only. Drafts were anonymized but blinding was not
+ *   complete, so never call the evaluation blind. Chase awarded no points. Latency and cost
  *   were measured separately.
  */
 
@@ -208,7 +210,7 @@ export interface HeroScene { label: string; steps: HeroStep[] }
 export const HIW_VIGNETTES = {
   gather: {
     command: '/research full',
-    trigger: 'on demand in Telegram, or by the scheduler',
+    trigger: 'on demand in Telegram · scheduler paused',
     sourcesLabel: 'Official sources',
     sources: ['OpenAI News', 'Anthropic News', 'Google DeepMind', 'Hugging Face', 'Mistral News', 'METR'],
     more: '+ 12 more',
@@ -268,7 +270,7 @@ export const AD_METRICS: AdMetric[] = [
   },
   {
     value: '7',
-    label: 'AI models blind-tested',
+    label: 'AI models compared',
   },
   {
     value: '56%',
@@ -467,7 +469,7 @@ export const AD_ARCHITECTURE: AdArchitecture = {
       verb: 'Gather',
       short: 'Scan 18 official sources and social chatter',
       title: 'Gather the news',
-      body: 'Research runs on its own, started on demand from the Telegram bot or by the configured scheduler, and n8n takes it from there. It reads 18 first-party sources, such as AI lab blogs and release pages, while Grok scans X for what people are discussing in a separate, quarantined lane.',
+      body: 'Research starts on demand from the Telegram bot, and n8n takes it from there. A scheduler is built but paused during the pilot. It reads 18 first-party sources, such as AI lab blogs and release pages, while Grok scans X for what people are discussing in a separate, quarantined lane.',
       why: 'Starting from primary sources means fewer rumors dressed up as news.',
       tools: [
         {
@@ -503,7 +505,7 @@ export const AD_ARCHITECTURE: AdArchitecture = {
       verb: 'Write',
       short: 'Claude drafts it, then quality checks run',
       title: 'Write the draft',
-      body: 'Drafting is a separate step, started on demand with a command like /digest or by the configured scheduler. Claude Opus writes with a prompt made for that series, then automatic checks confirm it fits on X, uses the right caption, maps every claim and does not repeat an old story.',
+      body: 'Drafting is a separate step, started on demand with a command like /digest. Claude Opus writes with a prompt made for that series, then automatic checks confirm it fits on X, uses the right caption, maps every claim and does not repeat an old story.',
       why: 'Drafts must pass automated checks before becoming eligible for approval.',
       tools: [
         {
@@ -567,7 +569,7 @@ export const AD_ARCHITECTURE: AdArchitecture = {
 
 export const AD_EVALUATION: AdEvaluationSection = {
   eyebrow: 'Model evaluation',
-  description: 'Rather than assuming which LLM would perform best, I ran a controlled blind evaluation. Each model got identical research, instructions and output limits, and the anonymized drafts were judged blind on editorial quality. Latency and cost were measured separately.',
+  description: 'Rather than assuming which LLM would perform best, I ran a controlled evaluation. Each model got identical research, instructions and output limits, and three AI judges ranked the anonymized drafts on editorial quality. Latency and cost were measured separately.',
   flow: [
     {
       value: '4',
@@ -582,7 +584,7 @@ export const AD_EVALUATION: AdEvaluationSection = {
     {
       value: '28',
       label: 'Anonymous drafts',
-      note: 'Brands hidden from judging',
+      note: 'Model names removed',
     },
     {
       value: '2',
@@ -590,7 +592,7 @@ export const AD_EVALUATION: AdEvaluationSection = {
       note: 'Claude Opus & Sonnet',
     },
   ],
-  judges: ['ChatGPT', 'Claude', 'Gemini', 'Myself'],
+  judges: ['ChatGPT', 'Claude', 'Gemini'],
   criteria: [
     'Voice & personality',
     'Reader interest',
@@ -599,7 +601,7 @@ export const AD_EVALUATION: AdEvaluationSection = {
     'Format adherence',
     'Context & insight',
   ],
-  pointsNote: 'Points combine the four judges’ blind reviews of the anonymized drafts across all four datasets. Higher is better. They compare these seven models on this editorial task only, not general model quality.',
+  pointsNote: 'Each judge ranked its top three anonymized drafts for each dataset: 3 points for first, 2 for second, 1 for third, over 12 ballots (36 possible). I made the routing decision but awarded no points. Model names were removed from the drafts, but the blinding was not complete. The points compare these seven models on this editorial task only, not general model quality.',
   phase1Stats: [
     {
       value: '28/28',
@@ -675,7 +677,7 @@ export const AD_EVALUATION: AdEvaluationSection = {
       icon: 'claude',
       model: 'Claude Opus',
       verb: 'Creates',
-      text: 'Top blind review score, with stronger hooks and deeper analysis. Writes every first draft.',
+      text: 'Most ranking points, with stronger hooks and deeper analysis. Writes every first draft.',
     },
     {
       icon: 'claude',
@@ -750,7 +752,7 @@ export const AD_LESSONS: AdLessonsSection = {
   lessons: [
     {
       title: 'Pick the model for the task, not the brand.',
-      text: 'The blind test showed real differences in writing quality, speed and cost. Instead of one LLM for everything, Opus drafts and Sonnet revises, balancing quality with running cost.',
+      text: 'The evaluation showed real differences in writing quality, speed and cost. Instead of one LLM for everything, Opus drafts and Sonnet revises, balancing quality with running cost.',
     },
     {
       title: 'More research doesn’t always mean better intelligence.',
@@ -895,9 +897,9 @@ export const AD_TECHNICAL: AdTechnicalDetails = {
     },
   ],
   modelEvaluation: {
-    summary: 'Before locking production routing, seven models were tested across four frozen research datasets (28 drafts total; 100% first-pass deterministic QA). Blind outputs were compared for editorial voice, clarity, and grounding alongside measured latency and per-draft cost (M4.1 evaluation).',
-    scoreLabel: 'Task-specific blind editorial review points (max 30 · not a universal benchmark)',
-    maxScore: 30,
+    summary: 'Before locking production routing, seven models were tested across four frozen research datasets (28 drafts total; 100% first-pass deterministic QA). Three AI judges ranked the anonymized drafts on editorial quality; latency and per-draft cost were measured separately (M4.1 evaluation).',
+    scoreLabel: 'Editorial ranking points on this task (36 possible · not a universal benchmark)',
+    maxScore: 36,
     rows: [
       {
         model: 'Claude Opus 5.5',
@@ -956,7 +958,7 @@ export const AD_TECHNICAL: AdTechnicalDetails = {
         selected: false,
       },
     ],
-    decisionNote: 'Product decision: Claude Opus was chosen for initial drafts based on top blind editorial scores, while Claude Sonnet was assigned to revisions for its balance of quality, speed, and cost. In the controlled initial drafting benchmark, Sonnet was ~31% faster and ~52% less expensive per draft than Opus (drafting benchmark figures, not revision-specific measurements). Gemini Flash and Grok handle dedicated verification and discovery roles.',
+    decisionNote: 'Product decision: Claude Opus was chosen for initial drafts based on the most editorial ranking points, while Claude Sonnet was assigned to revisions for its balance of quality, speed, and cost. In the controlled initial drafting benchmark, Sonnet was ~31% faster and ~52% less expensive per draft than Opus (drafting benchmark figures, not revision-specific measurements). Gemini Flash and Grok handle dedicated verification and discovery roles.',
   },
   operationalControls: {
     items: [
