@@ -78,6 +78,7 @@ Public recruiter-facing routes (in the top pill nav):
 - /projects/peai-chat-assistant       → Standalone case study (8 sections, per-section graphics, expandable citations)
 - /projects/peai-book-ml-model-matrix → Standalone case study (7 sections, one sticky AbilityGrid in 3 modes)
 - /projects/modelpilot               → Standalone case study (7 sections, own implementation; see "ModelPilot")
+- /projects/ai-dispatcher            → Standalone case study (9 sections, own implementation; see "AI Dispatcher")
 - /how-it-works           → How It Works (theme-only Warm Paper pass; content redesign deferred)
 
 `?q=<question>` on `/`, `/#ask` or `/knowledge-base` prefills the Ask composer and focuses it.
@@ -121,18 +122,18 @@ back to, and stats and featured stacks always come from, `PROJECT_DETAILS` in
 `lib/project-details.ts`, which stays the content source of record. Preview images are mapped per
 slug in `components/projects/visuals.tsx`: two real captures (DealLens, PEAI Chat), a plate drawn
 from real data for the Lab, a terminal-style SVG plate for ModelPilot, and illustrative SVG plates
-for the rest.
+for the rest (the AI Dispatcher's shows a draft waiting in the Telegram bot).
 
 Order and tiers:
 - Featured: 01 KB Agent, 02 DealLens, 03 AI Evaluation Lab
-- Selected: 04 ModelPilot, 05 PEAI Chat Assistant, 06 AI Venture Architect,
-  07 ML Model Matrix (PEAI Book)
+- Selected: 04 The AI Dispatcher, 05 ModelPilot, 06 PEAI Chat Assistant,
+  07 AI Venture Architect, 08 ML Model Matrix (PEAI Book)
 
 Filters: All, Featured, Agents & RAG, Full-Stack & Auto, Evaluation, Published.
 
 Rows open the deep-dive overlay (`ProjectDeepDive`) **unless** their slug is in
 `STANDALONE_ROUTES` at the top of `projects/page.tsx`; those route to `/projects/<slug>`. A
-hand-written `?open=<slug>` for a standalone slug also redirects to the real page. All **seven**
+hand-written `?open=<slug>` for a standalone slug also redirects to the real page. All **eight**
 slugs are in the set, so the overlay has no live path into it; it is kept as the fallback for a
 project added before its page exists.
 
@@ -179,6 +180,34 @@ but not on the shared chrome: its stylesheet is the `MODELPILOT_CSS` constant, s
 - Source links point at the public `chase-sinclair/ModelPilot` repo; evidence links are pinned to
   specific commits.
 
+## AI Dispatcher Case Study Page
+`app/projects/ai-dispatcher/page.tsx` renders `components/ai-dispatcher/AiDispatcherPage.tsx`,
+one component per section, all copy in `lib/ai-dispatcher-data.ts`. Built from
+`docs/redesign-handoff/pages/06-ai-dispatcher.md` and `prototypes/06-ai-dispatcher.html` on the
+ModelPilot pattern: Warm Paper native, not on the shared chrome, stylesheet in the
+`AI_DISPATCHER_CSS` constant scoped under `.ai-dispatcher`.
+- Sections: hero with an animated Telegram demo (7 scenes, play/pause/step/replay), overview,
+  four weekly formats (carousel of illustrative X posts), how it works (5-step walkthrough),
+  model evaluation, trade-offs and cost, lessons, technical details (four `<details>`
+  accordions) and the closing CTA. The X account is live and the product is a **live pilot**.
+- Its prose color and the dark X post card are `--ad-*` tokens in `app/globals.css`, the same
+  kind of exception as `--mp-*`. Only this page uses them.
+- Behaviour that is easy to break: reveal styles apply only under `.ai-dispatcher.js`, which the
+  root adds after hydration, so the server HTML is whole. The four X cards share one grid cell so
+  the tallest sets the height; inactive ones are `visibility: hidden` and `inert`. Every motion
+  effect plays once and is skipped under reduced motion.
+- **Claim discipline, from the spec (§6):** keep "Illustrative output", "Illustrative edition",
+  "Approve (Dry Run)", "No live X post created" and the Measured / Projected / Editorial
+  judgment tags. Never imply live automatic publishing (editions are approved in Telegram and
+  posted by hand; Chase also posts outside the bot, so say "every edition", never "every post")
+  or that the Grok-only AI Rumors architecture or the scheduler is active. The model evaluation
+  had **three AI judges** (ChatGPT, Claude, Gemini; Chase awarded no points), 3/2/1 ranking
+  points over 12 ballots (36 possible), and was anonymized but **not fully blind**: never call
+  it blind. This corrects the spec, which said four judges and "Blind". Never merge a projected and a
+  measured number in one stat. Model names stay as written (Claude Opus 5.5, Claude Sonnet 5.5,
+  Gemini Flash, xAI Grok).
+- Source link: the public `chase-sinclair/ai-dispatcher` repo; follow link `x.com/TheAIDispatcher`.
+
 ## PEAI Standalone Case Study Pages
 Both follow the DealLens routing precedent. They predate Warm Paper and were restyled only
 through the shared tokens and `--font-mono`. Server component exporting `metadata`, rendering
@@ -222,7 +251,7 @@ from the book (no RNNs, ARIMA, GPT or few-shot). The author-is-Chase's-father li
 
 ## Standalone Case Study Pages (the shared family)
 Three pages share one chrome: KB Agent, AI Evaluation Lab and AI Venture Architect. DealLens,
-ModelPilot and the two PEAI pages keep their own
+ModelPilot, the AI Dispatcher and the two PEAI pages keep their own
 self-contained implementations. **Do not migrate them** without being asked; they were signed
 off as they are.
 
@@ -291,7 +320,7 @@ Open items, deliberately not resolved:
       ModelPilot case studies (PRs #7, #8 and #9, merged 2026-12-07)
 
 ## Current Phase
-As of 2026-12-07, main has the Warm Paper redesign and seven project pages. Nothing is
+As of 2026-12-07, main has the Warm Paper redesign and seven project pages (eight once the AI Dispatcher PR merges). Nothing is
 deployed: there is no Vercel or Netlify project, no host config and no deployment checks on PRs.
 
 **Deploy blockers. Do not wire up a public host until all three are done:**
@@ -306,8 +335,8 @@ Work in flight outside main:
 - **DealLens redesign**: one HTML prototype on the local branch `feat/deallens-page-redesign`.
 - **Knowledge-base context docs** (`backend/uploads/*.md`, gitignored, so they exist only on
   disk): being rewritten to the KB Agent template, then one owner-approved rebuild. See the
-  `kb-rebuild-pending` memory. ModelPilot has no doc there yet, so the assistant will mostly
-  decline questions about it until one is written and ingested. Two `anthropic-certificates.md`
+  `kb-rebuild-pending` memory. ModelPilot and the AI Dispatcher docs are written but not yet
+  ingested, so the assistant will mostly decline questions about them until the rebuild. Two `anthropic-certificates.md`
   chunks in the index still carry the old RentalShield wording; the source is fixed, and they
   clear when that doc is re-embedded.
 
@@ -447,8 +476,8 @@ Completed: both PEAI standalone case study pages, built from design handoffs and
 - `STANDALONE_ROUTES` added to `projects/page.tsx` so standalone slugs bypass the overlay.
   Confirmed the static segment beats `[slug]`, so `[slug]` needed no change.
 - Verified with 45 browser checks on the Book page and 23 on the Chat page against production
-  builds, plus build and typecheck. Note: this repo has **no ESLint config**, so `npm run lint`
-  is not runnable; lint was run from an isolated ESLint install and should be reported that way.
+  builds, plus build and typecheck. (At the time the repo had no ESLint config, so lint was run
+  from an isolated install. `frontend/.eslintrc.json` exists now and `npm run lint` works.)
 - Design handoffs arrive as zips and extract to `design_handoff_*/`. Both that pattern and
   `*.zip` are gitignored; they hold unpublished book scans and must never be committed.
 
@@ -552,3 +581,25 @@ Consolidated the parallel branches onto main.
   (see "Retired projects" under Project Index System). The index now lists seven.
 - `.claude/launch.json` (untracked) starts `frontend-prod` on 3000 and `backend` on 8765 for the
   browser pane. Run `npm run build` first; `next start` serves whatever build exists.
+
+### Session 23 — 2026-12-09
+Built the AI Dispatcher case study at `/projects/ai-dispatcher` from the handoff in
+`docs/redesign-handoff/pages/06-ai-dispatcher.md` (see "AI Dispatcher Case Study Page"), on
+branch `feat/ai-dispatcher-case-study`. Owner decisions: the X account is live, so the page says
+"Live pilot"; the `pointsNote` wording is confirmed; tier is Selected, placed first (04) ahead
+of ModelPilot. The index now lists eight.
+- Deliberate differences from the prototype: grid-stacked carousel cards instead of a hidden
+  measuring probe; four accordions (the spec's model evaluation panel was missing from the
+  prototype); spacing matched to ModelPilot. The `/projects` proof line reads "28/28 drafts
+  passed automated QA" rather than the spec's "28/28 revision QA", because the 28 were first
+  drafts; the revision test was 14/14.
+- Verified on a production build: lint, typecheck, build, every public and hidden route 200,
+  no console errors, no horizontal overflow at 1440 / 1280 / 820 / 375, How it works fits
+  1440×820 below the nav, carousel and step keyboard control, demo controls while paused,
+  `/projects` row and `?open=` redirect. Reduced motion was checked in code only.
+- Its knowledge-base doc and ModelPilot's (`backend/uploads/ai-dispatcher.md`,
+  `modelpilot.md`) were written the same day by each project's own AI from a skeleton, and are
+  waiting for the owner-approved rebuild. The AI Dispatcher doc exposed five overstatements,
+  fixed on the PR: three AI judges (not four including Chase), "anonymized" not "blind", 36
+  possible ranking points (not "max 30"), "every edition" (not "every post") approved in
+  Telegram, and research started on demand (the scheduler is paused).

@@ -56,6 +56,42 @@ function KbAgentPlate() {
   )
 }
 
+/** Illustrative: a researched draft waiting for approval in the Telegram bot. */
+function AiDispatcherPlate() {
+  return (
+    <Plate label="The AI Dispatcher: a draft from the research pipeline waiting for approval in a Telegram bot">
+      <rect className="pl-card" x="22" y="26" width="150" height="188" rx="10" />
+      <text className="t-mono t-lede" x="36" y="48" fontSize="9" letterSpacing="0.08em">RESEARCH · n8n</text>
+      <rect className="pl-chip" x="34" y="62" width="126" height="26" rx="6" />
+      <text className="t-mono t-ink" x="44" y="79" fontSize="9.5">18 direct sources</text>
+      <rect className="pl-chip" x="34" y="96" width="126" height="26" rx="6" />
+      <text className="t-mono t-ink" x="44" y="113" fontSize="9.5">Claims → evidence</text>
+      <rect className="pl-green-box" x="34" y="130" width="126" height="26" rx="6" />
+      <text className="t-mono t-green" x="44" y="147" fontSize="9.5">QA passed ✓</text>
+      <text className="t-mono t-muted" x="36" y="196" fontSize="9">Opus drafts · Sonnet revises</text>
+
+      <path className="ln-ink" d="M172 120 H200" strokeWidth="1.2" strokeDasharray="3 3" />
+
+      <rect className="pl-card-strong" x="202" y="26" width="296" height="188" rx="10" />
+      <rect className="pl-dark" x="202" y="26" width="296" height="30" rx="10" />
+      <rect className="pl-dark" x="202" y="46" width="296" height="10" />
+      <text className="t-mono t-paper" x="218" y="45" fontSize="9.5">Dispatcher Editorial Bot</text>
+      <text className="t-sans t-ink" x="218" y="80" fontSize="11.5" fontWeight="600">Draft #43 · v2</text>
+      <text className="t-mono t-lede" x="306" y="80" fontSize="9">illustrative</text>
+      <line className="ln-ink-strong" x1="218" y1="98" x2="478" y2="98" strokeWidth="3" strokeLinecap="round" />
+      <line className="ln-ink" x1="218" y1="112" x2="446" y2="112" strokeWidth="3" strokeLinecap="round" />
+      <rect className="pl-green-chip" x="218" y="134" width="124" height="24" rx="6" />
+      <text className="t-mono t-green" x="280" y="150" fontSize="9" textAnchor="middle">Approve (Dry Run)</text>
+      <rect className="pl-chip" x="350" y="134" width="128" height="24" rx="6" />
+      <text className="t-mono t-muted" x="414" y="150" fontSize="9" textAnchor="middle">Request changes</text>
+      <rect className="pl-chip" x="218" y="166" width="124" height="24" rx="6" />
+      <text className="t-mono t-muted" x="280" y="182" fontSize="9" textAnchor="middle">View sources</text>
+      <rect className="pl-chip" x="350" y="166" width="128" height="24" rx="6" />
+      <text className="t-mono t-muted" x="414" y="182" fontSize="9" textAnchor="middle">Reject</text>
+    </Plate>
+  )
+}
+
 function ModelPilotPlate() {
   // Option B, Native Terminal Spotlight (05-modelpilot.md §3). The one dark
   // plate on the index: the product lives inside a terminal.
@@ -190,6 +226,7 @@ export function ProjectVisual({ slug }: { slug: string }) {
     case 'deallens':
       return <Shot src="/images/deallens/proof/airtable-executive-dashboard.png" position="0% 0%"
         alt="DealLens executive dashboard in Airtable, with deal counts, fit scores and the deal table" />
+    case 'ai-dispatcher': return <AiDispatcherPlate />
     case 'modelpilot': return <ModelPilotPlate />
     case 'peai-chat-assistant':
       return <Shot src="/peai-chat/homepage-chat.png" position="50% 38%"

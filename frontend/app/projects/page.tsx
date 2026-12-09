@@ -19,7 +19,7 @@ import { PROJECTS } from '@/lib/projects-data'
  * has no live path into it. That is deliberate, and ProjectDeepDive is kept
  * rather than deleted: it is the fallback for any project added to
  * `lib/projects-data.ts` before its standalone page exists, which is exactly
- * the state each of these eight passed through. A slug missing from this set
+ * the state each of these passed through. A slug missing from this set
  * still opens a working deep dive from `lib/project-details.ts` instead of
  * doing nothing.
  *
@@ -35,6 +35,7 @@ const STANDALONE_ROUTES = new Set([
   'ai-venture-architect',
   'ai-evaluation-lab',
   'modelpilot',
+  'ai-dispatcher',
 ])
 
 const ALL_SLUGS = PROJECTS.map(p => p.slug)
