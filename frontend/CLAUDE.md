@@ -23,6 +23,8 @@ repo root; the root `CLAUDE.md` section "Warm Paper Design System" summarizes it
 - /projects/peai-book-ml-model-matrix → Standalone case study (7 sections, sticky AbilityGrid)
 - /projects/modelpilot               → Standalone case study (7 sections, `components/modelpilot/`,
                                        data in `lib/modelpilot-data.ts`, CSS scoped under `.modelpilot`)
+- /projects/ai-dispatcher            → Standalone case study (9 sections, `components/ai-dispatcher/`,
+                                       data in `lib/ai-dispatcher-data.ts`, CSS scoped under `.ai-dispatcher`)
 - /how-it-works      → How It Works (theme-only Warm Paper pass)
 - /diagnostics       → Answer Quality Check (session-based, reads from sessionStorage, linked from the Ask panel)
 - /job-preferences   → Job preferences editor (HIDDEN from nav — backend intact)
@@ -76,7 +78,7 @@ To add a project: add its entry to `PROJECT_DETAILS` (`lib/project-details.ts`) 
 in `lib/projects-data.ts`, give it a plate in `components/projects/visuals.tsx`, and once its page
 exists, create the directory and add the slug to `STANDALONE_ROUTES`.
 
-All seven slugs are currently in the set, so the overlay has no live path into it. It is kept as
+All eight slugs are currently in the set, so the overlay has no live path into it. It is kept as
 the fallback for a project added before its page exists.
 
 ## Conventions

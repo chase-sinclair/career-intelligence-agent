@@ -77,11 +77,18 @@ When porting `prototypes/*.html` into Next.js:
 * **`/projects` integration:** Add `modelpilot` as the 9th project in `frontend/app/projects/page.tsx` + `frontend/lib/project-details.ts` using the approved **Option B — Native Terminal Spotlight** (`16:7.4` pure SVG) specified in [`pages/05-modelpilot.md`](./pages/05-modelpilot.md#3-projects-index--right-hand-dossier-integration).
 * **Strict claim discipline:** Follow [`pages/05-modelpilot.md`](./pages/05-modelpilot.md#4-canonical-evaluation-data--strict-claim-discipline-non-negotiable) verbatim—derive means and `%` reductions programmatically from the 4-case dataset and keep comparative study counts strictly separate from Final Personal V1 native acceptance counts.
 
+## 9. Page 06 (`/projects/ai-dispatcher`) Specific Notes
+* **Implemented on the ModelPilot pattern:** `app/projects/ai-dispatcher/page.tsx` renders `components/ai-dispatcher/AiDispatcherPage.tsx`, one component per section, all copy in `frontend/lib/ai-dispatcher-data.ts`, stylesheet in the `AI_DISPATCHER_CSS` constant scoped under `.ai-dispatcher`. Page-specific colors are `--ad-*` tokens in `app/globals.css`.
+* **Prototype scaffolding omitted:** the inline `:root` block, `st-*` site header and side nav, skip link, constellation canvas and the base `.cta-*` pill rules. The site's `TopPillNav`, `ConstellationCanvas` and global pills are used instead.
+* **Deliberate differences from the prototype:** the formats carousel stacks all four X cards in one grid cell instead of measuring them in a hidden probe; each card streams once, on first show; Technical details has the **four** accordions the spec lists (the prototype rendered three; model evaluation was added between workflows and controls); `ed-main` top padding and `.ed-section` padding match ModelPilot (106px / 54px).
+* **Claim discipline:** follow [`pages/06-ai-dispatcher.md`](./pages/06-ai-dispatcher.md) §6. Keep the Illustrative / Dry Run labels and the Measured / Projected / Blind judgment tags, and never imply automatic publishing.
+
 ---
 
-## 9. Page Rollout Tracker
+## 10. Page Rollout Tracker
 - [x] **01 — Overview + Ask About Chase** (`pages/01-overview-and-ask.md`, `prototypes/01-overview-ask.html`)
 - [x] **02 — Profile (`/about`)** (`pages/02-profile.md`, `prototypes/02-profile.html`)
 - [x] **03 — Projects (`/projects`)** (`pages/03-projects.md`, `prototypes/03-projects.html`)
 - [x] **04 — How It Works (`/how-it-works`)** (`pages/04-how-it-works.md` — *theme-only conversion; content redesign deferred*)
 - [x] **05 — ModelPilot (`/projects/modelpilot` + `/projects` integration)** (`pages/05-modelpilot.md`, `prototypes/05-modelpilot.html`)
+- [x] **06 — The AI Dispatcher (`/projects/ai-dispatcher` + `/projects` integration)** (`pages/06-ai-dispatcher.md`, `prototypes/06-ai-dispatcher.html`)

@@ -13,6 +13,7 @@ import { DEAL_LENS_REPO } from '@/lib/deallens-data'
 import { BOOK } from '@/lib/peai-book-data'
 import { REPO_URL } from '@/lib/eval-lab-data'
 import { MP_LINKS } from '@/lib/modelpilot-data'
+import { AD_ASK_PROMPT, AD_LINKS } from '@/lib/ai-dispatcher-data'
 
 export type ProjectTier = 'featured' | 'selected'
 export type FilterGroup = 'agents-rag' | 'fullstack-auto' | 'evaluation' | 'published'
@@ -121,6 +122,22 @@ const CONFIG: ProjectConfig[] = [
     ctaLabel: 'See the scorecard',
     askPrompt: 'What did Chase learn from the AI Evaluation Lab experiments?',
     source: { label: 'Source', href: REPO_URL, kind: 'repo' },
+  },
+  {
+    slug: 'ai-dispatcher',
+    tier: 'selected',
+    group: 'fullstack-auto',
+    title: 'The AI Dispatcher',
+    descriptor: 'AI news and commentary product on X',
+    category: 'AI Product · Automation',
+    tagline: 'A human-supervised AI newsroom: multi-model research, n8n workflows and Telegram approval, publishing four weekly series on X.',
+    statusLabel: 'Live pilot',
+    statusDot: 'filled',
+    proof: '7 models blind-tested on identical research · 28/28 drafts passed automated QA · every post approved by a human in Telegram',
+    stack: ['n8n', 'Claude', 'Gemini', 'Grok', 'Supabase', 'Telegram'],
+    ctaLabel: 'Explore case study',
+    askPrompt: AD_ASK_PROMPT,
+    source: { label: 'Source', href: AD_LINKS.repo, kind: 'repo' },
   },
   {
     slug: 'modelpilot',

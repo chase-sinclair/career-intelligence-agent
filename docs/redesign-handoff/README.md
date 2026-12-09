@@ -16,6 +16,7 @@ This folder contains the finalized design specifications and interactive HTML re
 | 03 | `/projects` (Projects Index) | [`pages/03-projects.md`](./pages/03-projects.md) | [`prototypes/03-projects.html`](./prototypes/03-projects.html) | **Approved** |
 | 04 | `/how-it-works` (How It Works) | [`pages/04-how-it-works.md`](./pages/04-how-it-works.md) | *N/A (theme-only conversion)* | **Approved (Theme-Only)** |
 | 05 | `/projects/modelpilot` (ModelPilot Case Study + `/projects` Card) | [`pages/05-modelpilot.md`](./pages/05-modelpilot.md) | [`prototypes/05-modelpilot.html`](./prototypes/05-modelpilot.html) | **Approved** |
+| 06 | `/projects/ai-dispatcher` (The AI Dispatcher Case Study + `/projects` Card) | [`pages/06-ai-dispatcher.md`](./pages/06-ai-dispatcher.md) | [`prototypes/06-ai-dispatcher.html`](./prototypes/06-ai-dispatcher.html) | **Approved** |
 
 ## Non-Negotiable Guardrails
 * Do **not** port the floating `⚙ Tune Prototype` drawer (`#protoPanel` / `.proto-fab`), prototype review-notes overlay (`.rn-*`), or alternative prototype toggles (`Slide Curtain`, `White Card`) into production Next.js code.

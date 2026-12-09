@@ -672,6 +672,59 @@ export const PROJECT_DETAILS: Record<string, ProjectDetail> = {
         'In an exploratory four-case comparison, ModelPilot returned advice in the shortest reported time while agreeing with both alternatives on every primary recommendation. Token, compute and cost savings were not measured.',
     },
   },
+
+  // Sourced from docs/redesign-handoff/pages/06-ai-dispatcher.md and lib/ai-dispatcher-data.ts.
+  // Measured figures (blind evaluation, revision benchmark) and projected ones (monthly cost)
+  // are separate; keep each stat inside one kind, and never imply automatic publishing.
+  'ai-dispatcher': {
+    slug: 'ai-dispatcher',
+    title: 'The AI Dispatcher',
+    category: 'AI Product · Automation',
+    categoryTag: 'ai-product',
+    tags: ['n8n', 'Claude', 'Gemini', 'Grok', 'Supabase', 'Telegram', 'Docker'],
+    summary:
+      'An independent AI news and commentary product on X. n8n workflows gather research from 18 first-party sources, Gemini Flash maps claims to evidence, Claude Opus drafts each edition and Claude Sonnet handles revisions, and every post is approved by Chase in a private Telegram bot before it is published manually.',
+    stats: [
+      { label: 'Lower revision cost with Sonnet (measured)', value: '56%' },
+      { label: 'Projected monthly running cost', value: '$11–13' },
+    ],
+    problem: {
+      heading: 'Staying current on AI without living on X',
+      body: [
+        'Keeping up with AI can feel like a full-time job: the useful signal is spread across lab blogs, release pages and a fast-moving feed.',
+        'The product challenge was whether a multi-model AI system could deliver engaging, credible content to a real audience for less than $15 a month.',
+      ],
+    },
+    solution: {
+      heading: 'A human-supervised AI newsroom with four weekly series',
+      body: 'A shared research and editorial pipeline runs as n8n workflows. Each model does the job it tested best at, automatic checks gate every draft, and nothing reaches X until Chase approves it in a private Telegram bot.',
+      features: [
+        { title: 'Evidence before drafting', description: 'Gemini Flash extracts short, dated claims and maps each one to supporting evidence; rumors wait for review.' },
+        { title: 'Models chosen by blind test', description: 'Seven models drafted from identical research; four judges scored anonymized drafts before Opus and Sonnet were routed.' },
+        { title: 'Versioned approval', description: 'Every revision is a new locked version, so an old Telegram button can never approve an outdated draft.' },
+      ],
+    },
+    architecture: {
+      heading: 'From headline to published post',
+      steps: [
+        { number: '01', title: 'Gather the news', description: 'n8n reads 18 first-party sources, such as AI lab blogs and release pages, while Grok scans X for early signals.' },
+        { number: '02', title: 'Map claims to evidence', description: 'Gemini Flash extracts dated claims, maps each to evidence, merges duplicates and holds rumors for review.' },
+        { number: '03', title: 'Write the draft', description: 'Claude Opus writes with a prompt made for that series; automatic checks confirm it fits the format.' },
+        { number: '04', title: 'Approve it in Telegram', description: 'The draft arrives with its sources. Chase approves, or replies with edits for Claude Sonnet to revise.' },
+        { number: '05', title: 'Publish to X', description: 'During the pilot the approved version is posted by hand and logged so the same story is not repeated.' },
+      ],
+      stack: ['n8n', 'Claude Opus', 'Claude Sonnet', 'Gemini Flash', 'xAI Grok', 'Supabase', 'Telegram', 'Docker'],
+    },
+    impact: {
+      stats: [
+        { label: 'Models blind-tested on identical research', value: '7' },
+        { label: 'Drafts that passed automated QA', value: '28/28' },
+        { label: 'Lower revision cost with Sonnet (measured)', value: '56%' },
+      ],
+      takeaway:
+        'The AI Dispatcher is live on X as a pilot. Publishing stays manual and human-approved: every post is reviewed in Telegram and posted by hand, and the automated X publisher has only been dry-run tested.',
+    },
+  },
 }
 
 export function getProjectDetail(slug: string): ProjectDetail | null {
